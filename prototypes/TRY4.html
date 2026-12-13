@@ -1596,16 +1596,20 @@
                 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
                 camera.position.set(0, 0.2, 6.2);
 
-                scene.add(new THREE.AmbientLight(0xa5b4c4, 0.85));
-                const key = new THREE.DirectionalLight(0xeef6f7, 1.4);
-                key.position.set(4, 5, 5);
+                const hemi = new THREE.HemisphereLight(0xffffff, 0x4d6078, 1.35);
+                scene.add(hemi);
+                const key = new THREE.DirectionalLight(0xffffff, 1.85);
+                key.position.set(4, 6, 6);
                 scene.add(key);
+                const fill = new THREE.DirectionalLight(0xd9f2f7, 0.9);
+                fill.position.set(-4, -2, 5);
+                scene.add(fill);
 
-                const cyanLight = new THREE.PointLight(0x55d6d2, 2.8, 18);
+                const cyanLight = new THREE.PointLight(0x55d6d2, 1.9, 18);
                 cyanLight.position.set(-3, 2, 3);
                 scene.add(cyanLight);
 
-                const indigoLight = new THREE.PointLight(0x7775ff, 2.4, 18);
+                const indigoLight = new THREE.PointLight(0x7775ff, 1.6, 18);
                 indigoLight.position.set(3, -1.5, 2.5);
                 scene.add(indigoLight);
 
@@ -1675,9 +1679,9 @@
                 if (typeof window.THREE === 'undefined') return;
                 // 01: Ultrasound Transducer Probe & Volumetric Acoustic Wavefield
                 modalityViewers['panel-us'] = initModalityViewer('panel-us', 'modality-webgl-us', function (THREE, root) {
-                const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a2631, metalness: 0.78, roughness: 0.28 });
-                const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f4352, metalness: 0.85, roughness: 0.2 });
-                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x10605e, metalness: 0.4, roughness: 0.25 });
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0xedf3f7, metalness: 0.16, roughness: 0.36 });
+                const trimMat = new THREE.MeshStandardMaterial({ color: 0xb7c6d4, metalness: 0.42, roughness: 0.28 });
+                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x10605e, metalness: 0.32, roughness: 0.25 });
 
                 // Cable & strain relief
                 const cableCurve = new THREE.CatmullRomCurve3([
@@ -1764,9 +1768,9 @@
 
             // 02: CT Scanner Gantry & Local Cybersecurity Boundary
             modalityViewers['panel-ct'] = initModalityViewer('panel-ct', 'modality-webgl-ct', function (THREE, root) {
-                const casingMat = new THREE.MeshStandardMaterial({ color: 0x18232d, metalness: 0.76, roughness: 0.3 });
-                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.85, roughness: 0.25 });
-                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x0a4d4b, metalness: 0.4, roughness: 0.2 });
+                const casingMat = new THREE.MeshStandardMaterial({ color: 0xeaf0f5, metalness: 0.14, roughness: 0.34 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x8ea4b8, metalness: 0.32, roughness: 0.38 });
+                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x0a4d4b, metalness: 0.32, roughness: 0.2 });
 
                 // Sculpted gantry housing
                 const housing = new THREE.Mesh(makeGantryHousing(THREE, 2.9, 2.6, 0.85, 0.82, 0.48), casingMat);
@@ -1830,8 +1834,8 @@
 
             // 03: PET/CT Dual-Ring Gantry & Gamma Coincidence Annihilation Physics
             modalityViewers['panel-pet'] = initModalityViewer('panel-pet', 'modality-webgl-pet', function (THREE, root) {
-                const housingMat = new THREE.MeshStandardMaterial({ color: 0x16212b, metalness: 0.8, roughness: 0.26 });
-                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.85, roughness: 0.25 });
+                const housingMat = new THREE.MeshStandardMaterial({ color: 0xedf3f7, metalness: 0.14, roughness: 0.34 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x8fa6ba, metalness: 0.32, roughness: 0.36 });
 
                 // Outer PET/CT gantry housing
                 const gantry = new THREE.Mesh(makeGantryHousing(THREE, 3.0, 2.55, 1.05, 0.88, 0.44), housingMat);
