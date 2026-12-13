@@ -1,0 +1,126 @@
+name: Deploy Multi-Version Resume Site
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build multi-version static bundle
+        run: |
+          python3 - << 'EOF'
+          import html
+          import json
+          import re
+          import shutil
+          from pathlib import Path
+
+          out = Path("_site")
+          if out.exists():
+              shutil.rmtree(out)
+          out.mkdir(parents=True)
+
+          # Copy hub and any handcrafted site/v* directories
+          site_dir = Path("site")
+          if site_dir.is_dir():
+              for item in site_dir.iterdir():
+                  if item.name == "README.md":
+                      continue
+                  dest = out / item.name
+                  if item.is_dir():
+                      shutil.copytree(item, dest, dirs_exist_ok=True)
+                  else:
+                      shutil.copy2(item, dest)
+
+          versions = {}
+
+          def extract_title(html_path: Path, fallback: str) -> str:
+              content = html_path.read_text(encoding="utf-8", errors="ignore")
+              match = re.search(r"<title[^>]*>(.*?)</title>", content, re.S | re.I)
+              if not match:
+                  return fallback
+              title = re.sub(r"\s+", " ", html.unescape(match.group(1))).strip()
+              return title or fallback
+
+          # Register handcrafted site/v<N>/index.html versions first
+          for vdir in sorted(out.glob("v*")):
+              index_file = vdir / "index.html"
+              if vdir.is_dir() and re.fullmatch(r"v\d+", vdir.name) and index_file.is_file() and index_file.stat().st_size > 0:
+                  num = int(vdir.name[1:])
+                  versions[num] = {
+                      "id": vdir.name,
+                      "title": extract_title(index_file, f"Version {num}"),
+                      "source": f"site/{vdir.name}/index.html",
+                  }
+
+          # Consume prototypes/TRY<N>.html into /v<N>/index.html (skip empty files)
+          proto_dir = Path("prototypes")
+          if proto_dir.is_dir():
+              for proto in sorted(proto_dir.glob("TRY*.html")):
+                  match = re.fullmatch(r"TRY(\d+)\.html", proto.name, re.I)
+                  if not match:
+                      continue
+                  if proto.stat().st_size == 0:
+                      print(f"Skipping empty prototype: {proto}")
+                      continue
+                  num = int(match.group(1))
+                  if num in versions:
+                      print(f"Skipping {proto}: v{num} already provided by site/")
+                      continue
+                  vdir = out / f"v{num}"
+                  vdir.mkdir(parents=True, exist_ok=True)
+                  dest = vdir / "index.html"
+                  shutil.copy2(proto, dest)
+                  versions[num] = {
+                      "id": f"v{num}",
+                      "title": extract_title(dest, f"Version {num}"),
+                      "source": proto.name,
+                  }
+
+          # Copy printable resume PDF if present
+          pdf = Path("resume/Aman_Saxena_Resume.pdf")
+          if pdf.is_file():
+              (out / "resume").mkdir(parents=True, exist_ok=True)
+              shutil.copy2(pdf, out / "resume" / pdf.name)
+
+          ordered = [versions[k] for k in sorted(versions)]
+          (out / "versions.json").write_text(json.dumps(ordered, indent=2) + "\n", encoding="utf-8")
+          (out / ".nojekyll").write_text("", encoding="utf-8")
+
+          print("Published versions:", json.dumps(ordered, indent=2))
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

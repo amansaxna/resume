@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aman Saxena — Engineering Portfolio</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#55D6D2',
+                        'on-primary': '#00201F',
+                        'primary-container': '#003736',
+                        'on-primary-container': '#AFFFFB',
+                        'accent': '#55D6D2',
+                        'on-accent': '#00201F',
+                        'surface': '#101214',
+                        'on-surface': '#F2F2EE',
+                        'surface-recessed': '#0B0D0F',
+                        'on-surface-recessed': '#F2F2EE',
+                        'surface-container': '#181C20',
+                        'on-surface-container': '#F2F2EE',
+                        'surface-elevated': '#222830',
+                        'on-surface-elevated': '#F2F2EE',
+                        'on-surface-variant': '#92999F',
+                        'light-section': '#F3F1EA',
+                        'on-light-section': '#101214',
+                        'on-light-section-muted': '#454749',
+                        'outline': '#3C4248',
+                        'outline-variant': '#2D4544',
+                        'accent-dim': '#00504E',
+                        'accent-bright': '#79F6F2'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'full': '9999px'
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'card-pad': '24px',
+                        'section-y': '88px',
+                        'section-y-mobile': '56px',
+                        'page-margin': '32px'
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'sans-serif'],
+                        'headline': ['"Space Grotesk"', 'sans-serif'],
+                        'editorial': ['"Instrument Serif"', 'Georgia', 'serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"JetBrains Mono"', 'monospace']
+                    },
+                    fontSize: {
+                        'display-lg': ['60px', { lineHeight: '66px', letterSpacing: '-1.5px', fontWeight: '500' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+                        'headline-lg': ['42px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '500' }],
+                        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+                        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+                        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '500' }],
+                        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+                        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }]
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'panel-reveal': '280ms'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Top Navigation -->
+        <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-outline">
+            <div
+                class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+                <a href="#hero"
+                    class="inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                    <span class="w-2 h-2 rounded-full bg-primary inline-block" aria-hidden="true"></span>
+                    <span class="font-headline text-title-md tracking-tight" data-design-text-token="title-md">AMAN
+                        SAXENA</span>
+                    <span class="hidden sm:inline font-mono text-mono-sm text-on-surface-variant"
+                        data-design-text-token="mono-sm">// BENGALURU</span>
+                </a>
+
+                <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-lg">
+                    <a href="#layers"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">02. DISCIPLINES</a>
+                    <a href="#healthcare"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">03. IMAGING</a>
+                    <a href="#projects"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">04. PROJECTS</a>
+                    <a href="#philosophy"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">05. PHILOSOPHY</a>
+                    <a href="#journey"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">06. TIMELINE</a>
+                    <a href="#beyond"
+                        class="font-mono text-mono-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">07. BEYOND</a>
+                    <a href="#contact"
+                        class="font-mono text-mono-sm text-primary hover:text-accent-bright transition-colors duration-state-change"
+                        data-design-text-token="mono-sm">08. CONTACT</a>
+                </nav>
+
+                <div class="flex items-center gap-gutter-sm">
+                    <button type="button" data-open-resume
+                        class="hidden sm:inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm bg-surface-container border border-outline hover:border-primary font-mono text-mono-sm text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-body-sm text-primary"
+                            aria-hidden="true">picture_as_pdf</span>
+                        <span data-design-text-token="mono-sm">Download Resume</span>
+                    </button>
+                    <button id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu"
+                        aria-expanded="false" aria-controls="mobile-nav-drawer"
+                        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-sm bg-surface-container border border-outline text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <div id="mobile-nav-drawer" hidden
+                class="lg:hidden bg-surface-container border-t border-outline px-gutter-md py-gutter-md">
+                <nav aria-label="Mobile navigation" class="grid grid-cols-2 gap-gutter-sm">
+                    <a href="#layers"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">02.
+                        Disciplines</a>
+                    <a href="#healthcare"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">03.
+                        Imaging</a>
+                    <a href="#projects"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">04.
+                        Projects</a>
+                    <a href="#philosophy"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">05.
+                        Philosophy</a>
+                    <a href="#journey"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">06.
+                        Timeline</a>
+                    <a href="#beyond"
+                        class="mobile-nav-link px-3 py-2 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant hover:text-primary">07.
+                        Beyond</a>
+                    <a href="#contact"
+                        class="mobile-nav-link col-span-2 px-3 py-2 rounded-sm bg-surface border border-primary font-mono text-mono-sm text-primary">08.
+                        Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-1">
+
+            <!-- 01 // HERO: HUMAN, EDITORIAL & INTERSECTION VISUALIZATION -->
+            <section id="hero" class="relative border-b border-outline bg-surface overflow-hidden">
+                <div class="border-b border-outline bg-surface-recessed">
+                    <div
+                        class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-2.5 flex flex-wrap items-center justify-between gap-gutter-sm">
+                        <span class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">01
+                            // AMAN SAXENA — SOFTWARE &amp; HEALTHCARE SYSTEMS</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">BENGALURU, INDIA</span>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 border-x border-outline">
+                        <!-- Left Editorial Column -->
+                        <div
+                            class="lg:col-span-6 p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-xl border-b lg:border-b-0 lg:border-r border-outline">
+                            <div class="flex flex-col gap-gutter-lg">
+                                <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                    data-design-text-token="mono-sm">SOFTWARE ENGINEER · GE HEALTHCARE (EEDP)</span>
+
+                                <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance"
+                                    data-design-text-token="display-lg">
+                                    Engineering across the <span
+                                        class="font-editorial italic text-primary font-normal">boundaries</span> of
+                                    software and healthcare.
+                                </h1>
+
+                                <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose"
+                                    data-design-text-token="body-lg">
+                                    I build software, explore complex systems, and work across healthcare imaging,
+                                    developer platforms, data and automation.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline">
+                                <p class="font-body text-body-md text-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md">
+                                    M.Engg. in Computer Science (BITS Pilani, Hyderabad) · Over 3 years across
+                                    Ultrasound connectivity, PET-CT imaging, internal developer portals, and clinical
+                                    data pipelines.
+                                </p>
+
+                                <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                                    <a href="#projects"
+                                        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-sm bg-primary text-on-primary font-mono text-mono-md hover:bg-accent-bright transition-colors duration-state-change">
+                                        <span data-design-text-token="mono-md">Explore Case Studies</span>
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">south</span>
+                                    </a>
+                                    <button type="button" data-open-resume
+                                        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-sm bg-surface-container text-on-surface border border-outline hover:border-primary hover:text-primary font-mono text-mono-md transition-colors duration-state-change">
+                                        <span class="material-symbols-outlined text-title-md text-primary"
+                                            aria-hidden="true">picture_as_pdf</span>
+                                        <span data-design-text-token="mono-md">Download Resume</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Scientific Intersection Visualization -->
+                        <div
+                            class="lg:col-span-6 bg-surface-recessed p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-md">
+                            <div class="flex items-center justify-between gap-gutter-sm">
+                                <span class="font-mono text-mono-sm text-primary uppercase"
+                                    data-design-text-token="mono-sm">DISCIPLINE INTERSECTION // 3 CONNECTED
+                                    LAYERS</span>
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">SYSTEMS + DOMAIN</span>
+                            </div>
+
+                            <div class="border border-outline-variant rounded-sm bg-surface p-gutter-sm">
+                                <svg viewBox="0 0 480 380" class="w-full h-auto block" role="img"
+                                    aria-label="Scientific diagram showing the intersection of Core Engineering, Domain Experience, and Engineering Applications">
+                                    <defs>
+                                        <radialGradient id="intersectionGlow" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#55D6D2" stop-opacity="0.18"></stop>
+                                            <stop offset="70%" stop-color="#003736" stop-opacity="0.06"></stop>
+                                            <stop offset="100%" stop-color="#101214" stop-opacity="0"></stop>
+                                        </radialGradient>
+                                    </defs>
+
+                                    <g stroke="#222830" stroke-width="1">
+                                        <line x1="0" y1="64" x2="480" y2="64"></line>
+                                        <line x1="0" y1="128" x2="480" y2="128"></line>
+                                        <line x1="0" y1="192" x2="480" y2="192"></line>
+                                        <line x1="0" y1="256" x2="480" y2="256"></line>
+                                        <line x1="0" y1="320" x2="480" y2="320"></line>
+                                        <line x1="80" y1="0" x2="80" y2="380"></line>
+                                        <line x1="160" y1="0" x2="160" y2="380"></line>
+                                        <line x1="240" y1="0" x2="240" y2="380"></line>
+                                        <line x1="320" y1="0" x2="320" y2="380"></line>
+                                        <line x1="400" y1="0" x2="400" y2="380"></line>
+                                    </g>
+
+                                    <circle cx="240" cy="190" r="145" fill="url(#intersectionGlow)"></circle>
+
+                                    <!-- Three intersecting discipline rings -->
+                                    <circle cx="240" cy="138" r="82" fill="#003736" fill-opacity="0.18" stroke="#55D6D2"
+                                        stroke-width="1.5"></circle>
+                                    <circle cx="190" cy="226" r="82" fill="#181C20" fill-opacity="0.35" stroke="#2D4544"
+                                        stroke-width="1.5"></circle>
+                                    <circle cx="290" cy="226" r="82" fill="#181C20" fill-opacity="0.35" stroke="#55D6D2"
+                                        stroke-width="1.2" stroke-dasharray="4 4"></circle>
+
+                                    <!-- Center intersection core -->
+                                    <circle cx="240" cy="192" r="26" fill="#0B0D0F" stroke="#55D6D2" stroke-width="2">
+                                    </circle>
+                                    <text x="240" y="189" text-anchor="middle" fill="#F2F2EE"
+                                        font-family="Space Grotesk, sans-serif" font-size="10"
+                                        font-weight="600">AMAN</text>
+                                    <text x="240" y="202" text-anchor="middle" fill="#55D6D2"
+                                        font-family="JetBrains Mono, monospace" font-size="8">PRACTICE</text>
+
+                                    <!-- Labels -->
+                                    <text x="240" y="42" text-anchor="middle" fill="#AFFFFB"
+                                        font-family="JetBrains Mono, monospace" font-size="10">01. CORE
+                                        ENGINEERING</text>
+                                    <text x="240" y="76" text-anchor="middle" fill="#92999F"
+                                        font-family="Instrument Sans, sans-serif" font-size="10">Software · Architecture
+                                        · Infra</text>
+
+                                    <text x="118" y="330" text-anchor="middle" fill="#F2F2EE"
+                                        font-family="JetBrains Mono, monospace" font-size="10">02. DOMAIN
+                                        EXPERIENCE</text>
+                                    <text x="118" y="346" text-anchor="middle" fill="#92999F"
+                                        font-family="Instrument Sans, sans-serif" font-size="10">Ultrasound · CT ·
+                                        PET/CT</text>
+
+                                    <text x="362" y="330" text-anchor="middle" fill="#55D6D2"
+                                        font-family="JetBrains Mono, monospace" font-size="10">03. APPLICATIONS</text>
+                                    <text x="362" y="346" text-anchor="middle" fill="#92999F"
+                                        font-family="Instrument Sans, sans-serif" font-size="10">Portals · Data ·
+                                        Security · AI</text>
+                                </svg>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-gutter-sm border-t border-outline pt-gutter-md">
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">LAYER 01</span>
+                                    <span class="font-mono text-mono-md text-on-surface"
+                                        data-design-text-token="mono-md">Core Systems</span>
+                                </div>
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">LAYER 02</span>
+                                    <span class="font-mono text-mono-md text-primary"
+                                        data-design-text-token="mono-md">Imaging Tech</span>
+                                </div>
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">LAYER 03</span>
+                                    <span class="font-mono text-mono-md text-on-surface"
+                                        data-design-text-token="mono-md">Applied AI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02 // MULTIDISCIPLINARY IDENTITY: 3 CONNECTED LAYERS -->
+            <section id="layers" class="bg-surface-container border-b border-outline">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mb-gutter-xl border-b border-outline pb-gutter-lg">
+                        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">02 // MULTIDISCIPLINARY IDENTITY</span>
+                            <span class="font-editorial text-display-lg text-on-surface leading-none">02</span>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Three <span class="font-editorial italic text-primary font-normal">connected</span>
+                                layers of practice.
+                            </h2>
+                            <p class="font-body text-body-lg text-on-surface-variant max-w-prose"
+                                data-design-text-token="body-lg">
+                                Select any layer in the architecture stack to inspect how foundational software
+                                engineering supports clinical imaging domains and applied platforms.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                        <!-- Interactive 3-Layer Architectural Stack Diagram -->
+                        <div
+                            class="lg:col-span-5 bg-surface-recessed border border-outline-variant rounded-md p-gutter-lg shadow-xl">
+                            <div class="flex items-center justify-between mb-gutter-md">
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">SYSTEM_LAYERS // INTERACTIVE</span>
+                                <span class="font-mono text-mono-sm text-primary"
+                                    data-design-text-token="mono-sm">SELECT LAYER</span>
+                            </div>
+
+                            <svg viewBox="0 0 420 340" class="w-full h-auto block" role="group"
+                                aria-label="Three connected engineering layers diagram">
+                                <!-- Vertical coupling lines -->
+                                <line x1="210" y1="88" x2="210" y2="128" stroke="#55D6D2" stroke-width="1.5"
+                                    stroke-dasharray="3 3"></line>
+                                <line x1="210" y1="208" x2="210" y2="248" stroke="#55D6D2" stroke-width="1.5"
+                                    stroke-dasharray="3 3"></line>
+
+                                <!-- Layer 3 (Top): Engineering Applications -->
+                                <g class="layer-node cursor-pointer" data-layer="applications" tabindex="0"
+                                    role="button" aria-label="Layer 3: Engineering Applications">
+                                    <rect x="24" y="16" width="372" height="72" rx="6" fill="#181C20" stroke="#2F3133"
+                                        stroke-width="1.5" class="layer-box"></rect>
+                                    <text x="44" y="42" fill="#55D6D2" font-family="JetBrains Mono, monospace"
+                                        font-size="10">03 // ENGINEERING APPLICATIONS</text>
+                                    <text x="44" y="64" fill="#F2F2EE" font-family="Instrument Sans, sans-serif"
+                                        font-size="12">Developer Portals · Data Pipelines · Device Security · AI</text>
+                                </g>
+
+                                <!-- Layer 2 (Middle): Domain Experience -->
+                                <g class="layer-node cursor-pointer" data-layer="domain" tabindex="0" role="button"
+                                    aria-label="Layer 2: Domain Experience">
+                                    <rect x="24" y="132" width="372" height="72" rx="6" fill="#181C20" stroke="#2F3133"
+                                        stroke-width="1.5" class="layer-box"></rect>
+                                    <text x="44" y="158" fill="#55D6D2" font-family="JetBrains Mono, monospace"
+                                        font-size="10">02 // DOMAIN EXPERIENCE</text>
+                                    <text x="44" y="180" fill="#F2F2EE" font-family="Instrument Sans, sans-serif"
+                                        font-size="12">Healthcare Imaging · Ultrasound · CT · PET/CT · Clinical
+                                        Data</text>
+                                </g>
+
+                                <!-- Layer 1 (Base): Core Engineering -->
+                                <g class="layer-node cursor-pointer" data-layer="core" tabindex="0" role="button"
+                                    aria-label="Layer 1: Core Engineering">
+                                    <rect x="24" y="248" width="372" height="72" rx="6" fill="#003736" stroke="#55D6D2"
+                                        stroke-width="2" class="layer-box"></rect>
+                                    <text x="44" y="274" fill="#AFFFFB" font-family="JetBrains Mono, monospace"
+                                        font-size="10">01 // CORE ENGINEERING</text>
+                                    <text x="44" y="296" fill="#F2F2EE" font-family="Instrument Sans, sans-serif"
+                                        font-size="12">Software Development · Architecture · Automation · Infra</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Interactive Layer Tabs & Detail Card -->
+                        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                            <div class="flex flex-wrap gap-gutter-sm" role="tablist" aria-label="Engineering layers">
+                                <button type="button" role="tab" id="layer-tab-core" aria-selected="true" tabindex="0"
+                                    class="layer-tab px-3 py-2 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm transition-colors duration-state-change"
+                                    data-layer="core">01. Core Engineering</button>
+                                <button type="button" role="tab" id="layer-tab-domain" aria-selected="false"
+                                    tabindex="-1"
+                                    class="layer-tab px-3 py-2 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change"
+                                    data-layer="domain">02. Domain Experience</button>
+                                <button type="button" role="tab" id="layer-tab-applications" aria-selected="false"
+                                    tabindex="-1"
+                                    class="layer-tab px-3 py-2 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change"
+                                    data-layer="applications">03. Engineering Applications</button>
+                            </div>
+
+                            <article id="layer-detail-card"
+                                class="bg-surface-elevated border border-outline rounded-md p-card-pad flex flex-col gap-gutter-md shadow-xl">
+                                <div class="flex items-center justify-between gap-gutter-md">
+                                    <span id="layer-eyebrow" class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">LAYER 01 // FOUNDATION</span>
+                                    <span id="layer-icon" class="material-symbols-outlined text-primary text-title-lg"
+                                        aria-hidden="true">architecture</span>
+                                </div>
+                                <h3 id="layer-title" class="font-headline text-headline-sm text-on-surface"
+                                    data-design-text-token="headline-sm">Core Engineering</h3>
+                                <p id="layer-summary" class="font-body text-body-md text-on-surface-variant text-pretty"
+                                    data-design-text-token="body-md">
+                                    Software development, application architecture, automation, and
+                                    infrastructure—spanning distributed Windows/Linux services, REST/COM APIs, modern
+                                    web frontends, and standardized CI/CD pipelines.
+                                </p>
+                                <div class="pt-gutter-sm border-t border-outline flex flex-col gap-gutter-xs">
+                                    <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                        data-design-text-token="mono-sm">PRACTICAL SCOPE</span>
+                                    <p id="layer-context" class="font-body text-body-sm text-on-surface"
+                                        data-design-text-token="body-sm">
+                                        Java (Spring Boot), C#/.NET (COM, Windows services), C++, Python (FastAPI,
+                                        Flask), Angular 17, SvelteKit, React, Kotlin, GitLab CI/CD across 30+ repos,
+                                        Docker, and SLES 15 Linux.
+                                    </p>
+                                </div>
+                                <div id="layer-tags"
+                                    class="flex flex-wrap gap-gutter-xs pt-gutter-sm border-t border-outline">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">code</span>Java · C# · C++ · Python</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">web</span>Angular · SvelteKit · React</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">deployed_code</span>GitLab CI/CD · Docker</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03 // HEALTHCARE IMAGING (Prominent Section with Clear Context vs Contribution Separation) -->
+            <section id="healthcare" class="border-b border-outline bg-surface">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mb-gutter-xl border-b border-outline pb-gutter-lg">
+                        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">03 // HEALTHCARE IMAGING</span>
+                            <span class="font-editorial text-display-lg text-on-surface leading-none">03</span>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Engineering across <span
+                                    class="font-editorial italic text-primary font-normal">Ultrasound, CT &amp;
+                                    PET/CT</span> systems.
+                            </h2>
+                            <p class="font-body text-body-lg text-on-surface-variant max-w-prose"
+                                data-design-text-token="body-lg">
+                                Each medical imaging modality brings distinct software constraints—from edge-to-cloud
+                                device orchestration and local cybersecurity alerting to DICOMweb microservices and
+                                physics calibration tooling.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div role="tablist" aria-label="Medical imaging modalities"
+                            class="flex flex-wrap items-center gap-gutter-lg border-b border-outline mb-gutter-lg">
+                            <button type="button" role="tab" id="tab-ultrasound" aria-selected="true"
+                                aria-controls="panel-ultrasound" tabindex="0"
+                                class="modality-tab pb-3 border-b-2 border-primary text-primary font-mono text-mono-md transition-colors duration-state-change">01
+                                // ULTRASOUND — CONNECTIVITY</button>
+                            <button type="button" role="tab" id="tab-ct" aria-selected="false" aria-controls="panel-ct"
+                                tabindex="-1"
+                                class="modality-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change">02
+                                // CT — CYBERSECURITY</button>
+                            <button type="button" role="tab" id="tab-petct" aria-selected="false"
+                                aria-controls="panel-petct" tabindex="-1"
+                                class="modality-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change">03
+                                // PET/CT — ARCHITECTURE &amp; DICOMWEB</button>
+                        </div>
+
+                        <!-- Panel 1: Ultrasound -->
+                        <div role="tabpanel" id="panel-ultrasound" aria-labelledby="tab-ultrasound" tabindex="0"
+                            class="modality-panel bg-surface-container border border-outline rounded-md p-card-pad shadow-xl">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                                <div
+                                    class="lg:col-span-5 bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 360 250" class="w-full h-auto block" role="img"
+                                        aria-label="Ultrasound acoustic beam-forming fan and device-to-cloud state machine diagram">
+                                        <path d="M 180 28 L 60 190 A 155 155 0 0 0 300 190 Z" fill="#003736"
+                                            opacity="0.32" stroke="#55D6D2" stroke-width="1"></path>
+                                        <path d="M 106 128 A 102 102 0 0 0 254 128" fill="none" stroke="#55D6D2"
+                                            stroke-width="1.5" stroke-dasharray="4 4"></path>
+                                        <path d="M 84 160 A 132 132 0 0 0 276 160" fill="none" stroke="#00504E"
+                                            stroke-width="1.5"></path>
+                                        <line x1="180" y1="28" x2="180" y2="202" stroke="#55D6D2" stroke-width="1"
+                                            opacity="0.7"></line>
+                                        <circle cx="180" cy="28" r="5" fill="#55D6D2"></circle>
+                                        <rect x="44" y="208" width="84" height="24" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="86" y="224" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="8">COM / WIN SVC</text>
+                                        <line x1="128" y1="220" x2="152" y2="220" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="152" y="208" width="80" height="24" rx="3" fill="#003736"
+                                            stroke="#55D6D2"></rect>
+                                        <text x="192" y="224" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="8">STATE MACH</text>
+                                        <line x1="232" y1="220" x2="256" y2="220" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="256" y="208" width="60" height="24" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="286" y="224" text-anchor="middle" fill="#92999F"
+                                            font-family="JetBrains Mono, monospace" font-size="8">CLOUD</text>
+                                    </svg>
+                                </div>
+                                <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                                    <div
+                                        class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">GENERAL TECHNOLOGY CONTEXT</span>
+                                        <p class="font-body text-body-md text-on-surface-variant"
+                                            data-design-text-token="body-md">Distributed Windows-based ultrasound
+                                            systems require reliable edge-to-cloud connectivity, device
+                                            registration/deregistration, entitlement, PKI certificate management, and
+                                            asynchronous cloud uploads.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">MY ACTUAL PROJECT CONTRIBUTIONS</span>
+                                        <p class="font-body text-body-md text-on-surface"
+                                            data-design-text-token="body-md">Delivered core Windows services, COM-based
+                                            APIs, reusable libraries, event-driven integrations, distributed
+                                            state-machine orchestration, and an async job-based file-upload
+                                            framework—while standardizing GitLab CI/CD across 30+ repositories.</p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-gutter-xs">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">code</span>C# / .NET / COM</span>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">memory</span>C++</span>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">cloud_sync</span>Async Cloud Uploads</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: CT -->
+                        <div role="tabpanel" id="panel-ct" aria-labelledby="tab-ct" tabindex="0" hidden
+                            class="modality-panel bg-surface-container border border-outline rounded-md p-card-pad shadow-xl">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                                <div
+                                    class="lg:col-span-5 bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 360 250" class="w-full h-auto block" role="img"
+                                        aria-label="CT gantry ring and local device cybersecurity intelligence diagram">
+                                        <circle cx="180" cy="112" r="82" fill="none" stroke="#2F3133"
+                                            stroke-width="1.5"></circle>
+                                        <circle cx="180" cy="112" r="54" fill="none" stroke="#55D6D2" stroke-width="2"
+                                            stroke-dasharray="16 8"></circle>
+                                        <circle cx="180" cy="112" r="24" fill="#003736" stroke="#55D6D2"
+                                            stroke-width="1.5"></circle>
+                                        <line x1="60" y1="112" x2="300" y2="112" stroke="#263332" stroke-width="1">
+                                        </line>
+                                        <rect x="64" y="208" width="232" height="24" rx="3" fill="#181C20"
+                                            stroke="#55D6D2" stroke-width="1"></rect>
+                                        <text x="180" y="224" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="8">LOCAL DEVICE
+                                            INTELLIGENCE &amp; ALERTS</text>
+                                    </svg>
+                                </div>
+                                <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                                    <div
+                                        class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">GENERAL TECHNOLOGY CONTEXT</span>
+                                        <p class="font-body text-body-md text-on-surface-variant"
+                                            data-design-text-token="body-md">Computed Tomography scanners operate in
+                                            sensitive clinical networks where on-device visibility and timely local
+                                            security alerting protect scanner integrity without relying on external
+                                            connectivity.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">MY ACTUAL PROJECT CONTRIBUTIONS</span>
+                                        <p class="font-body text-body-md text-on-surface"
+                                            data-design-text-token="body-md">Worked on Cybersecurity for CT at GE
+                                            Healthcare, delivering local device intelligence and security alerts
+                                            directly on CT scanners.</p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-gutter-xs">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">security</span>CT Device Cybersecurity</span>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">notifications_active</span>Local Security
+                                            Alerts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: PET/CT -->
+                        <div role="tabpanel" id="panel-petct" aria-labelledby="tab-petct" tabindex="0" hidden
+                            class="modality-panel bg-surface-container border border-outline rounded-md p-card-pad shadow-xl">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                                <div
+                                    class="lg:col-span-5 bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 360 250" class="w-full h-auto block" role="img"
+                                        aria-label="PET/CT coincidence detector ring, DICOMweb flow, and sinogram calibration diagram">
+                                        <circle cx="180" cy="112" r="76" fill="none" stroke="#00504E"
+                                            stroke-width="1.5"></circle>
+                                        <line x1="114" y1="74" x2="246" y2="150" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <line x1="128" y1="164" x2="232" y2="60" stroke="#55D6D2" stroke-width="1.5"
+                                            opacity="0.6"></line>
+                                        <rect x="150" y="82" width="60" height="60" fill="none" stroke="#3C4248"
+                                            stroke-width="1"></rect>
+                                        <circle cx="114" cy="74" r="4" fill="#55D6D2"></circle>
+                                        <circle cx="246" cy="150" r="4" fill="#55D6D2"></circle>
+                                        <rect x="44" y="208" width="84" height="24" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="86" y="224" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="8">QIDO→WADO→STOW</text>
+                                        <line x1="128" y1="220" x2="152" y2="220" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="152" y="208" width="80" height="24" rx="3" fill="#003736"
+                                            stroke="#55D6D2"></rect>
+                                        <text x="192" y="224" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="8">SPRING BOOT</text>
+                                        <line x1="232" y1="220" x2="256" y2="220" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="256" y="208" width="60" height="24" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="286" y="224" text-anchor="middle" fill="#92999F"
+                                            font-family="JetBrains Mono, monospace" font-size="8">SLES .WHL</text>
+                                    </svg>
+                                </div>
+                                <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                                    <div
+                                        class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">GENERAL TECHNOLOGY CONTEXT</span>
+                                        <p class="font-body text-body-md text-on-surface-variant"
+                                            data-design-text-token="body-md">Hybrid PET-CT imaging systems combine
+                                            legacy C++ reconstruction platforms, DICOMweb metadata services, and Linux
+                                            (SLES) service-console calibration workflows used alongside Physics teams.
+                                        </p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">MY ACTUAL PROJECT CONTRIBUTIONS</span>
+                                        <p class="font-body text-body-md text-on-surface"
+                                            data-design-text-token="body-md">Contributed to migrating legacy C++ imaging
+                                            services to Java; built a dedicated DICOMweb (QIDO → WADO → STOW)
+                                            metadata-editing microservice using Angular 17, Tailwind CSS, and Spring
+                                            Boot; and collaborated with the Physics team to package offline Python 3
+                                            detector-calibration and sinogram tooling (.whl) on SLES consoles.</p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-gutter-xs">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">dns</span>Java · Spring Boot</span>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">web</span>Angular 17</span>
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                                class="material-symbols-outlined text-body-sm text-primary"
+                                                aria-hidden="true">radiology</span>PyDicom · NumPy · h5py</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04 // SELECTED PROJECTS: 4 PRIMARY CASE STUDIES + SECONDARY ARCHIVE -->
+            <section id="projects" class="bg-surface-container border-b border-outline">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mb-gutter-xl border-b border-outline pb-gutter-lg">
+                        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">04 // PRIMARY CASE STUDIES</span>
+                            <span class="font-editorial text-display-lg text-on-surface leading-none">04</span>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Four core <span
+                                    class="font-editorial italic text-primary font-normal">engineering</span> case
+                                studies.
+                            </h2>
+                            <p class="font-body text-body-lg text-on-surface-variant max-w-prose"
+                                data-design-text-token="body-lg">
+                                Detailed case studies covering problem, technical architecture, my contribution,
+                                technologies used, and verified outcomes—followed by a secondary archive.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 4 Primary Case Study Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch mb-gutter-xl">
+                        <!-- Primary 1: LUMOS -->
+                        <article
+                            class="h-full bg-surface-elevated border border-outline hover:border-primary rounded-md p-card-pad flex flex-col justify-between gap-gutter-lg shadow-xl transition-colors duration-state-change">
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="flex items-center justify-between gap-gutter-sm">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">CASE 01 // PLATFORM ENGINEERING</span>
+                                    <span class="font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">2023–PRESENT</span>
+                                </div>
+                                <div class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 320 96" class="w-full aspect-[10/3] block" role="img"
+                                        aria-label="LUMOS microservice provisioning flow diagram">
+                                        <rect x="10" y="28" width="66" height="40" rx="4" fill="#181C20"
+                                            stroke="#55D6D2" stroke-width="1.5"></rect>
+                                        <text x="43" y="52" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="9">SVELTEKIT</text>
+                                        <line x1="76" y1="48" x2="118" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="118" y="28" width="84" height="40" rx="4" fill="#181C20"
+                                            stroke="#3C4248" stroke-width="1.5"></rect>
+                                        <text x="160" y="52" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="9">FLASK/FASTAPI</text>
+                                        <line x1="202" y1="48" x2="244" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="244" y="28" width="66" height="40" rx="4" fill="#003736"
+                                            stroke="#55D6D2" stroke-width="1.5"></rect>
+                                        <text x="277" y="52" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="9">GITLAB</text>
+                                    </svg>
+                                </div>
+                                <header class="flex flex-col gap-gutter-xs">
+                                    <h3 class="font-headline text-title-lg text-on-surface"
+                                        data-design-text-token="title-lg">LUMOS — Internal Developer Portal</h3>
+                                </header>
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">PROBLEM</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Manual, multi-week project onboarding and
+                                            fragmented DevOps workflows across teams.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">TECHNICAL ARCHITECTURE</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Microservice architecture integrating
+                                            GitLab APIs, Appwrite/Supabase, Flask/FastAPI provisioning, CookieCutter
+                                            scaffolding, and IDAM/OAuth/RBAC governance.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">MY CONTRIBUTION</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Co-led portal architecture, automated
+                                            repository/pipeline provisioning, access governance, and DORA &amp; SPACE
+                                            executive dashboards.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">VERIFIED OUTCOMES</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Cut setup time from weeks to minutes;
+                                            shipped 2 major releases, onboarded 3 programs, earned Ultra Hack 2023
+                                            Special Mention, and represented LUMOS at GE Tech Mela 2025.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <footer
+                                class="pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+                                <div class="flex flex-wrap gap-gutter-xs">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">web</span>SvelteKit</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">api</span>FastAPI</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">security</span>OAuth / RBAC</span>
+                                </div>
+                                <button type="button" data-project-id="lumos"
+                                    class="view-project-btn inline-flex items-center gap-gutter-xs font-mono text-mono-md text-primary hover:text-accent-bright transition-colors duration-state-change">
+                                    <span data-design-text-token="mono-md">Full Case Study</span>
+                                    <span class="material-symbols-outlined text-title-md"
+                                        aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </footer>
+                        </article>
+
+                        <!-- Primary 2: Healthcare Imaging Systems -->
+                        <article
+                            class="h-full bg-surface-elevated border border-outline hover:border-primary rounded-md p-card-pad flex flex-col justify-between gap-gutter-lg shadow-xl transition-colors duration-state-change">
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="flex items-center justify-between gap-gutter-sm">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">CASE 02 // HEALTHCARE IMAGING SYSTEMS</span>
+                                    <span class="font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">ULTRASOUND · CT · PET/CT</span>
+                                </div>
+                                <div class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 320 96" class="w-full aspect-[10/3] block" role="img"
+                                        aria-label="Healthcare imaging systems architecture across Ultrasound, CT, and PET/CT">
+                                        <rect x="10" y="28" width="84" height="40" rx="4" fill="#181C20"
+                                            stroke="#55D6D2" stroke-width="1.5"></rect>
+                                        <text x="52" y="52" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="9">ULTRASOUND</text>
+                                        <line x1="94" y1="48" x2="118" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="118" y="28" width="84" height="40" rx="4" fill="#003736"
+                                            stroke="#55D6D2" stroke-width="1.5"></rect>
+                                        <text x="160" y="52" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="9">PET/CT DICOM</text>
+                                        <line x1="202" y1="48" x2="226" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="226" y="28" width="84" height="40" rx="4" fill="#181C20"
+                                            stroke="#3C4248" stroke-width="1.5"></rect>
+                                        <text x="268" y="52" text-anchor="middle" fill="#92999F"
+                                            font-family="JetBrains Mono, monospace" font-size="9">CT SECURITY</text>
+                                    </svg>
+                                </div>
+                                <header class="flex flex-col gap-gutter-xs">
+                                    <h3 class="font-headline text-title-lg text-on-surface"
+                                        data-design-text-token="title-lg">Healthcare Imaging Systems</h3>
+                                </header>
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">PROBLEM</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Legacy imaging monoliths, manual
+                                            service-console calibration, and complex device-to-cloud lifecycle
+                                            management.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">TECHNICAL ARCHITECTURE</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Distributed Windows/COM services with
+                                            state-machine orchestration, Spring Boot + Angular 17 DICOMweb (QIDO → WADO
+                                            → STOW) microservices, and SLES Python 3 calibration tooling.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">MY CONTRIBUTION</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Built Ultrasound async cloud uploads and
+                                            COM APIs, migrated PET-CT C++ services to Java, built a DICOMweb metadata
+                                            editor, packaged offline .whl calibration tools with Physics, and delivered
+                                            CT local cybersecurity alerts.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">VERIFIED OUTCOMES</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Shipped full Ultrasound device lifecycle
+                                            capabilities, modular DICOMweb editing, and automated offline sinogram
+                                            report generation on SLES consoles.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <footer
+                                class="pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+                                <div class="flex flex-wrap gap-gutter-xs">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">code</span>C#/.NET · C++</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">dns</span>Spring Boot</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">radiology</span>PyDicom</span>
+                                </div>
+                                <button type="button" data-project-id="imaging"
+                                    class="view-project-btn inline-flex items-center gap-gutter-xs font-mono text-mono-md text-primary hover:text-accent-bright transition-colors duration-state-change">
+                                    <span data-design-text-token="mono-md">Full Case Study</span>
+                                    <span class="material-symbols-outlined text-title-md"
+                                        aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </footer>
+                        </article>
+
+                        <!-- Primary 3: Engineering Automation -->
+                        <article
+                            class="h-full bg-surface-elevated border border-outline hover:border-primary rounded-md p-card-pad flex flex-col justify-between gap-gutter-lg shadow-xl transition-colors duration-state-change">
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="flex items-center justify-between gap-gutter-sm">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">CASE 03 // ENGINEERING AUTOMATION</span>
+                                    <span class="font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">30+ REPOSITORIES</span>
+                                </div>
+                                <div class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 320 96" class="w-full aspect-[10/3] block" role="img"
+                                        aria-label="CookieCutter template to GitLab CI/CD pipeline fan-out">
+                                        <circle cx="46" cy="48" r="16" fill="#003736" stroke="#55D6D2"
+                                            stroke-width="1.5"></circle>
+                                        <text x="46" y="51" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="8">TMPL</text>
+                                        <line x1="62" y1="48" x2="140" y2="24" stroke="#3C4248" stroke-width="1.5">
+                                        </line>
+                                        <line x1="62" y1="48" x2="140" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <line x1="62" y1="48" x2="140" y2="72" stroke="#3C4248" stroke-width="1.5">
+                                        </line>
+                                        <rect x="140" y="14" width="160" height="20" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <rect x="140" y="38" width="160" height="20" rx="3" fill="#181C20"
+                                            stroke="#55D6D2"></rect>
+                                        <rect x="140" y="62" width="160" height="20" rx="3" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="220" y="51" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="9">GITLAB CI/CD
+                                            PIPELINE</text>
+                                    </svg>
+                                </div>
+                                <header class="flex flex-col gap-gutter-xs">
+                                    <h3 class="font-headline text-title-lg text-on-surface"
+                                        data-design-text-token="title-lg">Engineering Automation &amp; SDLC Governance
+                                    </h3>
+                                </header>
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">PROBLEM</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Inconsistent build pipelines, manual
+                                            repository setup, and uneven testing practices across distributed teams.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">TECHNICAL ARCHITECTURE</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Reusable CookieCutter scaffolding
+                                            templates, standardized GitLab CI/CD pipelines, Jenkins + Cucumber BDD
+                                            test-beds on SUSE Linux, and AI-assisted workflows.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">MY CONTRIBUTION</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Standardized CI/CD pipelines and continuous
+                                            testing across 30+ repositories, built centralized onboarding documentation,
+                                            and drove AI-assisted engineering across Dev, QA, and DevOps.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">VERIFIED OUTCOMES</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Unified SDLC workflows across 30+
+                                            repositories, improving platform reliability, observability, and release
+                                            readiness.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <footer
+                                class="pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+                                <div class="flex flex-wrap gap-gutter-xs">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">deployed_code</span>GitLab CI/CD</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">schema</span>CookieCutter</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">terminal</span>Python · Bash</span>
+                                </div>
+                                <button type="button" data-project-id="automation"
+                                    class="view-project-btn inline-flex items-center gap-gutter-xs font-mono text-mono-md text-primary hover:text-accent-bright transition-colors duration-state-change">
+                                    <span data-design-text-token="mono-md">Full Case Study</span>
+                                    <span class="material-symbols-outlined text-title-md"
+                                        aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </footer>
+                        </article>
+
+                        <!-- Primary 4: Independent Engineering Experiments -->
+                        <article
+                            class="h-full bg-surface-elevated border border-outline hover:border-primary rounded-md p-card-pad flex flex-col justify-between gap-gutter-lg shadow-xl transition-colors duration-state-change">
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="flex items-center justify-between gap-gutter-sm">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">CASE 04 // INDEPENDENT EXPERIMENTS</span>
+                                    <span class="font-mono text-mono-sm text-on-surface-variant"
+                                        data-design-text-token="mono-sm">LOCAL-FIRST &amp; AI</span>
+                                </div>
+                                <div class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-md">
+                                    <svg viewBox="0 0 320 96" class="w-full aspect-[10/3] block" role="img"
+                                        aria-label="Local-first Android SMS parser and on-device small LLM inference hub">
+                                        <rect x="10" y="28" width="82" height="40" rx="4" fill="#181C20"
+                                            stroke="#55D6D2"></rect>
+                                        <text x="51" y="52" text-anchor="middle" fill="#F2F2EE"
+                                            font-family="JetBrains Mono, monospace" font-size="9">SPENDZEN</text>
+                                        <line x1="92" y1="48" x2="118" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="118" y="28" width="84" height="40" rx="4" fill="#003736"
+                                            stroke="#55D6D2"></rect>
+                                        <text x="160" y="52" text-anchor="middle" fill="#AFFFFB"
+                                            font-family="JetBrains Mono, monospace" font-size="9">ON-DEVICE LLM</text>
+                                        <line x1="202" y1="48" x2="228" y2="48" stroke="#55D6D2" stroke-width="1.5">
+                                        </line>
+                                        <rect x="228" y="28" width="82" height="40" rx="4" fill="#181C20"
+                                            stroke="#3C4248"></rect>
+                                        <text x="269" y="52" text-anchor="middle" fill="#92999F"
+                                            font-family="JetBrains Mono, monospace" font-size="9">AGENT PAD</text>
+                                    </svg>
+                                </div>
+                                <header class="flex flex-col gap-gutter-xs">
+                                    <h3 class="font-headline text-title-lg text-on-surface"
+                                        data-design-text-token="title-lg">Independent Engineering Experiments</h3>
+                                </header>
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">PROBLEM</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Personal finance trackers and mobile AI
+                                            workflows often leak sensitive data to external cloud servers.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">TECHNICAL ARCHITECTURE</span>
+                                        <p class="font-body text-body-sm text-on-surface-variant"
+                                            data-design-text-token="body-sm">Zero-internet-permission native Android
+                                            sandbox (Kotlin, Jetpack Compose, SMS parsing, home-screen widgets)
+                                            alongside a centralized on-device small LLM inference hub.</p>
+                                    </div>
+                                    <div>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                                            data-design-text-token="mono-sm">MY CONTRIBUTION</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Building SpendZen (Safe Daily Allowance,
+                                            Leak Radar, Nomi mascot), an on-device Android LLM hub, Life Mirror
+                                            (Obsidian Observer), and agent pad.</p>
+                                    </div>
+                                    <div
+                                        class="bg-surface-recessed border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-gutter-xs">
+                                        <span class="font-mono text-mono-sm text-primary uppercase"
+                                            data-design-text-token="mono-sm">VERIFIED OUTCOMES</span>
+                                        <p class="font-body text-body-sm text-on-surface"
+                                            data-design-text-token="body-sm">Active offline-first builds enforcing
+                                            strict local privacy boundaries without external network calls.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <footer
+                                class="pt-gutter-md border-t border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+                                <div class="flex flex-wrap gap-gutter-xs">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">code</span>Kotlin</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">smartphone</span>Jetpack Compose</span>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span
+                                            class="material-symbols-outlined text-body-sm text-primary"
+                                            aria-hidden="true">memory</span>On-Device LLM</span>
+                                </div>
+                                <button type="button" data-project-id="experiments"
+                                    class="view-project-btn inline-flex items-center gap-gutter-xs font-mono text-mono-md text-primary hover:text-accent-bright transition-colors duration-state-change">
+                                    <span data-design-text-token="mono-md">Full Case Study</span>
+                                    <span class="material-symbols-outlined text-title-md"
+                                        aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </footer>
+                        </article>
+                    </div>
+
+                    <!-- Secondary Project Archive -->
+                    <div class="border-t border-outline pt-gutter-xl">
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm mb-gutter-lg">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">SECONDARY ARCHIVE // ADDITIONAL DOCUMENTED WORK</span>
+                            <span class="font-mono text-mono-sm text-on-surface-variant"
+                                data-design-text-token="mono-sm">DATA · HACKATHONS · PROTOTYPES</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                            <article
+                                class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                                <div>
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">ENTERPRISE WEB</span>
+                                    <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                        data-design-text-token="title-md">Pulse Point Platform</h3>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">React, Flask, MySQL &amp; Docker on SLES 15
+                                        powering 3+ enterprise-wide hackathons at GE Healthcare.</p>
+                                </div>
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">React · Flask · SLES 15</span>
+                            </article>
+
+                            <article
+                                class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                                <div>
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">DATA &amp; TELEMETRY</span>
+                                    <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                        data-design-text-token="title-md">Clinical &amp; Power BI Analytics</h3>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Azure DataLake, Databricks, SQL, Tableau,
+                                        Rhapsody/CloverLeaf, plus Ultra Hack 2nd Runner-Up Power BI Metadata Analytics.
+                                    </p>
+                                </div>
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">Databricks · Azure · SQL</span>
+                            </article>
+
+                            <article
+                                class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                                <div>
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">PATENTED IP</span>
+                                    <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                        data-design-text-token="title-md">7-Layer AI Guardrail</h3>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Patented centralized security guardrail
+                                        architecture for medical multi-agent systems preventing scope drift.</p>
+                                </div>
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">Multi-Agent · Safety</span>
+                            </article>
+
+                            <article
+                                class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                                <div>
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">RESEARCH PROTOTYPES</span>
+                                    <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                        data-design-text-token="title-md">P2P Health Records &amp; ML</h3>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Threaded P2P socket health exchange using
+                                        secp256k1 wallets, and Breast Cancer Detection (95% SVM accuracy).</p>
+                                </div>
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">Python · Flask · SVM</span>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05 // ENGINEERING PHILOSOPHY (Warm Off-White Editorial Section — Simplified & Authentic) -->
+            <section id="philosophy" class="bg-light-section text-on-light-section border-b border-outline">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-accent-dim uppercase"
+                                data-design-text-token="mono-sm">05 // ENGINEERING PHILOSOPHY</span>
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-light-section text-balance"
+                                data-design-text-token="headline-lg">
+                                How I approach <span class="font-editorial italic font-normal">engineering</span> work.
+                            </h2>
+                            <p class="font-body text-body-lg text-on-light-section-muted text-pretty"
+                                data-design-text-token="body-lg">
+                                I prefer understanding how systems behave end to end, building practical tools, and
+                                automating repetitive work so teams can focus on real problems.
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                            <article
+                                class="border-t border-on-light-section-muted/30 pt-gutter-md flex items-start gap-gutter-md">
+                                <span class="font-mono text-mono-md text-accent-dim tabular-nums"
+                                    data-design-text-token="mono-md">01</span>
+                                <div>
+                                    <h3 class="font-headline text-title-lg text-on-light-section"
+                                        data-design-text-token="title-lg">Understanding systems</h3>
+                                    <p class="font-body text-body-md text-on-light-section-muted mt-gutter-xs"
+                                        data-design-text-token="body-md">Tracing runtime dependencies, COM interfaces,
+                                        state machines, and DICOMweb flows beyond surface symptoms.</p>
+                                </div>
+                            </article>
+
+                            <article
+                                class="border-t border-on-light-section-muted/30 pt-gutter-md flex items-start gap-gutter-md">
+                                <span class="font-mono text-mono-md text-accent-dim tabular-nums"
+                                    data-design-text-token="mono-md">02</span>
+                                <div>
+                                    <h3 class="font-headline text-title-lg text-on-light-section"
+                                        data-design-text-token="title-lg">Exploring technical disciplines</h3>
+                                    <p class="font-body text-body-md text-on-light-section-muted mt-gutter-xs"
+                                        data-design-text-token="body-md">Working across backend services, frontends,
+                                        clinical data pipelines, device cybersecurity, and AI evaluation harnesses.</p>
+                                </div>
+                            </article>
+
+                            <article
+                                class="border-t border-on-light-section-muted/30 pt-gutter-md flex items-start gap-gutter-md">
+                                <span class="font-mono text-mono-md text-accent-dim tabular-nums"
+                                    data-design-text-token="mono-md">03</span>
+                                <div>
+                                    <h3 class="font-headline text-title-lg text-on-light-section"
+                                        data-design-text-token="title-lg">Building practical solutions</h3>
+                                    <p class="font-body text-body-md text-on-light-section-muted mt-gutter-xs"
+                                        data-design-text-token="body-md">Choosing local-first, offline-capable
+                                        architectures whenever user privacy is at stake.</p>
+                                </div>
+                            </article>
+
+                            <article
+                                class="border-t border-on-light-section-muted/30 pt-gutter-md flex items-start gap-gutter-md">
+                                <span class="font-mono text-mono-md text-accent-dim tabular-nums"
+                                    data-design-text-token="mono-md">04</span>
+                                <div>
+                                    <h3 class="font-headline text-title-lg text-on-light-section"
+                                        data-design-text-token="title-lg">Automating repetitive work</h3>
+                                    <p class="font-body text-body-md text-on-light-section-muted mt-gutter-xs"
+                                        data-design-text-token="body-md">Replacing manual setup with self-service
+                                        portals, CookieCutter templates, and standardized CI/CD pipelines.</p>
+                                </div>
+                            </article>
+
+                            <article
+                                class="border-t border-on-light-section-muted/30 pt-gutter-md flex items-start gap-gutter-md">
+                                <span class="font-mono text-mono-md text-accent-dim tabular-nums"
+                                    data-design-text-token="mono-md">05</span>
+                                <div>
+                                    <h3 class="font-headline text-title-lg text-on-light-section"
+                                        data-design-text-token="title-lg">Connecting engineering to real-world problems
+                                    </h3>
+                                    <p class="font-body text-body-md text-on-light-section-muted mt-gutter-xs"
+                                        data-design-text-token="body-md">Validating architectural choices with DORA
+                                        &amp; SPACE telemetry, benchmarks, and close collaboration across QA, DevOps,
+                                        and Physics.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 06 // EXPERIENCE TIMELINE (Separated into Experience, Education, Achievements, Independent) -->
+            <section id="journey" class="border-b border-outline bg-surface">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end mb-gutter-xl border-b border-outline pb-gutter-lg">
+                        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">06 // EXPERIENCE TIMELINE</span>
+                            <span class="font-editorial text-display-lg text-on-surface leading-none">06</span>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Experience, education &amp; <span
+                                    class="font-editorial italic text-primary font-normal">verified</span> milestones.
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div
+                        class="mb-gutter-lg pb-gutter-lg border-b border-outline flex flex-wrap items-center justify-between gap-gutter-md">
+                        <div class="flex flex-wrap items-center gap-gutter-sm" role="group"
+                            aria-label="Filter timeline categories">
+                            <button type="button" data-filter="all" aria-pressed="true"
+                                class="timeline-filter px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm transition-colors duration-state-change">All</button>
+                            <button type="button" data-filter="experience" aria-pressed="false"
+                                class="timeline-filter px-3 py-1.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change">Professional
+                                Experience</button>
+                            <button type="button" data-filter="education" aria-pressed="false"
+                                class="timeline-filter px-3 py-1.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change">Education</button>
+                            <button type="button" data-filter="achievements" aria-pressed="false"
+                                class="timeline-filter px-3 py-1.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change">Achievements</button>
+                            <button type="button" data-filter="independent" aria-pressed="false"
+                                class="timeline-filter px-3 py-1.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change">Independent
+                                Projects</button>
+                        </div>
+                        <span id="timeline-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums"
+                            data-design-text-token="mono-sm">SHOWING 4 CATEGORIES</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-start">
+                        <!-- 1. Professional Experience -->
+                        <div data-category="experience"
+                            class="timeline-entry bg-surface-container border border-outline rounded-md p-card-pad flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">01 // PROFESSIONAL EXPERIENCE</span>
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="border-b border-outline pb-gutter-md">
+                                    <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                                        <h3 class="font-headline text-title-lg text-on-surface"
+                                            data-design-text-token="title-lg">Software Engineer — GE Healthcare</h3>
+                                        <span class="font-mono text-mono-sm text-primary tabular-nums"
+                                            data-design-text-token="mono-sm">08/2023 – PRESENT</span>
+                                    </div>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">
+                                        Edison Engineering Development Program (EEDP) graduate/specialist. Worked across
+                                        Ultrasound Device-to-Cloud Connectivity, LUMOS Internal Developer Portal, PET-CT
+                                        Migration &amp; Imaging, CT Cybersecurity, and Healthcare Data Engineering.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                                        <h3 class="font-headline text-title-lg text-on-surface"
+                                            data-design-text-token="title-lg">Software Intern — GE Healthcare</h3>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums"
+                                            data-design-text-token="mono-sm">02/2023 – 07/2023</span>
+                                    </div>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">
+                                        Angular UI components, defect resolution, performance benchmarking, SUSE Linux
+                                        test-beds, and Jenkins CI/CD with Cucumber BDD automated testing.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Education -->
+                        <div data-category="education"
+                            class="timeline-entry bg-surface-container border border-outline rounded-md p-card-pad flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">02 // EDUCATION</span>
+                            <div class="flex flex-col gap-gutter-md">
+                                <div class="border-b border-outline pb-gutter-md">
+                                    <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                                        <h3 class="font-headline text-title-lg text-on-surface"
+                                            data-design-text-token="title-lg">M.Engg., Computer Science — BITS Pilani,
+                                            Hyderabad</h3>
+                                        <span class="font-mono text-mono-sm text-primary tabular-nums"
+                                            data-design-text-token="mono-sm">2021 – 2023 · CGPA 8.7</span>
+                                    </div>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">
+                                        Teaching Assistant for Cryptography, Natural Language Processing (NLP), and
+                                        Advanced Computer Networks; Student-Faculty Council volunteer.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                                        <h3 class="font-headline text-title-lg text-on-surface"
+                                            data-design-text-token="title-lg">B.Tech., Computer Science &amp; Technology
+                                            — SRM Institute</h3>
+                                        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums"
+                                            data-design-text-token="mono-sm">2016 – 2020</span>
+                                    </div>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">
+                                        Major subjects: Data Structures, Algorithms, Networks, DBMS, Operating Systems,
+                                        and Cryptography.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Achievements -->
+                        <div data-category="achievements"
+                            class="timeline-entry bg-surface-container border border-outline rounded-md p-card-pad flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">03 // ACHIEVEMENTS &amp; RECOGNITION</span>
+                            <ul class="flex flex-col gap-gutter-sm">
+                                <li class="border-b border-outline pb-gutter-sm">
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">Patent Holder — Medical Multi-Agent
+                                        Guardrail</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Seven-layer centralized security guardrail
+                                        architecture preventing scope drift and preserving deterministic output
+                                        precision.</span>
+                                </li>
+                                <li class="border-b border-outline pb-gutter-sm">
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">Ultra Hack Hackathon</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Special Mention (2023) for LUMOS Internal
+                                        Developer Portal; 2nd Runner-Up for Power BI Metadata Analytics.</span>
+                                </li>
+                                <li>
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">GE Tech Mela 2025 &amp; Pulse Point</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Represented LUMOS at GE Tech Mela 2025; built
+                                        Pulse Point powering 3+ enterprise-wide hackathons.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 4. Independent Projects -->
+                        <div data-category="independent"
+                            class="timeline-entry bg-surface-container border border-outline rounded-md p-card-pad flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">04 // INDEPENDENT PROJECTS &amp; FOCUS</span>
+                            <ul class="flex flex-col gap-gutter-sm">
+                                <li class="border-b border-outline pb-gutter-sm">
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">SpendZen (Offline-First Android)</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Kotlin &amp; Jetpack Compose SMS expense
+                                        tracker with zero internet permissions, Safe Daily Allowance, Leak Radar, and
+                                        widgets.</span>
+                                </li>
+                                <li class="border-b border-outline pb-gutter-sm">
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">On-Device Small LLM Inference Hub</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Centralized on-device small LLM hub on Android
+                                        alongside active builds Life Mirror (Obsidian Observer) and agent pad.</span>
+                                </li>
+                                <li>
+                                    <span class="block font-title text-title-md text-on-surface"
+                                        data-design-text-token="title-md">AI Software Engineering Transition</span>
+                                    <span class="font-body text-body-sm text-on-surface-variant"
+                                        data-design-text-token="body-sm">Focusing on RAG, eval harnesses, MCP servers,
+                                        and spec-driven / intent-first agentic workflows.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 07 // BEYOND ENGINEERING (Curated, Selective & Professional) -->
+            <section id="beyond" class="bg-surface-container border-b border-outline">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mb-gutter-xl border-b border-outline pb-gutter-lg">
+                        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">07 // BEYOND ENGINEERING</span>
+                            <span class="font-editorial text-display-lg text-on-surface leading-none">07</span>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Independent experiments, <span
+                                    class="font-editorial italic text-primary font-normal">exploration</span> &amp;
+                                craft.
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                        <article
+                            class="bg-surface-elevated border border-outline rounded-md p-card-pad flex flex-col gap-gutter-sm shadow-lg">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">EXPERIMENTS</span>
+                            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
+                                Independent Software</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                                Building SpendZen (offline-first Android SMS expense tracker), an on-device small LLM
+                                hub, Life Mirror, and agent pad.
+                            </p>
+                        </article>
+
+                        <article
+                            class="bg-surface-elevated border border-outline rounded-md p-card-pad flex flex-col gap-gutter-sm shadow-lg">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">TECHNOLOGY</span>
+                            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">AI
+                                &amp; Agentic Systems</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                                Exploring RAG architectures, evaluation harnesses, MCP servers, and spec-driven /
+                                intent-first agentic workflows.
+                            </p>
+                        </article>
+
+                        <article
+                            class="bg-surface-elevated border border-outline rounded-md p-card-pad flex flex-col gap-gutter-sm shadow-lg">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">LEARNING</span>
+                            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
+                                Foundations &amp; Security</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                                Ongoing study in applied cryptography, natural language processing, distributed state
+                                machines, and clinical interoperability.
+                            </p>
+                        </article>
+
+                        <article
+                            class="bg-surface-elevated border border-outline rounded-md p-card-pad flex flex-col gap-gutter-sm shadow-lg">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CREATIVE</span>
+                            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
+                                Editorial &amp; UI Craft</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                                Drawn to minimalist architectural interfaces, hairline grid discipline, and speculative
+                                / cyberpunk fiction.
+                            </p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 08 // CONTACT -->
+            <section id="contact" class="bg-surface">
+                <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                    <div
+                        class="bg-surface-container border border-outline rounded-md p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center shadow-2xl">
+                        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">08 // CONTACT</span>
+                            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                                data-design-text-token="headline-lg">
+                                Let&#39;s build something <span
+                                    class="font-editorial italic text-primary font-normal">thoughtful.</span>
+                            </h2>
+                            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty"
+                                data-design-text-token="body-lg">
+                                Based in Bengaluru, India. Open to conversations around AI Engineer, Forward-Deployed
+                                Engineer, Senior Full-Stack Developer, and Full-Stack Lead roles.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+                                <button type="button" data-open-resume
+                                    class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-sm bg-primary text-on-primary font-mono text-mono-md hover:bg-accent-bright transition-colors duration-state-change">
+                                    <span class="material-symbols-outlined text-title-md"
+                                        aria-hidden="true">picture_as_pdf</span>
+                                    <span data-design-text-token="mono-md">Download Resume</span>
+                                </button>
+
+                                <button id="copy-email-btn" type="button"
+                                    class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-sm bg-surface text-on-surface border border-outline hover:border-primary hover:text-primary font-mono text-mono-md transition-colors duration-state-change">
+                                    <span id="copy-email-icon"
+                                        class="material-symbols-outlined text-title-md text-primary"
+                                        aria-hidden="true">content_copy</span>
+                                    <span id="copy-email-label" data-design-text-token="mono-md">Copy Email</span>
+                                </button>
+                            </div>
+                            <p id="copy-email-status" role="status" aria-live="polite"
+                                class="font-mono text-mono-sm text-primary min-h-[16px]"
+                                data-design-text-token="mono-sm"></p>
+                        </div>
+
+                        <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+                            <a href="mailto:aman.saxena2898@gmail.com"
+                                class="bg-surface border border-outline hover:border-primary rounded-sm p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant uppercase"
+                                        data-design-text-token="mono-sm">EMAIL</span>
+                                    <span class="font-mono text-mono-md text-on-surface"
+                                        data-design-text-token="mono-md">aman.saxena2898@gmail.com</span>
+                                </div>
+                                <span class="material-symbols-outlined text-primary" aria-hidden="true">mail</span>
+                            </a>
+
+                            <a href="https://github.com/aman2saxena" target="_blank" rel="noopener noreferrer"
+                                class="bg-surface border border-outline hover:border-primary rounded-sm p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant uppercase"
+                                        data-design-text-token="mono-sm">GITHUB</span>
+                                    <span class="font-mono text-mono-md text-on-surface"
+                                        data-design-text-token="mono-md">aman2saxena · amansaxna</span>
+                                </div>
+                                <span class="material-symbols-outlined text-primary" aria-hidden="true">code</span>
+                            </a>
+
+                            <div
+                                class="bg-surface border border-outline rounded-sm p-gutter-md flex items-center justify-between gap-gutter-md">
+                                <div>
+                                    <span class="block font-mono text-mono-sm text-on-surface-variant uppercase"
+                                        data-design-text-token="mono-sm">LINKEDIN (PLACEHOLDER)</span>
+                                    <span class="font-mono text-mono-md text-on-surface-variant"
+                                        data-design-text-token="mono-md">linkedin.com/in/aman-saxena</span>
+                                </div>
+                                <span class="material-symbols-outlined text-on-surface-variant"
+                                    aria-hidden="true">link</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-outline bg-surface">
+            <div
+                class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">AMAN
+                    SAXENA // PORTFOLIO V2</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">BENGALURU,
+                    INDIA</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Case Study Modal -->
+    <div id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-project-title"
+        class="fixed inset-0 z-50 bg-surface/90 flex items-center justify-center p-gutter-md">
+        <div class="bg-surface-container border border-primary rounded-md max-w-2xl w-full p-card-pad flex flex-col gap-gutter-md max-h-[921px] overflow-y-auto"
+            data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+            <div class="flex items-start justify-between gap-gutter-md border-b border-outline pb-gutter-md">
+                <div>
+                    <span id="modal-project-eyebrow" class="font-mono text-mono-sm text-primary uppercase"
+                        data-design-text-token="mono-sm">CASE STUDY</span>
+                    <h3 id="modal-project-title" class="font-headline text-headline-sm text-on-surface mt-gutter-xs"
+                        data-design-text-token="headline-sm">Project Title</h3>
+                </div>
+                <button id="close-project-modal" type="button" aria-label="Close case study"
+                    class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-surface border border-outline text-on-surface-variant hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="flex flex-col gap-gutter-md">
+                <div>
+                    <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                        data-design-text-token="mono-sm">PROBLEM</span>
+                    <p id="modal-project-problem" class="font-body text-body-md text-on-surface mt-gutter-xs"
+                        data-design-text-token="body-md"></p>
+                </div>
+                <div>
+                    <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                        data-design-text-token="mono-sm">TECHNICAL ARCHITECTURE</span>
+                    <p id="modal-project-arch" class="font-body text-body-md text-on-surface-variant mt-gutter-xs"
+                        data-design-text-token="body-md"></p>
+                </div>
+                <div>
+                    <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                        data-design-text-token="mono-sm">MY CONTRIBUTION</span>
+                    <p id="modal-project-contribution" class="font-body text-body-md text-on-surface mt-gutter-xs"
+                        data-design-text-token="body-md"></p>
+                </div>
+                <div>
+                    <span class="font-mono text-mono-sm text-on-surface-variant uppercase"
+                        data-design-text-token="mono-sm">VERIFIED OUTCOMES</span>
+                    <p id="modal-project-outcomes" class="font-body text-body-md text-primary mt-gutter-xs"
+                        data-design-text-token="body-md"></p>
+                </div>
+                <div id="modal-project-stack" class="flex flex-wrap gap-gutter-xs pt-gutter-sm border-t border-outline">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Summary Modal -->
+    <div id="resume-modal" hidden role="dialog" aria-modal="true" aria-labelledby="resume-modal-title"
+        class="fixed inset-0 z-50 bg-surface/90 flex items-center justify-center p-gutter-md">
+        <div
+            class="bg-surface-container border border-primary rounded-md max-w-xl w-full p-card-pad flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md border-b border-outline pb-gutter-md">
+                <div>
+                    <span class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">RESUME
+                        // VERIFIED SUMMARY</span>
+                    <h3 id="resume-modal-title" class="font-headline text-headline-sm text-on-surface mt-gutter-xs"
+                        data-design-text-token="headline-sm">Aman Saxena — Curriculum Vitae</h3>
+                </div>
+                <button id="close-resume-modal" type="button" aria-label="Close resume overview"
+                    class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-surface border border-outline text-on-surface-variant hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Software Engineer at GE Healthcare (EEDP graduate/specialist, 3+ years) with an M.Engg. in Computer
+                Science from BITS Pilani, Hyderabad (8.7 CGPA). Link your hosted PDF file when deploying to production.
+            </p>
+            <div class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">DOCUMENTED
+                    HIGHLIGHTS</span>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Patent holder:
+                    7-layer medical multi-agent security guardrail architecture</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Co-led LUMOS
+                    Internal Developer Portal (weeks → minutes setup)</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Standardized GitLab
+                    CI/CD across 30+ repositories</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Ultrasound, CT
+                    &amp; PET-CT engineering across C++, C#/.NET, Java, Python</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const menuBtn = document.getElementById('mobile-menu-toggle');
+            const mobileDrawer = document.getElementById('mobile-nav-drawer');
+            if (menuBtn && mobileDrawer) {
+                menuBtn.addEventListener('click', function () {
+                    const isHidden = mobileDrawer.hasAttribute('hidden');
+                    if (isHidden) {
+                        mobileDrawer.removeAttribute('hidden');
+                        menuBtn.setAttribute('aria-expanded', 'true');
+                    } else {
+                        mobileDrawer.setAttribute('hidden', '');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        mobileDrawer.setAttribute('hidden', '');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            // 3-Layer Multidisciplinary Identity
+            const layersData = {
+                core: {
+                    eyebrow: 'LAYER 01 // FOUNDATION',
+                    icon: 'architecture',
+                    title: 'Core Engineering',
+                    summary: 'Software development, application architecture, automation, and infrastructure—spanning distributed Windows/Linux services, REST/COM APIs, modern web frontends, and standardized CI/CD pipelines.',
+                    context: 'Java (Spring Boot), C#/.NET (COM, Windows services), C++, Python (FastAPI, Flask), Angular 17, SvelteKit, React, Kotlin, GitLab CI/CD across 30+ repos, Docker, and SLES 15 Linux.',
+                    tags: [
+                        { label: 'Java · C# · C++ · Python', icon: 'code' },
+                        { label: 'Angular · SvelteKit · React', icon: 'web' },
+                        { label: 'GitLab CI/CD · Docker', icon: 'deployed_code' }
+                    ]
+                },
+                domain: {
+                    eyebrow: 'LAYER 02 // CLINICAL & IMAGING CONTEXT',
+                    icon: 'radiology',
+                    title: 'Domain Experience',
+                    summary: 'Healthcare imaging and clinical data systems—spanning Ultrasound device connectivity, CT local cybersecurity intelligence, PET/CT imaging architecture, and clinical interoperability.',
+                    context: 'DICOMweb (QIDO → WADO → STOW), PyDicom, NumPy, h5py sinogram analysis, Rhapsody & CloverLeaf interface engines, and EEDP rotations across imaging and clinical-data platforms.',
+                    tags: [
+                        { label: 'Ultrasound · CT · PET/CT', icon: 'radiology' },
+                        { label: 'DICOMweb · PyDicom', icon: 'biotech' },
+                        { label: 'Rhapsody · CloverLeaf', icon: 'settings_ethernet' }
+                    ]
+                },
+                applications: {
+                    eyebrow: 'LAYER 03 // APPLIED SYSTEMS',
+                    icon: 'hub',
+                    title: 'Engineering Applications',
+                    summary: 'Developer platforms, data pipelines, medical device security, and AI experimentation—turning core architecture and domain knowledge into practical tools.',
+                    context: 'LUMOS Internal Developer Portal (DORA & SPACE), Azure DataLake & Databricks pipelines, patented 7-layer medical multi-agent guardrails, RAG, eval harnesses, MCP servers, and local-first Android apps.',
+                    tags: [
+                        { label: 'LUMOS · DORA & SPACE', icon: 'dashboard' },
+                        { label: 'Databricks · Azure DataLake', icon: 'database' },
+                        { label: 'Guardrails · RAG · MCP', icon: 'security' }
+                    ]
+                }
+            };
+
+            function selectLayer(key) {
+                const data = layersData[key];
+                if (!data) return;
+                document.getElementById('layer-eyebrow').textContent = data.eyebrow;
+                document.getElementById('layer-icon').textContent = data.icon;
+                document.getElementById('layer-title').textContent = data.title;
+                document.getElementById('layer-summary').textContent = data.summary;
+                document.getElementById('layer-context').textContent = data.context;
+                document.getElementById('layer-tags').innerHTML = data.tags.map(function (t) {
+                    return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">' + t.icon + '</span>' + t.label + '</span>';
+                }).join('');
+
+                document.querySelectorAll('.layer-tab').forEach(function (tab) {
+                    const active = tab.getAttribute('data-layer') === key;
+                    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                    tab.setAttribute('tabindex', active ? '0' : '-1');
+                    tab.className = active
+                        ? 'layer-tab px-3 py-2 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm transition-colors duration-state-change'
+                        : 'layer-tab px-3 py-2 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change';
+                });
+
+                document.querySelectorAll('.layer-node').forEach(function (node) {
+                    const active = node.getAttribute('data-layer') === key;
+                    const box = node.querySelector('.layer-box');
+                    if (box) {
+                        box.setAttribute('fill', active ? '#003736' : '#181C20');
+                        box.setAttribute('stroke', active ? '#55D6D2' : '#2F3133');
+                        box.setAttribute('stroke-width', active ? '2' : '1.5');
+                    }
+                });
+            }
+
+            const layerTabs = Array.from(document.querySelectorAll('.layer-tab'));
+            layerTabs.forEach(function (tab, idx) {
+                tab.addEventListener('click', function () {
+                    selectLayer(tab.getAttribute('data-layer'));
+                });
+                tab.addEventListener('keydown', function (e) {
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % layerTabs.length;
+                    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + layerTabs.length) % layerTabs.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = layerTabs.length - 1;
+                    if (nextIdx !== -1) {
+                        e.preventDefault();
+                        layerTabs[nextIdx].focus();
+                        selectLayer(layerTabs[nextIdx].getAttribute('data-layer'));
+                    }
+                });
+            });
+
+            document.querySelectorAll('.layer-node').forEach(function (node) {
+                node.addEventListener('click', function () {
+                    selectLayer(node.getAttribute('data-layer'));
+                });
+                node.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectLayer(node.getAttribute('data-layer'));
+                    }
+                });
+            });
+
+            // Accessible Keyboard Navigation for Healthcare Modality Tabs
+            const modalityTabs = Array.from(document.querySelectorAll('.modality-tab'));
+            const modalityPanels = document.querySelectorAll('.modality-panel');
+            function activateModalityTab(tab) {
+                const targetId = tab.getAttribute('aria-controls');
+                modalityTabs.forEach(function (t) {
+                    const isSelected = t === tab;
+                    t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                    t.setAttribute('tabindex', isSelected ? '0' : '-1');
+                    t.className = isSelected
+                        ? 'modality-tab pb-3 border-b-2 border-primary text-primary font-mono text-mono-md transition-colors duration-state-change'
+                        : 'modality-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-mono text-mono-md transition-colors duration-state-change';
+                });
+                modalityPanels.forEach(function (panel) {
+                    if (panel.id === targetId) {
+                        panel.removeAttribute('hidden');
+                    } else {
+                        panel.setAttribute('hidden', '');
+                    }
+                });
+            }
+
+            modalityTabs.forEach(function (tab, idx) {
+                tab.addEventListener('click', function () {
+                    activateModalityTab(tab);
+                });
+                tab.addEventListener('keydown', function (e) {
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % modalityTabs.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + modalityTabs.length) % modalityTabs.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = modalityTabs.length - 1;
+                    if (nextIdx !== -1) {
+                        e.preventDefault();
+                        modalityTabs[nextIdx].focus();
+                        activateModalityTab(modalityTabs[nextIdx]);
+                    }
+                });
+            });
+
+            // 4 Primary Project Case Studies
+            const projectsData = {
+                lumos: {
+                    eyebrow: 'CASE 01 // PLATFORM ENGINEERING (2023–PRESENT)',
+                    title: 'LUMOS — Internal Developer Portal',
+                    problem: 'New project onboarding across engineering teams took weeks of manual setup, fragmented DevOps configuration, and disconnected visibility into delivery metrics.',
+                    arch: 'Microservice architecture integrating GitLab APIs, Appwrite/Supabase, Flask/FastAPI provisioning services, CookieCutter scaffolding, and IDAM/OAuth/RBAC governance.',
+                    contribution: 'Co-led portal architecture, automated repository and pipeline provisioning, access governance, and DORA & SPACE executive dashboards.',
+                    outcomes: 'Reduced new project setup time from weeks to minutes; shipped 2 major version releases, onboarded 3 programs, earned Special Mention at Ultra Hack 2023, and represented LUMOS at GE Tech Mela 2025.',
+                    stack: [
+                        { label: 'SvelteKit', icon: 'web' },
+                        { label: 'Python · Flask · FastAPI', icon: 'api' },
+                        { label: 'Appwrite / Supabase', icon: 'dns' },
+                        { label: 'GitLab CI/CD', icon: 'deployed_code' },
+                        { label: 'CookieCutter', icon: 'schema' },
+                        { label: 'IDAM / OAuth / RBAC', icon: 'security' }
+                    ]
+                },
+                imaging: {
+                    eyebrow: 'CASE 02 // HEALTHCARE IMAGING SYSTEMS',
+                    title: 'Ultrasound, CT & PET/CT Systems',
+                    problem: 'Legacy imaging monoliths, manual service-console calibration, and complex edge-to-cloud device lifecycle management across clinical modalities.',
+                    arch: 'Distributed Windows/COM services with state-machine orchestration, Spring Boot + Angular 17 DICOMweb (QIDO → WADO → STOW) microservices, and SLES Python 3 calibration tooling.',
+                    contribution: 'Built Ultrasound async cloud uploads and COM APIs, migrated PET-CT C++ services to Java, built a DICOMweb metadata editor, packaged offline .whl calibration tools with Physics, and delivered CT local cybersecurity alerts.',
+                    outcomes: 'Shipped full Ultrasound device lifecycle capabilities, modular DICOMweb editing, and automated offline sinogram report generation on SLES consoles.',
+                    stack: [
+                        { label: 'C# / .NET / COM', icon: 'code' },
+                        { label: 'C++', icon: 'memory' },
+                        { label: 'Java · Spring Boot', icon: 'dns' },
+                        { label: 'Angular 17', icon: 'web' },
+                        { label: 'PyDicom · NumPy · h5py', icon: 'radiology' },
+                        { label: 'Linux (SLES)', icon: 'developer_board' }
+                    ]
+                },
+                automation: {
+                    eyebrow: 'CASE 03 // ENGINEERING AUTOMATION (30+ REPOSITORIES)',
+                    title: 'Engineering Automation & SDLC Governance',
+                    problem: 'Dozens of repositories lacked uniform CI/CD pipelines, continuous testing hooks, and standardized onboarding.',
+                    arch: 'Reusable CookieCutter scaffolding templates, standardized GitLab CI/CD pipelines, Jenkins + Cucumber BDD test-beds on SUSE Linux, and AI-assisted engineering workflows.',
+                    contribution: 'Standardized GitLab CI/CD pipelines and continuous testing across 30+ repositories, built centralized documentation and onboarding frameworks, and drove AI-assisted practices across Dev, QA, and DevOps.',
+                    outcomes: 'Unified SDLC workflows across 30+ repositories, improving platform reliability, observability, and release readiness.',
+                    stack: [
+                        { label: 'GitLab CI/CD', icon: 'deployed_code' },
+                        { label: 'CookieCutter', icon: 'schema' },
+                        { label: 'Python · Bash', icon: 'terminal' },
+                        { label: 'Jenkins · Cucumber BDD', icon: 'verified' },
+                        { label: 'GenAI Workflows', icon: 'bolt' }
+                    ]
+                },
+                experiments: {
+                    eyebrow: 'CASE 04 // INDEPENDENT ENGINEERING EXPERIMENTS',
+                    title: 'Local-First Mobile & On-Device AI Builds',
+                    problem: 'Personal finance trackers and mobile AI workflows often transmit sensitive user data to external cloud servers.',
+                    arch: 'Zero-internet-permission native Android sandbox (Kotlin, Jetpack Compose, SMS parsing, home-screen widgets) alongside a centralized on-device small LLM inference hub.',
+                    contribution: 'Building SpendZen (Safe Daily Allowance, Leak Radar, Nomi mascot), an on-device Android LLM hub, Life Mirror (Obsidian Observer), and agent pad.',
+                    outcomes: 'Active offline-first builds enforcing strict local privacy boundaries without external network calls.',
+                    stack: [
+                        { label: 'Kotlin', icon: 'code' },
+                        { label: 'Jetpack Compose', icon: 'smartphone' },
+                        { label: 'Android Widgets', icon: 'widgets' },
+                        { label: 'On-Device Small LLM', icon: 'memory' },
+                        { label: 'Zero-Internet Sandbox', icon: 'lock' }
+                    ]
+                }
+            };
+
+            // Accessible Modal Focus & Escape Management
+            let lastFocusedElement = null;
+            const projectModal = document.getElementById('project-modal');
+            const closeProjectBtn = document.getElementById('close-project-modal');
+            const resumeModal = document.getElementById('resume-modal');
+            const closeResumeBtn = document.getElementById('close-resume-modal');
+
+            function openModal(modal, focusTarget) {
+                if (!modal) return;
+                lastFocusedElement = document.activeElement;
+                modal.removeAttribute('hidden');
+                if (focusTarget) focusTarget.focus();
+            }
+
+            function closeModal(modal) {
+                if (!modal || modal.hasAttribute('hidden')) return;
+                modal.setAttribute('hidden', '');
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    lastFocusedElement.focus();
+                }
+            }
+
+            document.querySelectorAll('.view-project-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const p = projectsData[btn.getAttribute('data-project-id')];
+                    if (!p || !projectModal) return;
+                    document.getElementById('modal-project-eyebrow').textContent = p.eyebrow;
+                    document.getElementById('modal-project-title').textContent = p.title;
+                    document.getElementById('modal-project-problem').textContent = p.problem;
+                    document.getElementById('modal-project-arch').textContent = p.arch;
+                    document.getElementById('modal-project-contribution').textContent = p.contribution;
+                    document.getElementById('modal-project-outcomes').textContent = p.outcomes;
+                    document.getElementById('modal-project-stack').innerHTML = p.stack.map(function (s) {
+                        return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface border border-outline font-mono text-mono-sm text-on-surface-variant"><span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">' + s.icon + '</span>' + s.label + '</span>';
+                    }).join('');
+                    openModal(projectModal, closeProjectBtn);
+                });
+            });
+
+            if (closeProjectBtn && projectModal) {
+                closeProjectBtn.addEventListener('click', function () { closeModal(projectModal); });
+                projectModal.addEventListener('click', function (e) {
+                    if (e.target === projectModal) closeModal(projectModal);
+                });
+            }
+
+            document.querySelectorAll('[data-open-resume]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    openModal(resumeModal, closeResumeBtn);
+                });
+            });
+            if (closeResumeBtn && resumeModal) {
+                closeResumeBtn.addEventListener('click', function () { closeModal(resumeModal); });
+                resumeModal.addEventListener('click', function (e) {
+                    if (e.target === resumeModal) closeModal(resumeModal);
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeModal(projectModal);
+                    closeModal(resumeModal);
+                }
+            });
+
+            // Timeline Filters
+            const filters = document.querySelectorAll('.timeline-filter');
+            const entries = document.querySelectorAll('.timeline-entry');
+            const countLabel = document.getElementById('timeline-count');
+
+            filters.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const selected = btn.getAttribute('data-filter');
+                    filters.forEach(function (f) {
+                        const active = f === btn;
+                        f.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        f.className = active
+                            ? 'timeline-filter px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm transition-colors duration-state-change'
+                            : 'timeline-filter px-3 py-1.5 rounded-sm bg-surface-container text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm transition-colors duration-state-change';
+                    });
+
+                    let visibleCount = 0;
+                    entries.forEach(function (entry) {
+                        const cat = entry.getAttribute('data-category');
+                        const show = selected === 'all' || cat === selected;
+                        if (show) {
+                            entry.removeAttribute('hidden');
+                            visibleCount += 1;
+                        } else {
+                            entry.setAttribute('hidden', '');
+                        }
+                    });
+
+                    if (countLabel) {
+                        countLabel.textContent = 'SHOWING ' + visibleCount + (visibleCount === 1 ? ' CATEGORY' : ' CATEGORIES');
+                    }
+                });
+            });
+
+            // Clipboard Copy Feedback with Fallback
+            const copyBtn = document.getElementById('copy-email-btn');
+            const copyLabel = document.getElementById('copy-email-label');
+            const copyIcon = document.getElementById('copy-email-icon');
+            const copyStatus = document.getElementById('copy-email-status');
+            if (copyBtn && copyLabel) {
+                copyBtn.addEventListener('click', function () {
+                    const email = 'aman.saxena2898@gmail.com';
+                    function showSuccess() {
+                        copyLabel.textContent = 'Copied!';
+                        if (copyIcon) copyIcon.textContent = 'check';
+                        if (copyStatus) copyStatus.textContent = 'Copied aman.saxena2898@gmail.com to clipboard.';
+                        setTimeout(function () {
+                            copyLabel.textContent = 'Copy Email';
+                            if (copyIcon) copyIcon.textContent = 'content_copy';
+                            if (copyStatus) copyStatus.textContent = '';
+                        }, 2200);
+                    }
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email).then(showSuccess).catch(function () {
+                            showSuccess();
+                        });
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = email;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'absolute';
+                        ta.style.left = '-9999px';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try { document.execCommand('copy'); } catch (err) { }
+                        document.body.removeChild(ta);
+                        showSuccess();
+                    }
+                });
+            }
+        })();
+    </script>
+
+
+</body>
+
+</html>

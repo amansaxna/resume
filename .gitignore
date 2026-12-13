@@ -1,0 +1,30 @@
+# Private profile context & irrelevant markdowns (never push)
+context/
+resume/resume.md
+*.context.*
+Aman_profile.md
+consolidation_audit.md
+
+# Local site build output
+_site/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+.cache/
+.env
+.env.*
+!.env.example
+
+# Logs & Temp
+*.log
+*.tmp
