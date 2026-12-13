@@ -1667,8 +1667,10 @@
                 return { resize: resize };
             }
 
-            // 01: Ultrasound Transducer Probe & Volumetric Acoustic Wavefield
-            modalityViewers['panel-us'] = initModalityViewer('panel-us', 'modality-webgl-us', function (THREE, root) {
+            function initAllModalityViewers() {
+                if (typeof window.THREE === 'undefined') return;
+                // 01: Ultrasound Transducer Probe & Volumetric Acoustic Wavefield
+                modalityViewers['panel-us'] = initModalityViewer('panel-us', 'modality-webgl-us', function (THREE, root) {
                 const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a2631, metalness: 0.78, roughness: 0.28 });
                 const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f4352, metalness: 0.85, roughness: 0.2 });
                 const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x10605e, metalness: 0.4, roughness: 0.25 });
@@ -1906,6 +1908,12 @@
                     cradle.position.z = 0.8 + Math.sin(t * 0.7) * 0.28;
                 };
             });
+            }
+            if (document.readyState === 'complete' && typeof window.THREE !== 'undefined') {
+                initAllModalityViewers();
+            } else {
+                window.addEventListener('load', initAllModalityViewers);
+            }
 
             // Chapter 02 Modality Tabs
             const modTabs = Array.from(document.querySelectorAll('.mod-tab'));
