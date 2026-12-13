@@ -1039,162 +1039,465 @@
                     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
                     camera.position.set(0, 0.4, 8.5);
 
-                    scene.add(new THREE.AmbientLight(0x95A5AE, 0.75));
-                    const tealLight = new THREE.PointLight(0x55D6D2, 3.0, 28);
+                    // Studio + space lighting so textured planets and sculpted hulls pop in 3D
+                    const hemiLight = new THREE.HemisphereLight(0x9bd7f5, 0x161b33, 0.85);
+                    scene.add(hemiLight);
+                    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
+                    sunLight.position.set(8, 6, 10);
+                    scene.add(sunLight);
+                    const tealLight = new THREE.PointLight(0x55D6D2, 2.8, 32);
                     tealLight.position.set(4, 3, 6);
                     scene.add(tealLight);
-                    const uvLight = new THREE.PointLight(0x7775FF, 2.6, 28);
+                    const uvLight = new THREE.PointLight(0x7775FF, 2.4, 32);
                     uvLight.position.set(-5, -2, 4);
                     scene.add(uvLight);
 
                     const world = new THREE.Group();
                     scene.add(world);
 
-                    // Helper: Build 3D Starship
+                    // Shared reusable PBR materials
+                    const hullMat = new THREE.MeshStandardMaterial({ color: 0x223242, metalness: 0.82, roughness: 0.24 });
+                    const trimMat = new THREE.MeshStandardMaterial({ color: 0x3a5268, metalness: 0.88, roughness: 0.18 });
+                    const darkArmorMat = new THREE.MeshStandardMaterial({ color: 0x141d26, metalness: 0.78, roughness: 0.3 });
+                    const glassMat = new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x0b4c4d, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.88 });
+
+                    // Seeded PRNG for deterministic procedural planet textures
+                    function makeRng(seed) {
+                        let s = seed % 2147483647;
+                        if (s <= 0) s += 2147483646;
+                        return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+                    }
+
+                    // Reusable procedural equirectangular planet textures (no external downloads)
+                    function createPlanetTexture(kind) {
+                        const c = document.createElement('canvas');
+                        c.width = 512;
+                        c.height = 256;
+                        const ctx = c.getContext('2d');
+                        const rand = makeRng(kind === 'earth' ? 42 : (kind === 'clouds' ? 99 : 77));
+
+                        if (kind === 'earth') {
+                            const ocean = ctx.createLinearGradient(0, 0, 0, c.height);
+                            ocean.addColorStop(0.0, '#103a6e');
+                            ocean.addColorStop(0.25, '#0c4d8f');
+                            ocean.addColorStop(0.5, '#0d68a8');
+                            ocean.addColorStop(0.75, '#0c4d8f');
+                            ocean.addColorStop(1.0, '#103a6e');
+                            ctx.fillStyle = ocean;
+                            ctx.fillRect(0, 0, c.width, c.height);
+
+                            // Soft continental landmasses (shallow turquoise shelf -> emerald -> golden-ochre interior)
+                            for (let i = 0; i < 26; i++) {
+                                const cx = rand() * c.width;
+                                const cy = 36 + rand() * (c.height - 72);
+                                const rx = 18 + rand() * 44;
+                                const ry = 10 + rand() * 24;
+                                ctx.save();
+                                ctx.translate(cx, cy);
+                                ctx.rotate((rand() - 0.5) * 0.8);
+                                ctx.fillStyle = 'rgba(46, 179, 186, 0.35)';
+                                ctx.beginPath();
+                                ctx.ellipse(0, 0, rx * 1.15, ry * 1.15, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.fillStyle = i % 3 === 0 ? '#3f8f5f' : (i % 3 === 1 ? '#2d7a58' : '#7b8e53');
+                                ctx.beginPath();
+                                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.fillStyle = i % 4 === 0 ? '#c2a46f' : '#57a86b';
+                                ctx.beginPath();
+                                ctx.ellipse((rand() - 0.5) * rx * 0.35, (rand() - 0.5) * ry * 0.35, rx * 0.52, ry * 0.48, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+                            }
+
+                            // Polar ice caps
+                            const capN = ctx.createLinearGradient(0, 0, 0, 32);
+                            capN.addColorStop(0, '#eef7ff');
+                            capN.addColorStop(1, 'rgba(238,247,255,0)');
+                            ctx.fillStyle = capN;
+                            ctx.fillRect(0, 0, c.width, 32);
+
+                            const capS = ctx.createLinearGradient(0, c.height - 32, 0, c.height);
+                            capS.addColorStop(0, 'rgba(238,247,255,0)');
+                            capS.addColorStop(1, '#eef7ff');
+                            ctx.fillStyle = capS;
+                            ctx.fillRect(0, c.height - 32, c.width, 32);
+                        } else if (kind === 'clouds') {
+                            ctx.clearRect(0, 0, c.width, c.height);
+                            for (let i = 0; i < 65; i++) {
+                                const cx = rand() * c.width;
+                                const cy = 18 + rand() * (c.height - 36);
+                                const rx = 18 + rand() * 58;
+                                const ry = 4 + rand() * 12;
+                                ctx.fillStyle = 'rgba(240, 248, 255, ' + (0.14 + rand() * 0.24).toFixed(2) + ')';
+                                ctx.beginPath();
+                                ctx.ellipse(cx, cy, rx, ry, (rand() - 0.5) * 0.2, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        } else {
+                            // Colorful banded gas-giant exoplanet
+                            const bands = ['#1b2350', '#2d4b8e', '#3c8fa8', '#55d6d2', '#7775ff', '#b983ff', '#e09f7d', '#243a6e'];
+                            for (let y = 0; y < c.height; y++) {
+                                const idx = Math.floor((y / c.height) * bands.length * 1.4) % bands.length;
+                                ctx.fillStyle = bands[idx];
+                                ctx.globalAlpha = 0.72 + Math.sin(y * 0.14) * 0.2;
+                                ctx.fillRect(0, y, c.width, 2);
+                            }
+                            ctx.globalAlpha = 1;
+                            // Swirling storm oval
+                            ctx.fillStyle = 'rgba(255, 180, 140, 0.55)';
+                            ctx.beginPath();
+                            ctx.ellipse(320, 146, 38, 16, -0.08, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = 'rgba(255, 224, 194, 0.45)';
+                            ctx.beginPath();
+                            ctx.ellipse(320, 146, 20, 8, -0.08, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.wrapS = THREE.RepeatWrapping;
+                        return tex;
+                    }
+
+                    function createRingTexture() {
+                        const c = document.createElement('canvas');
+                        c.width = 256;
+                        c.height = 32;
+                        const ctx = c.getContext('2d');
+                        const grad = ctx.createLinearGradient(0, 0, 256, 0);
+                        grad.addColorStop(0.0, 'rgba(85,214,210,0)');
+                        grad.addColorStop(0.2, 'rgba(85,214,210,0.45)');
+                        grad.addColorStop(0.45, 'rgba(224,185,150,0.65)');
+                        grad.addColorStop(0.68, 'rgba(119,117,255,0.5)');
+                        grad.addColorStop(0.88, 'rgba(85,214,210,0.28)');
+                        grad.addColorStop(1.0, 'rgba(85,214,210,0)');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, 256, 32);
+                        return new THREE.CanvasTexture(c);
+                    }
+
+                    // Reusable 3D Planet Component (Earth-like or colorful ringed gas giant)
+                    function createPlanet(opts) {
+                        const group = new THREE.Group();
+                        const r = opts.radius || 1.6;
+                        const surface = new THREE.Mesh(
+                            new THREE.SphereGeometry(r, 48, 36),
+                            new THREE.MeshStandardMaterial({
+                                map: createPlanetTexture(opts.kind || 'earth'),
+                                roughness: opts.kind === 'earth' ? 0.58 : 0.72,
+                                metalness: opts.kind === 'earth' ? 0.14 : 0.08
+                            })
+                        );
+                        group.add(surface);
+
+                        let clouds = null;
+                        if (opts.hasClouds) {
+                            clouds = new THREE.Mesh(
+                                new THREE.SphereGeometry(r * 1.022, 40, 32),
+                                new THREE.MeshStandardMaterial({
+                                    map: createPlanetTexture('clouds'),
+                                    transparent: true,
+                                    opacity: 0.78,
+                                    depthWrite: false
+                                })
+                            );
+                            group.add(clouds);
+                        }
+
+                        // Soft atmospheric Fresnel-style outer halo
+                        const atmo = new THREE.Mesh(
+                            new THREE.SphereGeometry(r * 1.13, 36, 28),
+                            new THREE.MeshBasicMaterial({
+                                color: opts.atmoColor || 0x4cc9f0,
+                                transparent: true,
+                                opacity: 0.16,
+                                side: THREE.BackSide,
+                                blending: THREE.AdditiveBlending,
+                                depthWrite: false
+                            })
+                        );
+                        group.add(atmo);
+
+                        if (opts.ring) {
+                            const ringGeo = new THREE.RingGeometry(r * 1.38, r * 2.15, 72);
+                            const pos = ringGeo.attributes.position;
+                            const uv = ringGeo.attributes.uv;
+                            for (let i = 0; i < pos.count; i++) {
+                                const vx = pos.getX(i), vy = pos.getY(i);
+                                const d = Math.sqrt(vx * vx + vy * vy);
+                                uv.setXY(i, (d - r * 1.38) / (r * 0.77), 0.5);
+                            }
+                            const ringMesh = new THREE.Mesh(
+                                ringGeo,
+                                new THREE.MeshBasicMaterial({
+                                    map: createRingTexture(),
+                                    side: THREE.DoubleSide,
+                                    transparent: true,
+                                    opacity: 0.85,
+                                    depthWrite: false
+                                })
+                            );
+                            ringMesh.rotation.x = Math.PI * 0.42;
+                            ringMesh.rotation.y = 0.22;
+                            group.add(ringMesh);
+                        }
+
+                        group.userData = { surface: surface, clouds: clouds };
+                        return group;
+                    }
+
+                    // Reusable Sculpted 3D Starship (Lathe fuselage + swept delta wings + twin nacelles + canopy)
                     function createStarship(accentHex) {
                         const ship = new THREE.Group();
-                        const hullMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.85, roughness: 0.22 });
-                        const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.45, 4), hullMat);
+                        const accentMat = new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.9 });
+
+                        // Tapered nose-to-tail fuselage
+                        const hullPts = [
+                            new THREE.Vector2(0.0, 0.95),
+                            new THREE.Vector2(0.09, 0.72),
+                            new THREE.Vector2(0.18, 0.25),
+                            new THREE.Vector2(0.22, -0.35),
+                            new THREE.Vector2(0.16, -0.68),
+                            new THREE.Vector2(0.11, -0.78)
+                        ];
+                        const fuselage = new THREE.Mesh(new THREE.LatheGeometry(hullPts, 16), hullMat);
                         fuselage.rotation.x = Math.PI / 2;
+                        fuselage.scale.set(1.15, 1.0, 0.62);
                         ship.add(fuselage);
 
-                        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.45), hullMat);
-                        wing.position.z = -0.25;
-                        ship.add(wing);
+                        // Cockpit canopy
+                        const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), glassMat);
+                        canopy.scale.set(0.85, 0.55, 1.9);
+                        canopy.position.set(0, 0.11, 0.26);
+                        ship.add(canopy);
 
-                        const thruster = new THREE.Mesh(
-                            new THREE.ConeGeometry(0.11, 0.45, 12),
-                            new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.85 })
-                        );
-                        thruster.rotation.x = -Math.PI / 2;
-                        thruster.position.z = -0.82;
-                        ship.add(thruster);
+                        // Swept delta wings (ExtrudeGeometry)
+                        const wShape = new THREE.Shape();
+                        wShape.moveTo(0, 0.28);
+                        wShape.lineTo(0.95, -0.45);
+                        wShape.lineTo(0.82, -0.62);
+                        wShape.lineTo(0, -0.36);
+                        wShape.lineTo(-0.82, -0.62);
+                        wShape.lineTo(-0.95, -0.45);
+                        wShape.closePath();
+                        const wingGeo = new THREE.ExtrudeGeometry(wShape, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 });
+                        const wings = new THREE.Mesh(wingGeo, trimMat);
+                        wings.rotation.x = Math.PI / 2;
+                        wings.position.set(0, -0.02, -0.08);
+                        ship.add(wings);
+
+                        // Twin angled tail fins + engine nacelles + ion plumes
+                        [-1, 1].forEach(function (side) {
+                            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.34, 0.38), trimMat);
+                            fin.position.set(side * 0.34, 0.16, -0.48);
+                            fin.rotation.z = -side * 0.38;
+                            ship.add(fin);
+
+                            const nacelle = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.56, 14), darkArmorMat);
+                            nacelle.rotation.x = Math.PI / 2;
+                            nacelle.position.set(side * 0.26, -0.02, -0.52);
+                            ship.add(nacelle);
+
+                            const plume = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.55, 12), accentMat);
+                            plume.rotation.x = -Math.PI / 2;
+                            plume.position.set(side * 0.26, -0.02, -1.04);
+                            ship.add(plume);
+                        });
+
                         return ship;
                     }
 
-                    // Helper: Build 3D Anime Mecha
+                    // Reusable Sculpted Sentinel Mecha (beveled armor + articulated limbs + energy wings)
                     function createAnimeMecha() {
                         const mecha = new THREE.Group();
-                        const armorMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.82, roughness: 0.25 });
                         const glowMat = new THREE.MeshBasicMaterial({ color: 0x55D6D2 });
                         const uvGlowMat = new THREE.MeshBasicMaterial({ color: 0x7775FF });
 
-                        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.95, 0.5), armorMat);
-                        mecha.add(torso);
+                        // Tapered chest armor + waist
+                        const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.34, 0.72, 6), hullMat);
+                        chest.position.set(0, 0.22, 0);
+                        chest.scale.set(1.08, 1.0, 0.68);
+                        mecha.add(chest);
+                        const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.32, 8), darkArmorMat);
+                        waist.position.set(0, -0.26, 0);
+                        mecha.add(waist);
 
-                        const coreReactor = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), glowMat);
-                        coreReactor.position.set(0, 0.1, 0.28);
+                        // Glowing core reactor ring + gem
+                        const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 12, 24), trimMat);
+                        coreRing.position.set(0, 0.22, 0.32);
+                        mecha.add(coreRing);
+                        const coreReactor = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), glowMat);
+                        coreReactor.position.set(0, 0.22, 0.33);
                         mecha.add(coreReactor);
 
-                        const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.36), armorMat);
-                        head.position.set(0, 0.68, 0);
+                        // Helmet + glowing visor + V-fin crest
+                        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.3, 6), hullMat);
+                        head.position.set(0, 0.74, 0);
                         mecha.add(head);
+                        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.08), glowMat);
+                        visor.position.set(0, 0.75, 0.16);
+                        mecha.add(visor);
 
-                        // Signature V-Fin Crest
                         [-1, 1].forEach(function (side) {
-                            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.05), glowMat);
-                            fin.position.set(side * 0.22, 0.92, 0.14);
+                            // Swept V-fin
+                            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.035), glowMat);
+                            fin.position.set(side * 0.22, 0.96, 0.14);
                             fin.rotation.z = side * 0.48;
                             mecha.add(fin);
 
-                            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.48), armorMat);
-                            pauldron.position.set(side * 0.64, 0.34, 0);
-                            pauldron.rotation.z = -side * 0.22;
+                            // Layered shoulder pauldron + articulated arm
+                            const pauldron = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.38, 6), trimMat);
+                            pauldron.position.set(side * 0.62, 0.36, 0);
+                            pauldron.rotation.z = -side * 0.45;
                             mecha.add(pauldron);
+                            const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.48, 6, 12), darkArmorMat);
+                            arm.position.set(side * 0.72, -0.1, 0.05);
+                            arm.rotation.z = side * 0.12;
+                            mecha.add(arm);
 
-                            const wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.06), side === 1 ? uvGlowMat : glowMat);
-                            wing.position.set(side * 0.82, 0.45, -0.34);
-                            wing.rotation.z = side * 0.55;
-                            mecha.add(wing);
+                            // Energy thruster wings
+                            const wingShape = new THREE.Shape();
+                            wingShape.moveTo(0, 0);
+                            wingShape.lineTo(side * 1.35, 0.62);
+                            wingShape.lineTo(side * 1.12, 0.14);
+                            wingShape.lineTo(0, -0.22);
+                            wingShape.closePath();
+                            const wingMesh = new THREE.Mesh(
+                                new THREE.ExtrudeGeometry(wingShape, { depth: 0.04, bevelEnabled: false }),
+                                new THREE.MeshBasicMaterial({ color: side === 1 ? 0x7775FF : 0x55D6D2, transparent: true, opacity: 0.72 })
+                            );
+                            wingMesh.position.set(side * 0.28, 0.36, -0.32);
+                            mecha.add(wingMesh);
 
-                            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.32), armorMat);
-                            leg.position.set(side * 0.24, -0.95, 0);
+                            // Sculpted legs + knee guards
+                            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.85, 6), hullMat);
+                            leg.position.set(side * 0.24, -0.82, 0);
                             mecha.add(leg);
+                            const knee = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), trimMat);
+                            knee.position.set(side * 0.24, -0.78, 0.11);
+                            mecha.add(knee);
                         });
                         return mecha;
                     }
 
-                    // Station 1 (Z=0): Origin Polyhedral Seed Core + Escort Starship
+                    // Reusable Microservice Monolith Node (for LUMOS constellation)
+                    function createPlatformNode(height, accentHex) {
+                        const node = new THREE.Group();
+                        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, height, 6), hullMat);
+                        node.add(body);
+                        const band = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.025, 10, 24), new THREE.MeshBasicMaterial({ color: accentHex }));
+                        band.rotation.x = Math.PI / 2;
+                        band.position.y = height * 0.25;
+                        node.add(band);
+                        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.09, 6), new THREE.MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.4 }));
+                        cap.position.y = height / 2 + 0.045;
+                        node.add(cap);
+                        return node;
+                    }
+
+                    // Reusable Sculpted Medical Imaging Gantry Ring
+                    function createGantryRing(radius) {
+                        const g = new THREE.Group();
+                        g.add(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.22, 24, 96), hullMat));
+                        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.19, 0.04, 14, 96), glassMat);
+                        rim.position.z = 0.2;
+                        g.add(rim);
+                        for (let i = 0; i < 16; i++) {
+                            const a = (i / 16) * Math.PI * 2;
+                            const seg = new THREE.Mesh(
+                                new THREE.BoxGeometry(0.11, 0.18, 0.18),
+                                new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x55D6D2 : 0x7775FF })
+                            );
+                            seg.position.set(Math.cos(a) * (radius - 0.22), Math.sin(a) * (radius - 0.22), 0);
+                            seg.rotation.z = a;
+                            g.add(seg);
+                        }
+                        return g;
+                    }
+
+                    // Station 1 (Z=0): Origin Gyro Core + Colorful Earth-like Companion Planet + Sleek Starship
                     const originGroup = new THREE.Group();
-                    originGroup.position.set(2.4, 0, 0);
-                    const core = new THREE.Mesh(
-                        new THREE.IcosahedronGeometry(1.15, 1),
-                        new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x00504E, wireframe: true, transparent: true, opacity: 0.85 })
-                    );
+                    originGroup.position.set(2.5, 0.0, 0);
+                    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), trimMat);
                     originGroup.add(core);
+                    originGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), glassMat));
                     const leadStarship = createStarship(0x55D6D2);
-                    leadStarship.position.set(-1.4, 1.3, 0.6);
-                    leadStarship.rotation.set(0.15, 0.45, -0.2);
+                    leadStarship.position.set(-1.35, 1.25, 0.7);
+                    leadStarship.rotation.set(0.15, 0.55, -0.2);
                     originGroup.add(leadStarship);
-                    [2.1, 2.65].forEach(function (r, idx) {
+                    [1.75, 2.35].forEach(function (r, idx) {
                         const ring = new THREE.Mesh(
-                            new THREE.TorusGeometry(r, 0.025, 16, 80),
-                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.55 })
+                            new THREE.TorusGeometry(r, 0.022, 16, 96),
+                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.6 })
                         );
                         ring.rotation.set(0.6 * (idx + 1), 0.4, 0);
                         originGroup.add(ring);
                     });
+                    const originPlanet = createPlanet({ radius: 1.05, kind: 'gas', ring: true, atmoColor: 0x7775ff });
+                    originPlanet.position.set(4.6, 2.3, -9);
+                    world.add(originPlanet);
                     world.add(originGroup);
 
-                    // Station 2 (Z=-12): Clinical Imaging Volumetric Gantry
-                    const imagingGroup = new THREE.Group();
-                    imagingGroup.position.set(2.6, -0.2, -12);
-                    [-0.45, 0, 0.45].forEach(function (zOff, idx) {
-                        const torus = new THREE.Mesh(
-                            new THREE.TorusGeometry(2.2, idx === 1 ? 0.09 : 0.045, 20, 90),
-                            new THREE.MeshStandardMaterial({ color: idx === 1 ? 0x2A3A47 : 0x18232C, metalness: 0.85, roughness: 0.22 })
-                        );
-                        torus.position.z = zOff;
-                        imagingGroup.add(torus);
-                    });
+                    // Station 2 (Z=-12): Sculpted Clinical Imaging Gantry
+                    const imagingGroup = createGantryRing(2.05);
+                    imagingGroup.position.set(2.7, -0.15, -12);
                     world.add(imagingGroup);
 
-                    // Station 3 (Z=-24): LUMOS Constellation + Patrolling Starship
+                    // Station 3 (Z=-24): LUMOS Monolith Constellation + Patrolling Starship
                     const platformGroup = new THREE.Group();
-                    platformGroup.position.set(-2.5, 0.2, -24);
+                    platformGroup.position.set(-2.5, 0.1, -24);
                     for (let i = 0; i < 6; i++) {
-                        const box = new THREE.Mesh(
-                            new THREE.BoxGeometry(0.65, 1.4 + (i % 3) * 0.45, 0.65),
-                            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x1E2B36 : 0x00504E, metalness: 0.7, roughness: 0.3, wireframe: i % 3 === 0 })
-                        );
+                        const node = createPlatformNode(1.15 + (i % 3) * 0.45, i % 2 === 0 ? 0x55D6D2 : 0x7775FF);
                         const ang = (i / 6) * Math.PI * 2;
-                        box.position.set(Math.cos(ang) * 1.9, (i % 2 - 0.5) * 0.6, Math.sin(ang) * 1.9);
-                        platformGroup.add(box);
+                        node.position.set(Math.cos(ang) * 1.85, (i % 2 - 0.5) * 0.45, Math.sin(ang) * 1.85);
+                        platformGroup.add(node);
                     }
+                    const pLinkRing = new THREE.Mesh(
+                        new THREE.TorusGeometry(1.85, 0.018, 10, 72),
+                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.45 })
+                    );
+                    pLinkRing.rotation.x = Math.PI / 2;
+                    platformGroup.add(pLinkRing);
                     const patrolShip = createStarship(0x7775FF);
-                    patrolShip.position.set(2.8, 1.1, 0.5);
+                    patrolShip.position.set(2.6, 1.15, 0.55);
+                    patrolShip.rotation.set(0.1, -0.45, 0.15);
                     platformGroup.add(patrolShip);
                     world.add(platformGroup);
 
-                    // Station 4 (Z=-36): 3D Anime Mecha Sentinel & 7-Layer Guardrail Shields
+                    // Station 4 (Z=-36): Sculpted Sentinel Mecha & 7-Layer Hairline Guardrail Rings
                     const aiGroup = new THREE.Group();
                     aiGroup.position.set(2.5, 0, -36);
                     const mechaUnit = createAnimeMecha();
                     aiGroup.add(mechaUnit);
-                    for (let l = 1; l <= 3; l++) {
+                    const shieldRings = [];
+                    for (let l = 0; l < 7; l++) {
                         const shield = new THREE.Mesh(
-                            new THREE.IcosahedronGeometry(1.1 + l * 0.48, 1),
-                            new THREE.MeshBasicMaterial({ color: l === 2 ? 0x7775FF : 0x55D6D2, wireframe: true, transparent: true, opacity: 0.24 })
+                            new THREE.TorusGeometry(1.45 + l * 0.22, 0.014, 10, 84),
+                            new THREE.MeshBasicMaterial({ color: l % 2 === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.42 - l * 0.03 })
                         );
+                        shield.rotation.set(l * 0.42, l * 0.55, l * 0.2);
                         aiGroup.add(shield);
+                        shieldRings.push(shield);
                     }
                     world.add(aiGroup);
 
-                    // Station 5 (Z=-48): #result Impact Planet & Orbiting Fleet
+                    // Station 5 (Z=-48): Earth-like World + Ringed Companion Exoplanet + Fleet Starship
                     const resultGroup = new THREE.Group();
-                    resultGroup.position.set(0, 0.2, -48);
-                    const planet = new THREE.Mesh(
-                        new THREE.SphereGeometry(2.2, 32, 32),
-                        new THREE.MeshStandardMaterial({ color: 0x003736, emissive: 0x00201F, wireframe: true, transparent: true, opacity: 0.6 })
-                    );
-                    resultGroup.add(planet);
+                    resultGroup.position.set(0.2, 0.1, -48);
+                    const earthPlanet = createPlanet({ radius: 2.15, kind: 'earth', hasClouds: true, atmoColor: 0x38bdf8 });
+                    resultGroup.add(earthPlanet);
+                    const moonPlanet = createPlanet({ radius: 0.72, kind: 'gas', ring: true, atmoColor: 0xa78bfa });
+                    moonPlanet.position.set(-3.4, 1.65, -1.8);
+                    resultGroup.add(moonPlanet);
                     const fleetShip = createStarship(0x55D6D2);
-                    fleetShip.position.set(2.8, 0.9, 1.2);
+                    fleetShip.position.set(2.85, 0.85, 1.3);
+                    fleetShip.rotation.set(0.12, -0.5, -0.15);
                     resultGroup.add(fleetShip);
                     world.add(resultGroup);
 
-                    // Intergalactic Starfield & Warp Streaks spanning Z=8 to Z=-60
-                    const pCount = 1800;
+                    // Balanced Intergalactic Starfield (rich depth, gentle opacity for readability)
+                    const pCount = 720;
                     const pPos = new Float32Array(pCount * 3);
                     for (let i = 0; i < pCount; i++) {
                         pPos[i * 3] = (Math.random() - 0.5) * 32;
@@ -1203,7 +1506,7 @@
                     }
                     const pGeo = new THREE.BufferGeometry();
                     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-                    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xE9F1F2, size: 0.05, transparent: true, opacity: 0.8 }));
+                    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xd9edf2, size: 0.042, transparent: true, opacity: 0.62 }));
                     scene.add(particles);
 
                     let scrollProgress = 0;
@@ -1217,8 +1520,8 @@
 
                     if (!prefersReduced) {
                         window.addEventListener('pointermove', function (e) {
-                            targetPointerX = (e.clientX / window.innerWidth - 0.5) * 1.1;
-                            targetPointerY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+                            targetPointerX = (e.clientX / window.innerWidth - 0.5) * 1.0;
+                            targetPointerY = (e.clientY / window.innerHeight - 0.5) * 0.5;
                         }, { passive: true });
                     }
 
@@ -1230,13 +1533,22 @@
                         camera.lookAt(0, 0, camera.position.z - 8);
 
                         if (!prefersReduced) {
-                            originGroup.rotation.y += 0.004;
+                            const now = Date.now() * 0.001;
+                            originGroup.rotation.y += 0.0038;
                             core.rotation.x += 0.003;
-                            imagingGroup.rotation.z += 0.0035;
-                            platformGroup.rotation.y -= 0.003;
-                            aiGroup.rotation.y += 0.0045;
-                            mechaUnit.position.y = Math.sin(Date.now() * 0.002) * 0.14;
-                            resultGroup.rotation.y += 0.0025;
+                            originPlanet.userData.surface.rotation.y += 0.002;
+                            imagingGroup.rotation.z += 0.003;
+                            platformGroup.rotation.y -= 0.0028;
+                            aiGroup.rotation.y += 0.0035;
+                            mechaUnit.position.y = Math.sin(now * 2.0) * 0.14;
+                            shieldRings.forEach(function (r, idx) {
+                                r.rotation.x += 0.002 * (idx % 2 === 0 ? 1 : -1);
+                                r.rotation.y += 0.0025 * (idx % 2 === 0 ? -1 : 1);
+                            });
+                            earthPlanet.userData.surface.rotation.y += 0.0025;
+                            if (earthPlanet.userData.clouds) earthPlanet.userData.clouds.rotation.y += 0.0038;
+                            moonPlanet.userData.surface.rotation.y -= 0.003;
+                            resultGroup.rotation.y += 0.0012;
                         }
                         renderer.render(scene, camera);
                         if (!prefersReduced) requestAnimationFrame(animate);
