@@ -1360,25 +1360,7 @@
                         return node;
                     }
 
-                    // Reusable Sculpted Medical Imaging Gantry Ring
-                    function createGantryRing(radius) {
-                        const g = new THREE.Group();
-                        g.add(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.22, 24, 96), hullMat));
-                        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.19, 0.04, 14, 96), glassMat);
-                        rim.position.z = 0.2;
-                        g.add(rim);
-                        for (let i = 0; i < 16; i++) {
-                            const a = (i / 16) * Math.PI * 2;
-                            const seg = new THREE.Mesh(
-                                new THREE.BoxGeometry(0.11, 0.18, 0.18),
-                                new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x55D6D2 : 0x7775FF })
-                            );
-                            seg.position.set(Math.cos(a) * (radius - 0.22), Math.sin(a) * (radius - 0.22), 0);
-                            seg.rotation.z = a;
-                            g.add(seg);
-                        }
-                        return g;
-                    }
+                    // Station 2 (Z=-12) floating gantry ring removed — Chapter 02 uses dedicated interactive 3D modality viewers.
 
                     // Station 1 (Z=0): Clean luminous orbital core (no dark black octahedron) + Earth-like companion + Sleek Starship
                     const originGroup = new THREE.Group();
@@ -1404,11 +1386,6 @@
                     originPlanet.position.set(4.6, 2.3, -9);
                     world.add(originPlanet);
                     world.add(originGroup);
-
-                    // Station 2 (Z=-12): Sculpted Clinical Imaging Gantry
-                    const imagingGroup = createGantryRing(2.05);
-                    imagingGroup.position.set(2.7, -0.15, -12);
-                    world.add(imagingGroup);
 
                     // Station 3 (Z=-24): LUMOS Distributed Node Network + Clear Outer Orbit Starship
                     const platformGroup = new THREE.Group();
@@ -1509,20 +1486,18 @@
                         camera.position.y += (0.4 - targetPointerY - camera.position.y) * 0.05;
                         camera.lookAt(0, 0, camera.position.z - 8);
 
-                        // Hide stations outside the active scroll window so dark silhouettes never pile up
-                        originGroup.visible = Math.abs(camera.position.z - 8.5) < 16;
-                        originPlanet.visible = Math.abs(camera.position.z - 6) < 18;
-                        imagingGroup.visible = Math.abs(camera.position.z + 3.5) < 15;
-                        platformGroup.visible = Math.abs(camera.position.z + 15.5) < 15;
-                        aiGroup.visible = Math.abs(camera.position.z + 27.5) < 15;
-                        resultGroup.visible = camera.position.z < -22;
+                        // Hide stations outside the active scroll window so elements never overlap
+                        originGroup.visible = camera.position.z > 0.5;
+                        originPlanet.visible = camera.position.z > -4.0;
+                        platformGroup.visible = Math.abs(camera.position.z + 15.5) < 11;
+                        aiGroup.visible = Math.abs(camera.position.z + 27.5) < 11;
+                        resultGroup.visible = camera.position.z < -26;
 
                         if (!prefersReduced) {
                             const now = Date.now() * 0.001;
                             originGroup.rotation.y += 0.0038;
                             core.rotation.x += 0.003;
                             originPlanet.userData.surface.rotation.y += 0.002;
-                            imagingGroup.rotation.z += 0.003;
                             platformGroup.rotation.y -= 0.0028;
                             aiGroup.rotation.y += 0.0035;
                             mechaUnit.position.y = Math.sin(now * 2.0) * 0.14;
