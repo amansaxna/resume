@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aman Saxena — 3D Scroll Odyssey</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#55D6D2',
+                        'on-primary': '#00201F',
+                        'primary-container': '#003736',
+                        'on-primary-container': '#AFFFFB',
+                        'ultraviolet': '#7775FF',
+                        'surface': '#080C12',
+                        'surface-recessed': '#05080C',
+                        'surface-container': '#18232C',
+                        'surface-elevated': '#1E2B36',
+                        'on-surface': '#E9F1F2',
+                        'on-surface-variant': '#95A5AE',
+                        'outline': '#2A3A47',
+                        'outline-variant': '#1F4A4C',
+                        'accent-dim': '#00504E',
+                        'accent-bright': '#79F6F2'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'full': '9999px'
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'card-pad': '28px',
+                        'section-y': '112px',
+                        'section-y-mobile': '72px',
+                        'page-margin': '48px'
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'sans-serif'],
+                        'headline': ['"Space Grotesk"', 'sans-serif'],
+                        'editorial': ['"Instrument Serif"', 'Georgia', 'serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'mono': ['"JetBrains Mono"', 'monospace']
+                    },
+                    fontSize: {
+                        'display-lg': ['68px', { lineHeight: '72px', letterSpacing: '-2px', fontWeight: '500' }],
+                        'display-lg-mobile': ['36px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '500' }],
+                        'headline-lg': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+                        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+                        'headline-md': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+                        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '500' }],
+                        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+                        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }]
+                    },
+                    transitionDuration: {
+                        'state-change': '180ms',
+                        'panel-reveal': '320ms'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* Atmospheric Smoked Glass floating over full-bleed 3D world */
+        .odyssey-glass {
+            background: linear-gradient(155deg, rgba(16, 24, 32, 0.78) 0%, rgba(8, 12, 18, 0.90) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow:
+                inset 0 1px 0 rgba(233, 241, 242, 0.10),
+                0 32px 72px rgba(0, 0, 0, 0.72);
+        }
+
+        .odyssey-chip {
+            background: rgba(8, 12, 18, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* 3D Perspective Coordinate Grid (Fallback + Atmospheric Depth) */
+        .horizon-grid {
+            background-image:
+                linear-gradient(to right, rgba(85, 214, 210, 0.11) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(85, 214, 210, 0.11) 1px, transparent 1px);
+            background-size: 56px 56px;
+            transform: perspective(760px) rotateX(68deg) scale(1.7);
+            transform-origin: center bottom;
+            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 15%, transparent 72%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 15%, transparent 72%);
+        }
+
+        /* 3D Isometric Depth Tilt for Chapter Callouts */
+        .depth-stage {
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+
+        .depth-plane {
+            transform-style: preserve-3d;
+            transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+    <!-- PERSISTENT FULL-BLEED 3D INTERGALACTIC UNIVERSE (Fixed behind the unbroken scroll narrative) -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <!-- Intergalactic Nebula & Deep Space Gradients -->
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_76%_28%,rgba(85,214,210,0.18)_0%,rgba(119,117,255,0.14)_36%,rgba(8,12,18,0.98)_78%)]">
+        </div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_22%_72%,rgba(119,117,255,0.14)_0%,transparent_48%)]">
+        </div>
+        <!-- Receding 3D Horizon Grid -->
+        <div class="absolute inset-x-0 bottom-0 h-72 horizon-grid opacity-55"></div>
+
+        <!-- Static Crisp Intergalactic Space, Starships & Anime Mecha SVG Backdrop -->
+        <svg viewBox="0 0 1440 900" class="w-full h-full object-cover opacity-80" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <radialGradient id="nebulaCore" cx="72%" cy="38%" r="45%">
+                    <stop offset="0%" stop-color="#55D6D2" stop-opacity="0.32"></stop>
+                    <stop offset="42%" stop-color="#7775FF" stop-opacity="0.18"></stop>
+                    <stop offset="100%" stop-color="#080C12" stop-opacity="0"></stop>
+                </radialGradient>
+                <linearGradient id="warpTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#55D6D2" stop-opacity="0"></stop>
+                    <stop offset="70%" stop-color="#55D6D2" stop-opacity="0.7"></stop>
+                    <stop offset="100%" stop-color="#E9F1F2" stop-opacity="0.95"></stop>
+                </linearGradient>
+                <linearGradient id="mechaArmor" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2A3A47"></stop>
+                    <stop offset="55%" stop-color="#18232C"></stop>
+                    <stop offset="100%" stop-color="#080C12"></stop>
+                </linearGradient>
+            </defs>
+
+            <!-- Nebula Glow -->
+            <rect width="1440" height="900" fill="url(#nebulaCore)"></rect>
+
+            <!-- Distant Ringed Exoplanet -->
+            <g transform="translate(1160, 210)" opacity="0.55">
+                <circle r="76" fill="#0E151D" stroke="#2A3A47" stroke-width="1.2"></circle>
+                <ellipse rx="142" ry="30" transform="rotate(-18)" fill="none" stroke="#55D6D2" stroke-width="1.2"
+                    opacity="0.65"></ellipse>
+                <ellipse rx="122" ry="24" transform="rotate(-18)" fill="none" stroke="#7775FF" stroke-width="1"
+                    opacity="0.5"></ellipse>
+            </g>
+
+            <!-- Deep Starfield & Hyperspace Warp Streaks -->
+            <g fill="#E9F1F2" opacity="0.75">
+                <circle cx="120" cy="110" r="1.4"></circle>
+                <circle cx="260" cy="84" r="1"></circle>
+                <circle cx="410" cy="170" r="1.6"></circle>
+                <circle cx="580" cy="68" r="1.2"></circle>
+                <circle cx="740" cy="130" r="1.5"></circle>
+                <circle cx="890" cy="92" r="1"></circle>
+                <circle cx="1040" cy="60" r="1.8"></circle>
+                <circle cx="1340" cy="120" r="1.3"></circle>
+                <circle cx="1390" cy="340" r="1.5"></circle>
+                <circle cx="180" cy="390" r="1.2"></circle>
+                <circle cx="320" cy="540" r="1.6"></circle>
+                <circle cx="140" cy="720" r="1.4"></circle>
+                <circle cx="520" cy="660" r="1.2"></circle>
+                <circle cx="780" cy="780" r="1.5"></circle>
+                <circle cx="1290" cy="760" r="1.4"></circle>
+            </g>
+            <g stroke="url(#warpTrail)" stroke-linecap="round" opacity="0.65">
+                <line x1="180" y1="220" x2="290" y2="250" stroke-width="1.4"></line>
+                <line x1="420" y1="110" x2="540" y2="148" stroke-width="1.2"></line>
+                <line x1="1220" y1="420" x2="1360" y2="440" stroke-width="1.6"></line>
+                <line x1="880" y1="740" x2="1010" y2="710" stroke-width="1.3"></line>
+                <line x1="80" y1="590" x2="190" y2="560" stroke-width="1.2"></line>
+            </g>
+
+            <!-- Lead Intergalactic Starship & Escort Wing (Upper Right) -->
+            <g transform="translate(860, 175) rotate(-14)">
+                <!-- Ion Thruster Plumes -->
+                <line x1="-110" y1="12" x2="-12" y2="12" stroke="#55D6D2" stroke-width="3" opacity="0.8"></line>
+                <line x1="-90" y1="22" x2="-12" y2="22" stroke="#7775FF" stroke-width="2" opacity="0.7"></line>
+                <!-- Delta Fuselage -->
+                <polygon points="0,8 96,18 14,32 -14,22" fill="#18232C" stroke="#55D6D2" stroke-width="1.6"></polygon>
+                <polygon points="18,12 56,17 24,23" fill="#55D6D2" opacity="0.8"></polygon>
+                <polygon points="-8,2 34,14 -4,14" fill="#2A3A47" stroke="#7775FF" stroke-width="1.2"></polygon>
+            </g>
+            <g transform="translate(760, 275) rotate(-12) scale(0.62)" opacity="0.85">
+                <line x1="-95" y1="16" x2="-10" y2="16" stroke="#7775FF" stroke-width="2.5" opacity="0.75"></line>
+                <polygon points="0,8 92,18 12,30 -12,20" fill="#18232C" stroke="#7775FF" stroke-width="1.5"></polygon>
+            </g>
+
+            <!-- Anime Mecha Sentinel Silhouette (Right Orbital Space) -->
+            <g transform="translate(1060, 465)">
+                <!-- Winged Thruster Backpack -->
+                <polygon points="-12,-48 -126,-116 -96,-28 -22,-14" fill="#18232C" stroke="#55D6D2" stroke-width="1.5"
+                    opacity="0.92"></polygon>
+                <polygon points="12,-48 126,-116 96,-28 22,-14" fill="#18232C" stroke="#7775FF" stroke-width="1.5"
+                    opacity="0.92"></polygon>
+                <line x1="-92" y1="-64" x2="-154" y2="-132" stroke="#55D6D2" stroke-width="2" opacity="0.65"></line>
+                <line x1="92" y1="-64" x2="154" y2="-132" stroke="#7775FF" stroke-width="2" opacity="0.65"></line>
+
+                <!-- Angular Shoulder Pauldrons -->
+                <polygon points="-24,-54 -76,-42 -66,-8 -28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
+                    stroke-width="1.5"></polygon>
+                <polygon points="24,-54 76,-42 66,-8 28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
+                    stroke-width="1.5"></polygon>
+
+                <!-- Torso & Glowing Core Reactor -->
+                <polygon points="-26,-52 26,-52 34,-6 18,38 -18,38 -34,-6" fill="url(#mechaArmor)" stroke="#55D6D2"
+                    stroke-width="1.6"></polygon>
+                <polygon points="0,-30 12,-14 0,2 -12,-14" fill="#55D6D2" opacity="0.9"></polygon>
+
+                <!-- Mecha Head & Signature Anime V-Fin Crest -->
+                <polygon points="-14,-80 14,-80 18,-56 -18,-56" fill="#18232C" stroke="#55D6D2" stroke-width="1.4">
+                </polygon>
+                <polygon points="0,-78 -42,-104 -10,-68" fill="#55D6D2" opacity="0.92"></polygon>
+                <polygon points="0,-78 42,-104 10,-68" fill="#55D6D2" opacity="0.92"></polygon>
+                <!-- Glowing Visor -->
+                <rect x="-10" y="-70" width="20" height="4" rx="1" fill="#79F6F2"></rect>
+
+                <!-- Articulated Arms & Energy Blade -->
+                <polygon points="-64,-8 -82,42 -64,48 -46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3">
+                </polygon>
+                <polygon points="64,-8 82,42 64,48 46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3"></polygon>
+                <line x1="74" y1="44" x2="128" y2="112" stroke="#55D6D2" stroke-width="3" stroke-linecap="round"
+                    opacity="0.88"></line>
+
+                <!-- Armored Legs -->
+                <polygon points="-18,38 -36,136 -14,144 -4,44" fill="url(#mechaArmor)" stroke="#55D6D2"
+                    stroke-width="1.4"></polygon>
+                <polygon points="18,38 36,136 14,144 4,44" fill="url(#mechaArmor)" stroke="#55D6D2" stroke-width="1.4">
+                </polygon>
+            </g>
+        </svg>
+
+        <!-- Live Three.js WebGL Unbroken Scroll Camera Canvas -->
+        <canvas id="odyssey-webgl" class="absolute inset-0 w-full h-full"></canvas>
+    </div>
+
+    <!-- MINIMAL FLOATING TOP HUD -->
+    <header class="sticky top-0 z-40 odyssey-glass border-b border-outline/70">
+        <div
+            class="max-w-[1440px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+            <a href="#origin"
+                class="inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-primary shadow-[0_0_12px_#55D6D2] inline-block"
+                    aria-hidden="true"></span>
+                <span class="font-headline text-title-md tracking-tight" data-design-text-token="title-md">AMAN
+                    SAXENA</span>
+                <span class="hidden sm:inline font-mono text-mono-sm text-on-surface-variant"
+                    data-design-text-token="mono-sm">// 3D ODYSSEY</span>
+            </a>
+
+            <div
+                class="hidden md:flex items-center gap-gutter-sm px-3 py-1 rounded-sm bg-surface/80 border border-outline">
+                <span class="font-mono text-mono-sm text-primary" id="hud-chapter-code"
+                    data-design-text-token="mono-sm">CH. 01</span>
+                <span class="text-on-surface-variant font-mono text-mono-sm" aria-hidden="true">/</span>
+                <span class="font-mono text-mono-sm text-on-surface" id="hud-chapter-name"
+                    data-design-text-token="mono-sm">ORIGIN &amp; FOUNDATIONS</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+                <a href="#result"
+                    class="hidden sm:inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm bg-surface/80 border border-outline hover:border-primary font-mono text-mono-sm text-primary">
+                    <span data-design-text-token="mono-sm">#result</span>
+                </a>
+                <button type="button" data-open-resume
+                    class="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-sm bg-primary text-on-primary hover:bg-accent-bright font-mono text-mono-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">picture_as_pdf</span>
+                    <span data-design-text-token="mono-sm">Resume</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- RIGHT-EDGE VERTICAL CHAPTER ORIENTATION RAIL (Desktop) -->
+    <nav aria-label="3D Odyssey chapters"
+        class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3">
+        <a href="#origin" data-chapter-link="origin"
+            class="chapter-rail-link group flex items-center gap-2 font-mono text-mono-sm text-primary">
+            <span class="opacity-90">01 // ORIGIN</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-primary border border-primary"></span>
+        </a>
+        <a href="#imaging" data-chapter-link="imaging"
+            class="chapter-rail-link group flex items-center gap-2 font-mono text-mono-sm text-on-surface-variant hover:text-primary">
+            <span class="opacity-80">02 // IMAGING</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-surface border border-outline group-hover:border-primary"></span>
+        </a>
+        <a href="#platform" data-chapter-link="platform"
+            class="chapter-rail-link group flex items-center gap-2 font-mono text-mono-sm text-on-surface-variant hover:text-primary">
+            <span class="opacity-80">03 // PLATFORMS</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-surface border border-outline group-hover:border-primary"></span>
+        </a>
+        <a href="#ai" data-chapter-link="ai"
+            class="chapter-rail-link group flex items-center gap-2 font-mono text-mono-sm text-on-surface-variant hover:text-primary">
+            <span class="opacity-80">04 // GUARDRAIL &amp; AI</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-surface border border-outline group-hover:border-primary"></span>
+        </a>
+        <a href="#result" data-chapter-link="result"
+            class="chapter-rail-link group flex items-center gap-2 font-mono text-mono-sm text-on-surface-variant hover:text-primary">
+            <span class="opacity-80">05 // #RESULT</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-surface border border-outline group-hover:border-primary"></span>
+        </a>
+    </nav>
+
+    <!-- UNBROKEN 3D SCROLL NARRATIVE -->
+    <main class="relative z-10 flex flex-col">
+
+        <!-- CHAPTER 01 // ORIGIN & ARCHITECTURAL DNA -->
+        <section id="origin" data-chapter="origin" data-code="CH. 01" data-name="ORIGIN &amp; FOUNDATIONS"
+            class="min-h-[942px] flex items-center border-b border-outline/40"
+            data-stitch-vh="min-h-[942px]===min-h-[92vh]">
+            <div
+                class="w-full max-w-[1440px] mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                    <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+                        <div class="flex flex-wrap items-center gap-gutter-sm">
+                            <span
+                                class="px-2.5 py-1 rounded-sm odyssey-chip border border-primary/50 font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CHAPTER 01 // GENETIC CODE OF SYSTEMS</span>
+                            <span class="font-mono text-mono-sm text-on-surface-variant"
+                                data-design-text-token="mono-sm">BENGALURU, INDIA</span>
+                        </div>
+
+                        <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance"
+                            data-design-text-token="display-lg">
+                            One unbroken line from <span
+                                class="font-editorial italic text-primary font-normal">low-level code</span> to clinical
+                            scale.
+                        </h1>
+
+                        <p class="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty"
+                            data-design-text-token="body-lg">
+                            I&#39;m Aman Saxena—Full Stack Software Engineer (3+ years at GE Healthcare, EEDP) building
+                            distributed medical imaging platforms, developer portals, data pipelines, and deterministic
+                            privacy-first AI systems.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-gutter-md">
+                            <a href="#imaging"
+                                class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3.5 rounded-sm bg-primary text-on-primary font-mono text-mono-md hover:bg-accent-bright">
+                                <span data-design-text-token="mono-md">Begin 3D Journey</span>
+                                <span class="material-symbols-outlined text-title-md" aria-hidden="true">south</span>
+                            </a>
+                            <a href="#result"
+                                class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3.5 rounded-sm odyssey-glass text-on-surface border border-outline hover:border-primary hover:text-primary font-mono text-mono-md">
+                                <span data-design-text-token="mono-md">Jump to #result</span>
+                                <span class="material-symbols-outlined text-title-md text-primary"
+                                    aria-hidden="true">arrow_forward</span>
+                            </a>
+                        </div>
+
+                        <!-- Floating Verified Telemetry Strip -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-md">
+                            <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                                <span class="block font-mono text-mono-sm text-primary"
+                                    data-design-text-token="mono-sm">GE HEALTHCARE</span>
+                                <span class="font-body text-body-md text-on-surface"
+                                    data-design-text-token="body-md">EEDP Software Engineer (3+ yrs)</span>
+                            </div>
+                            <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                                <span class="block font-mono text-mono-sm text-primary"
+                                    data-design-text-token="mono-sm">BITS PILANI</span>
+                                <span class="font-body text-body-md text-on-surface"
+                                    data-design-text-token="body-md">M.Engg. CS · 8.7 CGPA · TA</span>
+                            </div>
+                            <div class="odyssey-glass border border-ultraviolet/50 rounded-sm p-gutter-md">
+                                <span class="block font-mono text-mono-sm text-ultraviolet"
+                                    data-design-text-token="mono-sm">PATENT HOLDER</span>
+                                <span class="font-body text-body-md text-on-surface"
+                                    data-design-text-token="body-md">7-Layer Medical AI Guardrail</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right 5 cols left open for the 3D Orbital Sculpture, anchored by a floating depth callout -->
+                    <div
+                        class="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-gutter-md pt-gutter-xl lg:pt-32">
+                        <div class="odyssey-glass border border-outline rounded-md p-gutter-md max-w-sm">
+                            <span class="block font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CORE LANGUAGES</span>
+                            <p class="font-body text-body-sm text-on-surface mt-gutter-xs"
+                                data-design-text-token="body-sm">
+                                Java · Python 3 · C++ · C#/.NET · JavaScript · Kotlin · SQL · Bash · PowerShell
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 02 // CLINICAL IMAGING SYSTEMS -->
+        <section id="imaging" data-chapter="imaging" data-code="CH. 02" data-name="CLINICAL IMAGING"
+            class="min-h-[1024px] flex items-center border-b border-outline/40"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div
+                class="w-full max-w-[1440px] mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                    <div
+                        class="lg:col-span-8 odyssey-glass border border-outline rounded-md p-gutter-lg md:p-card-pad flex flex-col gap-gutter-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CHAPTER 02 // HEALTHCARE IMAGING MODALITIES</span>
+                            <span class="font-mono text-mono-sm text-on-surface-variant"
+                                data-design-text-token="mono-sm">ULTRASOUND · CT · PET/CT</span>
+                        </div>
+
+                        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                            data-design-text-token="headline-lg">
+                            Clinical devices, <span
+                                class="font-editorial italic text-primary font-normal">real-time</span> telemetry &amp;
+                            DICOMweb.
+                        </h2>
+
+                        <!-- Interactive Modality Switcher -->
+                        <div role="tablist" aria-label="Imaging modalities"
+                            class="flex flex-wrap gap-gutter-sm border-b border-outline pb-gutter-sm">
+                            <button type="button" role="tab" id="tab-us" aria-selected="true" aria-controls="panel-us"
+                                tabindex="0"
+                                class="mod-tab px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm">01
+                                // ULTRASOUND PROBE &amp; CLOUD</button>
+                            <button type="button" role="tab" id="tab-ct" aria-selected="false" aria-controls="panel-ct"
+                                tabindex="-1"
+                                class="mod-tab px-3 py-1.5 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm">02
+                                // CT CYBERSECURITY</button>
+                            <button type="button" role="tab" id="tab-pet" aria-selected="false"
+                                aria-controls="panel-pet" tabindex="-1"
+                                class="mod-tab px-3 py-1.5 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm">03
+                                // PET/CT MACHINE &amp; PHYSICS</button>
+                        </div>
+
+                        <!-- Ultrasound Panel with Ultrasound Probe -->
+                        <div role="tabpanel" id="panel-us" aria-labelledby="tab-us"
+                            class="mod-panel grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+                            <div
+                                class="md:col-span-5 bg-[#06090e] border border-outline-variant rounded-sm overflow-hidden relative aspect-square">
+                                <canvas id="modality-webgl-us"
+                                    class="w-full h-full block cursor-grab active:cursor-grabbing" role="img"
+                                    aria-label="Interactive 3D ultrasound transducer probe emitting pulsed acoustic waves"></canvas>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3 py-2 bg-gradient-to-t from-[#06090e]/90 to-transparent font-mono text-[10px] tracking-wider uppercase">
+                                    <span class="text-[#AFFFFB]">ULTRASOUND // COM · CLOUD</span>
+                                    <span class="text-on-surface-variant opacity-75">3D · DRAG</span>
+                                </div>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col gap-gutter-md">
+                                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                                    Delivered core Windows services, COM-based APIs, public APIs, reusable libraries,
+                                    event-driven integrations, and distributed state-machine orchestration for
+                                    Ultrasound device-to-cloud connectivity.
+                                </p>
+                                <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">LIFECYCLE &amp; PLATFORM CAPABILITIES</span>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Device registration, deregistration,
+                                        entitlement, PKI certificate management, system configuration, and async
+                                        job-based cloud file uploads across distributed Windows plugins.</p>
+                                </div>
+                                <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">SDLC, GOVERNANCE &amp; AI ADOPTION</span>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Standardized GitLab CI/CD across 30+ repos,
+                                        built centralized documentation &amp; onboarding ecosystems, improved
+                                        observability, and drove AI-assisted engineering across Dev, QA &amp; DevOps
+                                        (C#, .NET, COM, C++, Python).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CT Cybersecurity Panel -->
+                        <div role="tabpanel" id="panel-ct" aria-labelledby="tab-ct" hidden
+                            class="mod-panel grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+                            <div
+                                class="md:col-span-5 bg-[#06090e] border border-outline-variant rounded-sm overflow-hidden relative aspect-square">
+                                <canvas id="modality-webgl-ct"
+                                    class="w-full h-full block cursor-grab active:cursor-grabbing" role="img"
+                                    aria-label="Interactive 3D CT scanner gantry with orbiting local security boundary rings"></canvas>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3 py-2 bg-gradient-to-t from-[#06090e]/90 to-transparent font-mono text-[10px] tracking-wider uppercase">
+                                    <span class="text-[#AFFFFB]">CT // LOCAL SECURITY</span>
+                                    <span class="text-on-surface-variant opacity-75">3D · DRAG</span>
+                                </div>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col gap-gutter-md">
+                                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                                    Worked on Cybersecurity for CT at GE Healthcare—delivering local device intelligence
+                                    and real-time security alerts directly on CT scanners to protect clinical
+                                    infrastructure on-premise.
+                                </p>
+                                <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">ON-SCANNER SECURITY BOUNDARY</span>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Local device intelligence and security alerting
+                                        operating directly within scanner runtime constraints.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PET/CT Panel with CT / PET-CT Machine -->
+                        <div role="tabpanel" id="panel-pet" aria-labelledby="tab-pet" hidden
+                            class="mod-panel grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+                            <div
+                                class="md:col-span-5 bg-[#06090e] border border-outline-variant rounded-sm overflow-hidden relative aspect-square">
+                                <canvas id="modality-webgl-pet"
+                                    class="w-full h-full block cursor-grab active:cursor-grabbing" role="img"
+                                    aria-label="Interactive 3D PET/CT imaging gantry with segmented crystal detector ring and coincidence lines"></canvas>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-3 py-2 bg-gradient-to-t from-[#06090e]/90 to-transparent font-mono text-[10px] tracking-wider uppercase">
+                                    <span class="text-[#AFFFFB]">PET-CT // DICOMWEB</span>
+                                    <span class="text-on-surface-variant opacity-75">3D · DRAG</span>
+                                </div>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col gap-gutter-md">
+                                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                                    Migrated legacy C++ PET-CT imaging services to Java microservices (Maven/RPM), built
+                                    a DICOMweb (QIDO → WADO → STOW) metadata editor, and productized offline Python 3
+                                    calibration tooling with Physics.
+                                </p>
+                                <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">DICOMWEB MICROSERVICE</span>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Angular 17 + Tailwind CSS frontend backed by
+                                        Spring Boot REST services orchestrating QIDO → WADO → STOW metadata editing.</p>
+                                </div>
+                                <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                    <span class="font-mono text-mono-sm text-primary uppercase"
+                                        data-design-text-token="mono-sm">PHYSICS &amp; SLES CONSOLES</span>
+                                    <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                        data-design-text-token="body-sm">Analyzed Linux (SLES) runtime dependencies,
+                                        packaged offline .whl installers (PyDicom, NumPy, Matplotlib, h5py), and
+                                        automated detector-calibration &amp; sinogram report/image generation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CLINICAL INTEROPERABILITY</span>
+                            <p class="font-body text-body-sm text-on-surface mt-gutter-xs"
+                                data-design-text-token="body-sm">Rhapsody &amp; CloverLeaf healthcare interface engines,
+                                DICOMweb, and EEDP rotations across imaging and clinical-data platforms.</p>
+                        </div>
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">HARMONIZED UX &amp; SUSE TEST-BED</span>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Responsive Angular UI components, defect resolution,
+                                performance benchmarking, dedicated SUSE Linux test-beds, and Jenkins CI/CD with
+                                Cucumber BDD testing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 03 // PLATFORMS, CI/CD & HEALTHCARE DATA -->
+        <section id="platform" data-chapter="platform" data-code="CH. 03" data-name="PLATFORMS &amp; DATA"
+            class="min-h-[1024px] flex items-center border-b border-outline/40"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div
+                class="w-full max-w-[1440px] mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y flex flex-col gap-gutter-xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                    <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-gutter-md">
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">PULSE POINT // HACKATHON PLATFORM</span>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">
+                                Led/helped build a cross-functional team to design, deploy, and scale Pulse Point
+                                (React, Flask, MySQL, Docker on SLES 15)—powering 3+ enterprise-wide hackathons at GE
+                                Healthcare.
+                            </p>
+                        </div>
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">DATA LAKEHOUSE &amp; BI ANALYTICS</span>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">
+                                Built clinical-data analytics across Azure Cloud, Databricks, Azure DataLake, SQL,
+                                Tableau, and Rhapsody/CloverLeaf interface engines; won Ultra Hack 2nd Runner-Up for
+                                Power BI Metadata Analytics.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="lg:col-span-7 order-1 lg:order-2 odyssey-glass border border-outline rounded-md p-gutter-lg md:p-card-pad flex flex-col gap-gutter-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">CHAPTER 03 // DEVELOPER ENABLEMENT</span>
+                            <span class="font-mono text-mono-sm text-on-surface-variant"
+                                data-design-text-token="mono-sm">ULTRA HACK 2023 SPECIAL MENTION · GE TECH MELA
+                                2025</span>
+                        </div>
+
+                        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                            data-design-text-token="headline-lg">
+                            LUMOS Portal &amp; <span class="font-editorial italic text-primary font-normal">30+
+                                repository</span> automation.
+                        </h2>
+
+                        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                            Co-led LUMOS—GE Healthcare&#39;s self-service Internal Developer Portal—cutting new project
+                            setup from weeks to minutes across 2 major version releases and 3 onboarded programs, and
+                            represented LUMOS at GE Tech Mela 2025.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                            <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                <span class="font-mono text-mono-sm text-primary uppercase"
+                                    data-design-text-token="mono-sm">PORTAL ARCHITECTURE</span>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">SvelteKit frontend, Flask/FastAPI provisioning
+                                    microservices, GitLab REST APIs, Appwrite/Supabase, CookieCutter scaffolding,
+                                    self-service component discovery, and IDAM/OAuth/RBAC governance.</p>
+                            </div>
+                            <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                <span class="font-mono text-mono-sm text-primary uppercase"
+                                    data-design-text-token="mono-sm">DORA, SPACE &amp; DEVOPS</span>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">Executive DORA &amp; SPACE dashboards aggregating
+                                    GitLab &amp; Rally telemetry, plus GitLab CI/CD across 30+ repos, Jenkins + Cucumber
+                                    BDD, Docker, Nginx, Maven/RPM, and Copilot/Codex/Kiro workflows.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complete Documented Technical Skills Matrix -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="font-mono text-mono-sm text-primary uppercase"
+                            data-design-text-token="mono-sm">FRONTEND &amp; MOBILE</span>
+                        <p class="font-body text-body-sm text-on-surface mt-gutter-xs" data-design-text-token="body-sm">
+                            Angular (incl. Angular 17), SvelteKit, React, Tailwind CSS, CSS, Kotlin, Jetpack Compose
+                            &amp; Android Widgets</p>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="font-mono text-mono-sm text-primary uppercase"
+                            data-design-text-token="mono-sm">BACKEND &amp; DISTRIBUTED</span>
+                        <p class="font-body text-body-sm text-on-surface mt-gutter-xs" data-design-text-token="body-sm">
+                            Java (Spring Boot), C#/.NET &amp; COM, C++, Python 3 (Flask, FastAPI), REST/OpenAPI,
+                            Event-Driven State Machines, P2P Socket Servers</p>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="font-mono text-mono-sm text-primary uppercase"
+                            data-design-text-token="mono-sm">DATA, BI &amp; INFRASTRUCTURE</span>
+                        <p class="font-body text-body-sm text-on-surface mt-gutter-xs" data-design-text-token="body-sm">
+                            MySQL, MongoDB, Databricks, Azure DataLake, SQL, Tableau, Power BI, GitLab CI/CD, Jenkins,
+                            Docker, Nginx, Maven/RPM, .whl, SLES 15, Windows</p>
+                    </div>
+                    <div class="odyssey-glass border border-ultraviolet/50 rounded-sm p-gutter-md">
+                        <span class="font-mono text-mono-sm text-ultraviolet uppercase"
+                            data-design-text-token="mono-sm">SECURITY, IMAGING &amp; AI</span>
+                        <p class="font-body text-body-sm text-on-surface mt-gutter-xs" data-design-text-token="body-sm">
+                            IDAM/OAuth/RBAC, PKI/Certificates, CT Local Security, 7-Layer AI Guardrail, secp256k1,
+                            DICOMweb, PyDicom/NumPy/h5py, RAG, Eval Harnesses, MCP Servers</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 04 // PATENTED GUARDRAILS & LOCAL-FIRST AI -->
+        <section id="ai" data-chapter="ai" data-code="CH. 04" data-name="GUARDRAILS &amp; AI"
+            class="min-h-[1024px] flex items-center border-b border-outline/40"
+            data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div
+                class="w-full max-w-[1440px] mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                    <div
+                        class="lg:col-span-7 odyssey-glass border border-ultraviolet/50 rounded-md p-gutter-lg md:p-card-pad flex flex-col gap-gutter-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <span class="font-mono text-mono-sm text-ultraviolet uppercase"
+                                data-design-text-token="mono-sm">CHAPTER 04 // AI SAFETY &amp; ON-DEVICE SYSTEMS</span>
+                            <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">PRIVACY
+                                BY ARCHITECTURE</span>
+                        </div>
+
+                        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                            data-design-text-token="headline-lg">
+                            7-layer <span class="font-editorial italic text-primary font-normal">medical AI</span>
+                            guardrails &amp; offline-first builds.
+                        </h2>
+
+                        <div class="bg-surface/80 border border-ultraviolet/40 rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-ultraviolet uppercase"
+                                data-design-text-token="mono-sm">PATENTED ARCHITECTURE</span>
+                            <p class="font-body text-body-md text-on-surface mt-gutter-xs"
+                                data-design-text-token="body-md">
+                                Holds a patent on a seven-layer centralized security guardrail architecture for medical
+                                multi-agent systems—preventing scope drift and preserving deterministic output
+                                precision.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                            <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                <span class="font-mono text-mono-sm text-primary uppercase"
+                                    data-design-text-token="mono-sm">SPENDZEN (ANDROID)</span>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs text-balance"
+                                    data-design-text-token="body-sm">Offline-first Kotlin &amp; Jetpack Compose SMS
+                                    expense tracker with zero internet permissions, Safe Daily Allowance, Leak Radar,
+                                    home-screen widgets, and matte-obsidian cube mascot Nomi.</p>
+                            </div>
+                            <div class="bg-surface/80 border border-outline rounded-sm p-gutter-md">
+                                <span class="font-mono text-mono-sm text-primary uppercase"
+                                    data-design-text-token="mono-sm">ON-DEVICE LLM &amp; AGENTS</span>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">Centralized on-device small LLM inference hub on
+                                    Android, Life Mirror (Obsidian Observer), agent pad, RAG, eval harnesses, MCP
+                                    servers, and spec-driven / intent-first workflows.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">P2P HEALTH RECORDS EXCHANGE</span>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Built a multi-threaded peer-to-peer socket server
+                                (Python, Flask, JavaScript) using secp256k1 public-key cryptography and cryptographic
+                                wallets to improve patient control and transparency.</p>
+                        </div>
+                        <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                            <span class="font-mono text-mono-sm text-primary uppercase"
+                                data-design-text-token="mono-sm">BREAST CANCER DETECTION (ML)</span>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Benchmarked Support Vector Machine (SVM), Gaussian
+                                Naive Bayes, Decision Trees, and Random Forest—achieving 95% classification accuracy
+                                with SVM.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 05 // #RESULT — VERIFIED IMPACT, PHILOSOPHY, TIMELINE & CONTACT -->
+        <section id="result" data-chapter="result" data-code="CH. 05" data-name="#RESULT"
+            class="min-h-[1024px] flex items-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+            <div
+                class="w-full max-w-[1440px] mx-auto px-gutter-md md:px-page-margin py-section-y-mobile lg:py-section-y flex flex-col gap-gutter-xl">
+                <div class="flex flex-col gap-gutter-sm max-w-3xl">
+                    <span class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">CHAPTER
+                        05 // #RESULT</span>
+                    <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance"
+                        data-design-text-token="headline-lg">
+                        Verified <span class="font-editorial italic text-primary font-normal">engineering</span>
+                        outcomes &amp; next chapter.
+                    </h2>
+                    <p class="font-body text-body-lg text-on-surface-variant text-pretty"
+                        data-design-text-token="body-lg">
+                        Open to conversations around AI Engineer, Forward-Deployed Engineer, Senior Full-Stack
+                        Developer, and Full-Stack Lead roles.
+                    </p>
+                </div>
+
+                <!-- Verified Quantitative Outcomes Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-primary tabular-nums"
+                            data-design-text-token="headline-md">30+</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">REPOS STANDARDIZED</span>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-primary"
+                            data-design-text-token="headline-md">Wks → Min</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">LUMOS SETUP TIME</span>
+                    </div>
+                    <div class="odyssey-glass border border-ultraviolet/50 rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-ultraviolet tabular-nums"
+                            data-design-text-token="headline-md">7-Layer</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">PATENTED GUARDRAIL</span>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-primary tabular-nums"
+                            data-design-text-token="headline-md">95%</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">SVM ML ACCURACY</span>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-primary tabular-nums"
+                            data-design-text-token="headline-md">3+</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">HACKATHONS POWERED</span>
+                    </div>
+                    <div class="odyssey-glass border border-outline rounded-sm p-gutter-md">
+                        <span class="block font-headline text-headline-md text-primary tabular-nums"
+                            data-design-text-token="headline-md">8.7</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant"
+                            data-design-text-token="mono-sm">M.ENGG. CGPA</span>
+                    </div>
+                </div>
+
+                <!-- Engineering Philosophy & Working Style -->
+                <div class="odyssey-glass border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+                    <span class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">WORKING
+                        STYLE &amp; ENGINEERING PHILOSOPHY</span>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                        <div class="border-t border-outline pt-gutter-sm">
+                            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                                Builder-First &amp; Structured</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Designs repeatable platforms, CookieCutter templates,
+                                and deterministic workflows rather than ad-hoc one-offs.</p>
+                        </div>
+                        <div class="border-t border-outline pt-gutter-sm">
+                            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                                Privacy-First &amp; Local-First</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Favors offline-capable, zero-internet-permission
+                                architectures and local device intelligence whenever privacy matters.</p>
+                        </div>
+                        <div class="border-t border-outline pt-gutter-sm">
+                            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                                Analytical &amp; Metrics-Driven</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Grounds engineering choices in empirical benchmarking,
+                                observability, DORA &amp; SPACE telemetry, and eval harnesses.</p>
+                        </div>
+                        <div class="border-t border-outline pt-gutter-sm">
+                            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                                Cross-Functional &amp; Anti-Fluff</h3>
+                            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                data-design-text-token="body-sm">Collaborates across Dev, QA, DevOps, and Physics teams
+                                with high signal density and zero generic AI fluff.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline + Contact Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                    <div
+                        class="lg:col-span-7 odyssey-glass border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+                        <span class="font-mono text-mono-sm text-primary uppercase"
+                            data-design-text-token="mono-sm">CHRONOLOGY &amp; FOUNDATIONS</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                            <div class="border-t border-outline pt-gutter-sm">
+                                <span class="font-mono text-mono-sm text-primary"
+                                    data-design-text-token="mono-sm">08/2023 – PRESENT</span>
+                                <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                    data-design-text-token="title-md">Software Engineer — GE Healthcare</h3>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">EEDP graduate/specialist across Ultrasound, LUMOS,
+                                    PET-CT, CT Cybersecurity, Harmonized UX, Pulse Point &amp; Data Engineering.</p>
+                            </div>
+                            <div class="border-t border-outline pt-gutter-sm">
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">02/2023 – 07/2023</span>
+                                <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                    data-design-text-token="title-md">Software Intern — GE Healthcare</h3>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">Angular UI, defect resolution, benchmarking, SUSE
+                                    test-beds, Jenkins CI/CD &amp; Cucumber BDD.</p>
+                            </div>
+                            <div class="border-t border-outline pt-gutter-sm">
+                                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">2021
+                                    – 2023</span>
+                                <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                    data-design-text-token="title-md">M.Engg. CS — BITS Pilani, Hyderabad</h3>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">8.7 CGPA · TA for Cryptography, NLP &amp; Advanced
+                                    Computer Networks · Student-Faculty Council volunteer.</p>
+                            </div>
+                            <div class="border-t border-outline pt-gutter-sm">
+                                <span class="font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">2016 – 2020</span>
+                                <h3 class="font-headline text-title-md text-on-surface mt-gutter-xs"
+                                    data-design-text-token="title-md">B.Tech. CS &amp; Tech — SRM Institute</h3>
+                                <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs"
+                                    data-design-text-token="body-sm">Data Structures, Algorithms, Networks, DBMS,
+                                    Operating Systems &amp; Cryptography.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="lg:col-span-5 odyssey-glass border border-primary/50 rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+                        <span class="font-mono text-mono-sm text-primary uppercase"
+                            data-design-text-token="mono-sm">CONNECT &amp; RESUME</span>
+                        <a href="mailto:aman.saxena2898@gmail.com"
+                            class="bg-surface/90 border border-outline hover:border-primary rounded-sm p-gutter-md flex items-center justify-between gap-gutter-sm">
+                            <div>
+                                <span class="block font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">EMAIL</span>
+                                <span class="font-mono text-mono-md text-on-surface"
+                                    data-design-text-token="mono-md">aman.saxena2898@gmail.com</span>
+                            </div>
+                            <span class="material-symbols-outlined text-primary" aria-hidden="true">mail</span>
+                        </a>
+                        <a href="https://github.com/aman2saxena" target="_blank" rel="noopener noreferrer"
+                            class="bg-surface/90 border border-outline hover:border-primary rounded-sm p-gutter-md flex items-center justify-between gap-gutter-sm">
+                            <div>
+                                <span class="block font-mono text-mono-sm text-on-surface-variant"
+                                    data-design-text-token="mono-sm">GITHUB</span>
+                                <span class="font-mono text-mono-md text-on-surface"
+                                    data-design-text-token="mono-md">aman2saxena · amansaxna</span>
+                            </div>
+                            <span class="material-symbols-outlined text-primary" aria-hidden="true">code</span>
+                        </a>
+                        <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                            <button type="button" data-open-resume
+                                class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm hover:bg-accent-bright">
+                                <span class="material-symbols-outlined text-body-sm"
+                                    aria-hidden="true">picture_as_pdf</span>
+                                <span data-design-text-token="mono-sm">Resume Overview</span>
+                            </button>
+                            <button id="copy-email-btn" type="button"
+                                class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-sm bg-surface border border-outline hover:border-primary font-mono text-mono-sm text-on-surface">
+                                <span class="material-symbols-outlined text-body-sm text-primary"
+                                    aria-hidden="true">content_copy</span>
+                                <span id="copy-email-label" data-design-text-token="mono-sm">Copy Email</span>
+                            </button>
+                        </div>
+                        <p id="copy-email-status" role="status" aria-live="polite"
+                            class="font-mono text-mono-sm text-primary min-h-[16px]" data-design-text-token="mono-sm">
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Resume Summary Modal -->
+    <div id="resume-modal" hidden role="dialog" aria-modal="true" aria-labelledby="resume-modal-title"
+        class="fixed inset-0 z-50 bg-surface/90 flex items-center justify-center p-gutter-md">
+        <div
+            class="odyssey-glass border border-primary rounded-md max-w-xl w-full p-card-pad flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md border-b border-outline pb-gutter-md">
+                <div>
+                    <span class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">RESUME
+                        // VERIFIED SUMMARY</span>
+                    <h3 id="resume-modal-title" class="font-headline text-headline-sm text-on-surface mt-gutter-xs"
+                        data-design-text-token="headline-sm">Aman Saxena — Curriculum Vitae</h3>
+                </div>
+                <button id="close-resume-modal" type="button" aria-label="Close resume overview"
+                    class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-surface border border-outline text-on-surface-variant hover:border-primary hover:text-primary">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Software Engineer at GE Healthcare (EEDP graduate/specialist, 3+ years) with an M.Engg. in Computer
+                Science from BITS Pilani, Hyderabad (8.7 CGPA). Link your hosted PDF file when deploying to production.
+            </p>
+            <div class="bg-surface border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">VERIFIED
+                    HIGHLIGHTS</span>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Patent holder:
+                    7-layer medical multi-agent security guardrail architecture</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Co-led LUMOS
+                    Internal Developer Portal (weeks → minutes setup)</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Standardized GitLab
+                    CI/CD across 30+ repositories</p>
+                <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">• Ultrasound, CT
+                    &amp; PET-CT engineering across C++, C#/.NET, Java, Python</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Persistent Unbroken 3D Scroll WebGL World
+            function initOdysseyWebGL() {
+                const canvas = document.getElementById('odyssey-webgl');
+                if (!canvas || typeof window.THREE === 'undefined') return;
+                try {
+                    const THREE = window.THREE;
+                    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+                    const scene = new THREE.Scene();
+                    scene.fog = new THREE.FogExp2(0x080C12, 0.045);
+
+                    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
+                    camera.position.set(0, 0.4, 8.5);
+
+                    scene.add(new THREE.AmbientLight(0x95A5AE, 0.75));
+                    const tealLight = new THREE.PointLight(0x55D6D2, 3.0, 28);
+                    tealLight.position.set(4, 3, 6);
+                    scene.add(tealLight);
+                    const uvLight = new THREE.PointLight(0x7775FF, 2.6, 28);
+                    uvLight.position.set(-5, -2, 4);
+                    scene.add(uvLight);
+
+                    const world = new THREE.Group();
+                    scene.add(world);
+
+                    // Helper: Build 3D Starship
+                    function createStarship(accentHex) {
+                        const ship = new THREE.Group();
+                        const hullMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.85, roughness: 0.22 });
+                        const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.45, 4), hullMat);
+                        fuselage.rotation.x = Math.PI / 2;
+                        ship.add(fuselage);
+
+                        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.45), hullMat);
+                        wing.position.z = -0.25;
+                        ship.add(wing);
+
+                        const thruster = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.11, 0.45, 12),
+                            new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.85 })
+                        );
+                        thruster.rotation.x = -Math.PI / 2;
+                        thruster.position.z = -0.82;
+                        ship.add(thruster);
+                        return ship;
+                    }
+
+                    // Helper: Build 3D Anime Mecha
+                    function createAnimeMecha() {
+                        const mecha = new THREE.Group();
+                        const armorMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.82, roughness: 0.25 });
+                        const glowMat = new THREE.MeshBasicMaterial({ color: 0x55D6D2 });
+                        const uvGlowMat = new THREE.MeshBasicMaterial({ color: 0x7775FF });
+
+                        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.95, 0.5), armorMat);
+                        mecha.add(torso);
+
+                        const coreReactor = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), glowMat);
+                        coreReactor.position.set(0, 0.1, 0.28);
+                        mecha.add(coreReactor);
+
+                        const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.36), armorMat);
+                        head.position.set(0, 0.68, 0);
+                        mecha.add(head);
+
+                        // Signature V-Fin Crest
+                        [-1, 1].forEach(function (side) {
+                            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.05), glowMat);
+                            fin.position.set(side * 0.22, 0.92, 0.14);
+                            fin.rotation.z = side * 0.48;
+                            mecha.add(fin);
+
+                            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.48), armorMat);
+                            pauldron.position.set(side * 0.64, 0.34, 0);
+                            pauldron.rotation.z = -side * 0.22;
+                            mecha.add(pauldron);
+
+                            const wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.06), side === 1 ? uvGlowMat : glowMat);
+                            wing.position.set(side * 0.82, 0.45, -0.34);
+                            wing.rotation.z = side * 0.55;
+                            mecha.add(wing);
+
+                            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.32), armorMat);
+                            leg.position.set(side * 0.24, -0.95, 0);
+                            mecha.add(leg);
+                        });
+                        return mecha;
+                    }
+
+                    // Station 1 (Z=0): Origin Polyhedral Seed Core + Escort Starship
+                    const originGroup = new THREE.Group();
+                    originGroup.position.set(2.4, 0, 0);
+                    const core = new THREE.Mesh(
+                        new THREE.IcosahedronGeometry(1.15, 1),
+                        new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x00504E, wireframe: true, transparent: true, opacity: 0.85 })
+                    );
+                    originGroup.add(core);
+                    const leadStarship = createStarship(0x55D6D2);
+                    leadStarship.position.set(-1.4, 1.3, 0.6);
+                    leadStarship.rotation.set(0.15, 0.45, -0.2);
+                    originGroup.add(leadStarship);
+                    [2.1, 2.65].forEach(function (r, idx) {
+                        const ring = new THREE.Mesh(
+                            new THREE.TorusGeometry(r, 0.025, 16, 80),
+                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.55 })
+                        );
+                        ring.rotation.set(0.6 * (idx + 1), 0.4, 0);
+                        originGroup.add(ring);
+                    });
+                    world.add(originGroup);
+
+                    // Station 2 (Z=-12): Clinical Imaging Volumetric Gantry
+                    const imagingGroup = new THREE.Group();
+                    imagingGroup.position.set(2.6, -0.2, -12);
+                    [-0.45, 0, 0.45].forEach(function (zOff, idx) {
+                        const torus = new THREE.Mesh(
+                            new THREE.TorusGeometry(2.2, idx === 1 ? 0.09 : 0.045, 20, 90),
+                            new THREE.MeshStandardMaterial({ color: idx === 1 ? 0x2A3A47 : 0x18232C, metalness: 0.85, roughness: 0.22 })
+                        );
+                        torus.position.z = zOff;
+                        imagingGroup.add(torus);
+                    });
+                    world.add(imagingGroup);
+
+                    // Station 3 (Z=-24): LUMOS Constellation + Patrolling Starship
+                    const platformGroup = new THREE.Group();
+                    platformGroup.position.set(-2.5, 0.2, -24);
+                    for (let i = 0; i < 6; i++) {
+                        const box = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.65, 1.4 + (i % 3) * 0.45, 0.65),
+                            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x1E2B36 : 0x00504E, metalness: 0.7, roughness: 0.3, wireframe: i % 3 === 0 })
+                        );
+                        const ang = (i / 6) * Math.PI * 2;
+                        box.position.set(Math.cos(ang) * 1.9, (i % 2 - 0.5) * 0.6, Math.sin(ang) * 1.9);
+                        platformGroup.add(box);
+                    }
+                    const patrolShip = createStarship(0x7775FF);
+                    patrolShip.position.set(2.8, 1.1, 0.5);
+                    platformGroup.add(patrolShip);
+                    world.add(platformGroup);
+
+                    // Station 4 (Z=-36): 3D Anime Mecha Sentinel & 7-Layer Guardrail Shields
+                    const aiGroup = new THREE.Group();
+                    aiGroup.position.set(2.5, 0, -36);
+                    const mechaUnit = createAnimeMecha();
+                    aiGroup.add(mechaUnit);
+                    for (let l = 1; l <= 3; l++) {
+                        const shield = new THREE.Mesh(
+                            new THREE.IcosahedronGeometry(1.1 + l * 0.48, 1),
+                            new THREE.MeshBasicMaterial({ color: l === 2 ? 0x7775FF : 0x55D6D2, wireframe: true, transparent: true, opacity: 0.24 })
+                        );
+                        aiGroup.add(shield);
+                    }
+                    world.add(aiGroup);
+
+                    // Station 5 (Z=-48): #result Impact Planet & Orbiting Fleet
+                    const resultGroup = new THREE.Group();
+                    resultGroup.position.set(0, 0.2, -48);
+                    const planet = new THREE.Mesh(
+                        new THREE.SphereGeometry(2.2, 32, 32),
+                        new THREE.MeshStandardMaterial({ color: 0x003736, emissive: 0x00201F, wireframe: true, transparent: true, opacity: 0.6 })
+                    );
+                    resultGroup.add(planet);
+                    const fleetShip = createStarship(0x55D6D2);
+                    fleetShip.position.set(2.8, 0.9, 1.2);
+                    resultGroup.add(fleetShip);
+                    world.add(resultGroup);
+
+                    // Intergalactic Starfield & Warp Streaks spanning Z=8 to Z=-60
+                    const pCount = 1800;
+                    const pPos = new Float32Array(pCount * 3);
+                    for (let i = 0; i < pCount; i++) {
+                        pPos[i * 3] = (Math.random() - 0.5) * 32;
+                        pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+                        pPos[i * 3 + 2] = 8 - Math.random() * 68;
+                    }
+                    const pGeo = new THREE.BufferGeometry();
+                    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+                    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xE9F1F2, size: 0.05, transparent: true, opacity: 0.8 }));
+                    scene.add(particles);
+
+                    let scrollProgress = 0;
+                    let targetPointerX = 0;
+                    let targetPointerY = 0;
+
+                    window.addEventListener('scroll', function () {
+                        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                        scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+                    }, { passive: true });
+
+                    if (!prefersReduced) {
+                        window.addEventListener('pointermove', function (e) {
+                            targetPointerX = (e.clientX / window.innerWidth - 0.5) * 1.1;
+                            targetPointerY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+                        }, { passive: true });
+                    }
+
+                    function animate() {
+                        const targetZ = 8.5 - scrollProgress * 49;
+                        camera.position.z += (targetZ - camera.position.z) * 0.08;
+                        camera.position.x += (targetPointerX - camera.position.x) * 0.05;
+                        camera.position.y += (0.4 - targetPointerY - camera.position.y) * 0.05;
+                        camera.lookAt(0, 0, camera.position.z - 8);
+
+                        if (!prefersReduced) {
+                            originGroup.rotation.y += 0.004;
+                            core.rotation.x += 0.003;
+                            imagingGroup.rotation.z += 0.0035;
+                            platformGroup.rotation.y -= 0.003;
+                            aiGroup.rotation.y += 0.0045;
+                            mechaUnit.position.y = Math.sin(Date.now() * 0.002) * 0.14;
+                            resultGroup.rotation.y += 0.0025;
+                        }
+                        renderer.render(scene, camera);
+                        if (!prefersReduced) requestAnimationFrame(animate);
+                    }
+                    animate();
+
+                    window.addEventListener('resize', function () {
+                        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(window.innerWidth, window.innerHeight, false);
+                    });
+                } catch (err) {
+                    // Static SVG & Horizon Grid fallback remains crisp
+                }
+            }
+            window.addEventListener('load', initOdysseyWebGL);
+
+            // Chapter HUD & Vertical Rail Sync
+            const sections = Array.from(document.querySelectorAll('section[data-chapter]'));
+            const railLinks = Array.from(document.querySelectorAll('.chapter-rail-link'));
+            const hudCode = document.getElementById('hud-chapter-code');
+            const hudName = document.getElementById('hud-chapter-name');
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute('data-chapter');
+                            if (hudCode) hudCode.textContent = entry.target.getAttribute('data-code') || 'CH. 01';
+                            if (hudName) hudName.textContent = entry.target.getAttribute('data-name') || '';
+                            railLinks.forEach(function (link) {
+                                const active = link.getAttribute('data-chapter-link') === id;
+                                link.classList.toggle('text-primary', active);
+                                link.classList.toggle('text-on-surface-variant', !active);
+                            });
+                        }
+                    });
+                }, { threshold: 0.4 });
+                sections.forEach(function (s) { observer.observe(s); });
+            }
+
+            // Chapter 02 Modality Tabs + Interactive Three.js 3D Viewers
+            const modalityViewers = {};
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function makeGantryHousing(THREE, w, h, d, boreR, cornerR) {
+                const shape = new THREE.Shape();
+                const hw = w / 2, hh = h / 2;
+                shape.moveTo(-hw + cornerR, -hh);
+                shape.lineTo(hw - cornerR, -hh);
+                shape.quadraticCurveTo(hw, -hh, hw, -hh + cornerR);
+                shape.lineTo(hw, hh - cornerR);
+                shape.quadraticCurveTo(hw, hh, hw - cornerR, hh);
+                shape.lineTo(-hw + cornerR, hh);
+                shape.quadraticCurveTo(-hw, hh, -hw, hh - cornerR);
+                shape.lineTo(-hw, -hh + cornerR);
+                shape.quadraticCurveTo(-hw, -hh, -hw + cornerR, -hh);
+
+                const hole = new THREE.Path();
+                hole.absarc(0, 0.14, boreR, 0, Math.PI * 2, true);
+                shape.holes.push(hole);
+
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth: d,
+                    bevelEnabled: true,
+                    bevelThickness: 0.08,
+                    bevelSize: 0.07,
+                    bevelSegments: 4,
+                    curveSegments: 40
+                });
+                geo.center();
+                return geo;
+            }
+
+            function initModalityViewer(panelId, canvasId, buildFn) {
+                const panel = document.getElementById(panelId);
+                const cv = document.getElementById(canvasId);
+                if (!panel || !cv || typeof window.THREE === 'undefined') return null;
+                const THREE = window.THREE;
+
+                const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+                camera.position.set(0, 0.2, 6.2);
+
+                scene.add(new THREE.AmbientLight(0xa5b4c4, 0.85));
+                const key = new THREE.DirectionalLight(0xeef6f7, 1.4);
+                key.position.set(4, 5, 5);
+                scene.add(key);
+
+                const cyanLight = new THREE.PointLight(0x55d6d2, 2.8, 18);
+                cyanLight.position.set(-3, 2, 3);
+                scene.add(cyanLight);
+
+                const indigoLight = new THREE.PointLight(0x7775ff, 2.4, 18);
+                indigoLight.position.set(3, -1.5, 2.5);
+                scene.add(indigoLight);
+
+                const root = new THREE.Group();
+                scene.add(root);
+
+                const update = buildFn(THREE, root);
+
+                let dragging = false;
+                let lastX = 0, lastY = 0;
+                let rotX = 0.18, rotY = -0.35;
+                let targetRotX = rotX, targetRotY = rotY;
+
+                cv.addEventListener('pointerdown', function (e) {
+                    dragging = true;
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+                });
+                cv.addEventListener('pointermove', function (e) {
+                    if (!dragging) return;
+                    targetRotY += (e.clientX - lastX) * 0.008;
+                    targetRotX = Math.max(-0.85, Math.min(0.85, targetRotX + (e.clientY - lastY) * 0.008));
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                });
+                function endDrag() { dragging = false; }
+                cv.addEventListener('pointerup', endDrag);
+                cv.addEventListener('pointercancel', endDrag);
+                cv.addEventListener('pointerleave', endDrag);
+
+                function resize() {
+                    const rect = cv.parentElement.getBoundingClientRect();
+                    if (rect.width <= 0 || rect.height <= 0) return;
+                    renderer.setSize(rect.width, rect.height, false);
+                    camera.aspect = rect.width / rect.height;
+                    camera.updateProjectionMatrix();
+                }
+
+                if ('ResizeObserver' in window) {
+                    new ResizeObserver(resize).observe(cv.parentElement);
+                }
+                window.addEventListener('resize', resize);
+                resize();
+
+                const clock = new THREE.Clock();
+                function renderFrame() {
+                    requestAnimationFrame(renderFrame);
+                    if (panel.hasAttribute('hidden')) return;
+                    const t = clock.getElapsedTime();
+                    if (!dragging && !reducedMotion) {
+                        targetRotY += 0.0035;
+                    }
+                    rotX += (targetRotX - rotX) * 0.08;
+                    rotY += (targetRotY - rotY) * 0.08;
+                    root.rotation.x = rotX;
+                    root.rotation.y = rotY;
+                    if (update) update(reducedMotion ? 0 : t);
+                    renderer.render(scene, camera);
+                }
+                renderFrame();
+
+                return { resize: resize };
+            }
+
+            // 01: Ultrasound Transducer Probe & Volumetric Acoustic Wavefield
+            modalityViewers['panel-us'] = initModalityViewer('panel-us', 'modality-webgl-us', function (THREE, root) {
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a2631, metalness: 0.78, roughness: 0.28 });
+                const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f4352, metalness: 0.85, roughness: 0.2 });
+                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x10605e, metalness: 0.4, roughness: 0.25 });
+
+                // Cable & strain relief
+                const cableCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 1.55, 0),
+                    new THREE.Vector3(0, 2.05, 0.08),
+                    new THREE.Vector3(0.28, 2.45, -0.18),
+                    new THREE.Vector3(0.75, 2.65, -0.45)
+                ]);
+                root.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 24, 0.06, 12, false), trimMat));
+                const relief = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.34, 16), trimMat);
+                relief.position.set(0, 1.4, 0);
+                root.add(relief);
+
+                // Tapered ergonomic probe handle
+                const handlePts = [
+                    new THREE.Vector2(0.0, 0.0),
+                    new THREE.Vector2(0.55, 0.02),
+                    new THREE.Vector2(0.58, 0.22),
+                    new THREE.Vector2(0.42, 0.62),
+                    new THREE.Vector2(0.32, 1.2),
+                    new THREE.Vector2(0.18, 1.32)
+                ];
+                const handle = new THREE.Mesh(new THREE.LatheGeometry(handlePts, 28), bodyMat);
+                handle.scale.set(1.18, 1.0, 0.62);
+                handle.position.set(0, 0.0, 0);
+                root.add(handle);
+
+                // Grip collar & indicator LED
+                const collar = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.022, 12, 32), cyanMat);
+                collar.rotation.x = Math.PI / 2;
+                collar.scale.set(1.12, 0.68, 1);
+                collar.position.set(0, 0.66, 0);
+                root.add(collar);
+
+                const led = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), new THREE.MeshBasicMaterial({ color: 0x55d6d2 }));
+                led.position.set(0, 0.42, 0.31);
+                root.add(led);
+
+                // Curved phased-array lens
+                const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.42, 24, 1, false, Math.PI * 0.22, Math.PI * 0.56), cyanMat);
+                lens.rotation.z = Math.PI / 2;
+                lens.rotation.y = Math.PI / 2;
+                lens.scale.set(1.0, 1.15, 0.6);
+                lens.position.set(0, 0.02, 0);
+                root.add(lens);
+
+                // Volumetric scan sector cone (wireframe + subtle fill)
+                const sectorGeo = new THREE.ConeGeometry(1.55, 2.35, 32, 1, true);
+                const sectorFill = new THREE.Mesh(
+                    sectorGeo,
+                    new THREE.MeshBasicMaterial({ color: 0x55d6d2, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })
+                );
+                sectorFill.position.set(0, -1.25, 0);
+                sectorFill.scale.set(1.0, 1.0, 0.55);
+                root.add(sectorFill);
+
+                // Animated acoustic wave arcs
+                const waves = [];
+                for (let i = 0; i < 5; i++) {
+                    const mat = new THREE.MeshBasicMaterial({
+                        color: i % 2 === 0 ? 0x55d6d2 : 0x7775ff,
+                        transparent: true,
+                        opacity: 0.75
+                    });
+                    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.018, 10, 40, Math.PI * 0.65), mat);
+                    arc.rotation.z = -Math.PI * 0.825;
+                    arc.position.set(0, -0.05, 0);
+                    root.add(arc);
+                    waves.push({ mesh: arc, mat: mat, phase: i / 5 });
+                }
+
+                root.position.y = -0.15;
+                return function (t) {
+                    led.scale.setScalar(1 + Math.sin(t * 4) * 0.16);
+                    waves.forEach(function (w) {
+                        const p = (w.phase + t * 0.38) % 1;
+                        const s = 0.55 + p * 3.1;
+                        w.mesh.scale.set(s, s, 1);
+                        w.mesh.position.y = -0.05 - p * 1.15;
+                        w.mat.opacity = Math.sin(p * Math.PI) * 0.85;
+                    });
+                };
+            });
+
+            // 02: CT Scanner Gantry & Local Cybersecurity Boundary
+            modalityViewers['panel-ct'] = initModalityViewer('panel-ct', 'modality-webgl-ct', function (THREE, root) {
+                const casingMat = new THREE.MeshStandardMaterial({ color: 0x18232d, metalness: 0.76, roughness: 0.3 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.85, roughness: 0.25 });
+                const cyanMat = new THREE.MeshStandardMaterial({ color: 0x55d6d2, emissive: 0x0a4d4b, metalness: 0.4, roughness: 0.2 });
+
+                // Sculpted gantry housing
+                const housing = new THREE.Mesh(makeGantryHousing(THREE, 2.9, 2.6, 0.85, 0.82, 0.48), casingMat);
+                housing.position.set(0, 0.1, -0.2);
+                root.add(housing);
+
+                // Inner spinning detector ring
+                const innerRing = new THREE.Group();
+                innerRing.position.set(0, 0.24, -0.2);
+                const torus = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.05, 16, 48), darkMat);
+                innerRing.add(torus);
+                for (let i = 0; i < 16; i++) {
+                    const angle = (i / 16) * Math.PI * 2;
+                    const seg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.14), i % 4 === 0 ? cyanMat : new THREE.MeshBasicMaterial({ color: 0x7775ff }));
+                    seg.position.set(Math.cos(angle) * 0.78, Math.sin(angle) * 0.78, 0);
+                    seg.rotation.z = angle;
+                    innerRing.add(seg);
+                }
+                root.add(innerRing);
+
+                // Motorized patient table
+                const tableBase = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.6, 1.3), darkMat);
+                tableBase.position.set(0, -1.02, 1.15);
+                root.add(tableBase);
+                const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 2.3), casingMat);
+                cradle.position.set(0, -0.52, 0.78);
+                root.add(cradle);
+
+                // Orbiting local cybersecurity shield boundary
+                const shieldGeo = new THREE.IcosahedronGeometry(1.92, 1);
+                const shield = new THREE.Mesh(
+                    shieldGeo,
+                    new THREE.MeshBasicMaterial({ color: 0x55d6d2, wireframe: true, transparent: true, opacity: 0.18 })
+                );
+                shield.position.set(0, 0.12, -0.1);
+                root.add(shield);
+
+                const secRingA = new THREE.Mesh(
+                    new THREE.TorusGeometry(2.05, 0.018, 10, 72, Math.PI * 1.35),
+                    new THREE.MeshBasicMaterial({ color: 0x55d6d2, transparent: true, opacity: 0.75 })
+                );
+                secRingA.position.set(0, 0.12, -0.1);
+                root.add(secRingA);
+
+                const secRingB = new THREE.Mesh(
+                    new THREE.TorusGeometry(2.18, 0.016, 10, 72, Math.PI * 1.15),
+                    new THREE.MeshBasicMaterial({ color: 0x7775ff, transparent: true, opacity: 0.65 })
+                );
+                secRingB.position.set(0, 0.12, -0.1);
+                root.add(secRingB);
+
+                return function (t) {
+                    innerRing.rotation.z = t * 1.2;
+                    shield.rotation.y = -t * 0.22;
+                    shield.rotation.x = Math.sin(t * 0.4) * 0.12;
+                    secRingA.rotation.set(Math.PI * 0.36, t * 0.55, t * 0.3);
+                    secRingB.rotation.set(-Math.PI * 0.3, -t * 0.42, t * 0.22);
+                    cradle.position.z = 0.78 + Math.sin(t * 0.8) * 0.22;
+                };
+            });
+
+            // 03: PET/CT Dual-Ring Gantry & Gamma Coincidence Annihilation Physics
+            modalityViewers['panel-pet'] = initModalityViewer('panel-pet', 'modality-webgl-pet', function (THREE, root) {
+                const housingMat = new THREE.MeshStandardMaterial({ color: 0x16212b, metalness: 0.8, roughness: 0.26 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.85, roughness: 0.25 });
+
+                // Outer PET/CT gantry housing
+                const gantry = new THREE.Mesh(makeGantryHousing(THREE, 3.0, 2.55, 1.05, 0.88, 0.44), housingMat);
+                gantry.position.set(0, 0.12, -0.25);
+                root.add(gantry);
+
+                // Face status LEDs
+                [-0.95, -0.78].forEach(function (x, i) {
+                    const led = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.055, 12, 12),
+                        new THREE.MeshBasicMaterial({ color: i === 0 ? 0x55d6d2 : 0x7775ff })
+                    );
+                    led.position.set(x, 1.02, 0.34);
+                    root.add(led);
+                });
+
+                // 24-crystal segmented PET detector ring inside bore
+                const crystals = [];
+                const ringCenterY = 0.26;
+                const ringZ = -0.25;
+                const crystalR = 0.84;
+                for (let i = 0; i < 24; i++) {
+                    const a = (i / 24) * Math.PI * 2;
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: i % 2 === 0 ? 0x55d6d2 : 0x7775ff,
+                        emissive: i % 2 === 0 ? 0x115e5c : 0x26246d,
+                        metalness: 0.4,
+                        roughness: 0.2
+                    });
+                    const block = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.36), mat);
+                    block.position.set(Math.cos(a) * crystalR, ringCenterY + Math.sin(a) * crystalR, ringZ);
+                    block.rotation.z = a;
+                    root.add(block);
+                    crystals.push({ angle: a, mat: mat });
+                }
+
+                // Coincidence annihilation lines + traveling photon beads
+                const pairs = [[1, 13], [4, 16], [8, 20], [11, 23]];
+                const photons = [];
+                pairs.forEach(function (pair, idx) {
+                    const a1 = crystals[pair[0]].angle;
+                    const a2 = crystals[pair[1]].angle;
+                    const p1 = new THREE.Vector3(Math.cos(a1) * crystalR, ringCenterY + Math.sin(a1) * crystalR, ringZ);
+                    const p2 = new THREE.Vector3(Math.cos(a2) * crystalR, ringCenterY + Math.sin(a2) * crystalR, ringZ);
+                    const lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                    const lineMat = new THREE.LineBasicMaterial({
+                        color: idx % 2 === 0 ? 0x55d6d2 : 0x7775ff,
+                        transparent: true,
+                        opacity: 0.65
+                    });
+                    root.add(new THREE.Line(lineGeo, lineMat));
+
+                    const bead = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.055, 12, 12),
+                        new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? 0xaffffb : 0xc5c4ff })
+                    );
+                    root.add(bead);
+                    photons.push({ p1: p1, p2: p2, bead: bead, phase: idx * 0.25 });
+                });
+
+                // Motorized patient table & pedestal
+                const base = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.62, 1.3), darkMat);
+                base.position.set(0, -1.04, 1.15);
+                root.add(base);
+                const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 2.35), housingMat);
+                cradle.position.set(0, -0.54, 0.8);
+                root.add(cradle);
+
+                return function (t) {
+                    photons.forEach(function (ph) {
+                        const u = (ph.phase + t * 0.65) % 1;
+                        ph.bead.position.lerpVectors(ph.p1, ph.p2, u);
+                    });
+                    crystals.forEach(function (c, i) {
+                        const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.5 + i * 0.55));
+                        c.mat.emissiveIntensity = pulse;
+                    });
+                    cradle.position.z = 0.8 + Math.sin(t * 0.7) * 0.28;
+                };
+            });
+
+            // Chapter 02 Modality Tabs
+            const modTabs = Array.from(document.querySelectorAll('.mod-tab'));
+            const modPanels = document.querySelectorAll('.mod-panel');
+            modTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    const targetId = tab.getAttribute('aria-controls');
+                    modTabs.forEach(function (t) {
+                        const active = t === tab;
+                        t.setAttribute('aria-selected', active ? 'true' : 'false');
+                        t.setAttribute('tabindex', active ? '0' : '-1');
+                        t.className = active
+                            ? 'mod-tab px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container border border-primary font-mono text-mono-sm'
+                            : 'mod-tab px-3 py-1.5 rounded-sm bg-surface text-on-surface-variant border border-outline hover:border-primary font-mono text-mono-sm';
+                    });
+                    modPanels.forEach(function (p) {
+                        if (p.id === targetId) p.removeAttribute('hidden');
+                        else p.setAttribute('hidden', '');
+                    });
+                    if (modalityViewers[targetId] && modalityViewers[targetId].resize) {
+                        requestAnimationFrame(modalityViewers[targetId].resize);
+                    }
+                });
+            });
+
+            // Resume Modal
+            const resumeModal = document.getElementById('resume-modal');
+            const closeResumeBtn = document.getElementById('close-resume-modal');
+            document.querySelectorAll('[data-open-resume]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (resumeModal) {
+                        resumeModal.removeAttribute('hidden');
+                        if (closeResumeBtn) closeResumeBtn.focus();
+                    }
+                });
+            });
+            if (closeResumeBtn && resumeModal) {
+                closeResumeBtn.addEventListener('click', function () { resumeModal.setAttribute('hidden', ''); });
+                resumeModal.addEventListener('click', function (e) { if (e.target === resumeModal) resumeModal.setAttribute('hidden', ''); });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && resumeModal && !resumeModal.hasAttribute('hidden')) {
+                    resumeModal.setAttribute('hidden', '');
+                }
+            });
+
+            // Copy Email
+            const copyBtn = document.getElementById('copy-email-btn');
+            const copyLabel = document.getElementById('copy-email-label');
+            const copyStatus = document.getElementById('copy-email-status');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function () {
+                    const email = 'aman.saxena2898@gmail.com';
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email).then(function () {
+                            if (copyLabel) copyLabel.textContent = 'Copied';
+                            if (copyStatus) copyStatus.textContent = 'Email copied: ' + email;
+                            setTimeout(function () { if (copyLabel) copyLabel.textContent = 'Copy Email'; }, 2400);
+                        });
+                    } else if (copyStatus) {
+                        copyStatus.textContent = 'Email: ' + email;
+                    }
+                });
+            }
+        })();
+    </script>
+
+
+</body>
+
+</html>
