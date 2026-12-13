@@ -159,136 +159,23 @@
 
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
 
-    <!-- PERSISTENT FULL-BLEED 3D INTERGALACTIC UNIVERSE (Fixed behind the unbroken scroll narrative) -->
-    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <!-- Intergalactic Nebula & Deep Space Gradients -->
+    <!-- PERSISTENT FULL-BLEED 3D OBSIDIAN STAGE (Calm, low-density backdrop behind scroll narrative) -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#06090e]" aria-hidden="true">
+        <!-- Soft Ambient Edge Glows (kept subtle for text legibility) -->
         <div
-            class="absolute inset-0 bg-[radial-gradient(circle_at_76%_28%,rgba(85,214,210,0.18)_0%,rgba(119,117,255,0.14)_36%,rgba(8,12,18,0.98)_78%)]">
+            class="absolute inset-0 bg-[radial-gradient(circle_at_78%_30%,rgba(85,214,210,0.09)_0%,rgba(119,117,255,0.06)_34%,transparent_66%)]">
         </div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_22%_72%,rgba(119,117,255,0.14)_0%,transparent_48%)]">
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_18%_78%,rgba(119,117,255,0.07)_0%,transparent_50%)]">
         </div>
-        <!-- Receding 3D Horizon Grid -->
-        <div class="absolute inset-x-0 bottom-0 h-72 horizon-grid opacity-55"></div>
-
-        <!-- Static Crisp Intergalactic Space, Starships & Anime Mecha SVG Backdrop -->
-        <svg viewBox="0 0 1440 900" class="w-full h-full object-cover opacity-80" preserveAspectRatio="xMidYMid slice">
-            <defs>
-                <radialGradient id="nebulaCore" cx="72%" cy="38%" r="45%">
-                    <stop offset="0%" stop-color="#55D6D2" stop-opacity="0.32"></stop>
-                    <stop offset="42%" stop-color="#7775FF" stop-opacity="0.18"></stop>
-                    <stop offset="100%" stop-color="#080C12" stop-opacity="0"></stop>
-                </radialGradient>
-                <linearGradient id="warpTrail" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#55D6D2" stop-opacity="0"></stop>
-                    <stop offset="70%" stop-color="#55D6D2" stop-opacity="0.7"></stop>
-                    <stop offset="100%" stop-color="#E9F1F2" stop-opacity="0.95"></stop>
-                </linearGradient>
-                <linearGradient id="mechaArmor" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#2A3A47"></stop>
-                    <stop offset="55%" stop-color="#18232C"></stop>
-                    <stop offset="100%" stop-color="#080C12"></stop>
-                </linearGradient>
-            </defs>
-
-            <!-- Nebula Glow -->
-            <rect width="1440" height="900" fill="url(#nebulaCore)"></rect>
-
-            <!-- Distant Ringed Exoplanet -->
-            <g transform="translate(1160, 210)" opacity="0.55">
-                <circle r="76" fill="#0E151D" stroke="#2A3A47" stroke-width="1.2"></circle>
-                <ellipse rx="142" ry="30" transform="rotate(-18)" fill="none" stroke="#55D6D2" stroke-width="1.2"
-                    opacity="0.65"></ellipse>
-                <ellipse rx="122" ry="24" transform="rotate(-18)" fill="none" stroke="#7775FF" stroke-width="1"
-                    opacity="0.5"></ellipse>
-            </g>
-
-            <!-- Deep Starfield & Hyperspace Warp Streaks -->
-            <g fill="#E9F1F2" opacity="0.75">
-                <circle cx="120" cy="110" r="1.4"></circle>
-                <circle cx="260" cy="84" r="1"></circle>
-                <circle cx="410" cy="170" r="1.6"></circle>
-                <circle cx="580" cy="68" r="1.2"></circle>
-                <circle cx="740" cy="130" r="1.5"></circle>
-                <circle cx="890" cy="92" r="1"></circle>
-                <circle cx="1040" cy="60" r="1.8"></circle>
-                <circle cx="1340" cy="120" r="1.3"></circle>
-                <circle cx="1390" cy="340" r="1.5"></circle>
-                <circle cx="180" cy="390" r="1.2"></circle>
-                <circle cx="320" cy="540" r="1.6"></circle>
-                <circle cx="140" cy="720" r="1.4"></circle>
-                <circle cx="520" cy="660" r="1.2"></circle>
-                <circle cx="780" cy="780" r="1.5"></circle>
-                <circle cx="1290" cy="760" r="1.4"></circle>
-            </g>
-            <g stroke="url(#warpTrail)" stroke-linecap="round" opacity="0.65">
-                <line x1="180" y1="220" x2="290" y2="250" stroke-width="1.4"></line>
-                <line x1="420" y1="110" x2="540" y2="148" stroke-width="1.2"></line>
-                <line x1="1220" y1="420" x2="1360" y2="440" stroke-width="1.6"></line>
-                <line x1="880" y1="740" x2="1010" y2="710" stroke-width="1.3"></line>
-                <line x1="80" y1="590" x2="190" y2="560" stroke-width="1.2"></line>
-            </g>
-
-            <!-- Lead Intergalactic Starship & Escort Wing (Upper Right) -->
-            <g transform="translate(860, 175) rotate(-14)">
-                <!-- Ion Thruster Plumes -->
-                <line x1="-110" y1="12" x2="-12" y2="12" stroke="#55D6D2" stroke-width="3" opacity="0.8"></line>
-                <line x1="-90" y1="22" x2="-12" y2="22" stroke="#7775FF" stroke-width="2" opacity="0.7"></line>
-                <!-- Delta Fuselage -->
-                <polygon points="0,8 96,18 14,32 -14,22" fill="#18232C" stroke="#55D6D2" stroke-width="1.6"></polygon>
-                <polygon points="18,12 56,17 24,23" fill="#55D6D2" opacity="0.8"></polygon>
-                <polygon points="-8,2 34,14 -4,14" fill="#2A3A47" stroke="#7775FF" stroke-width="1.2"></polygon>
-            </g>
-            <g transform="translate(760, 275) rotate(-12) scale(0.62)" opacity="0.85">
-                <line x1="-95" y1="16" x2="-10" y2="16" stroke="#7775FF" stroke-width="2.5" opacity="0.75"></line>
-                <polygon points="0,8 92,18 12,30 -12,20" fill="#18232C" stroke="#7775FF" stroke-width="1.5"></polygon>
-            </g>
-
-            <!-- Anime Mecha Sentinel Silhouette (Right Orbital Space) -->
-            <g transform="translate(1060, 465)">
-                <!-- Winged Thruster Backpack -->
-                <polygon points="-12,-48 -126,-116 -96,-28 -22,-14" fill="#18232C" stroke="#55D6D2" stroke-width="1.5"
-                    opacity="0.92"></polygon>
-                <polygon points="12,-48 126,-116 96,-28 22,-14" fill="#18232C" stroke="#7775FF" stroke-width="1.5"
-                    opacity="0.92"></polygon>
-                <line x1="-92" y1="-64" x2="-154" y2="-132" stroke="#55D6D2" stroke-width="2" opacity="0.65"></line>
-                <line x1="92" y1="-64" x2="154" y2="-132" stroke="#7775FF" stroke-width="2" opacity="0.65"></line>
-
-                <!-- Angular Shoulder Pauldrons -->
-                <polygon points="-24,-54 -76,-42 -66,-8 -28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.5"></polygon>
-                <polygon points="24,-54 76,-42 66,-8 28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.5"></polygon>
-
-                <!-- Torso & Glowing Core Reactor -->
-                <polygon points="-26,-52 26,-52 34,-6 18,38 -18,38 -34,-6" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.6"></polygon>
-                <polygon points="0,-30 12,-14 0,2 -12,-14" fill="#55D6D2" opacity="0.9"></polygon>
-
-                <!-- Mecha Head & Signature Anime V-Fin Crest -->
-                <polygon points="-14,-80 14,-80 18,-56 -18,-56" fill="#18232C" stroke="#55D6D2" stroke-width="1.4">
-                </polygon>
-                <polygon points="0,-78 -42,-104 -10,-68" fill="#55D6D2" opacity="0.92"></polygon>
-                <polygon points="0,-78 42,-104 10,-68" fill="#55D6D2" opacity="0.92"></polygon>
-                <!-- Glowing Visor -->
-                <rect x="-10" y="-70" width="20" height="4" rx="1" fill="#79F6F2"></rect>
-
-                <!-- Articulated Arms & Energy Blade -->
-                <polygon points="-64,-8 -82,42 -64,48 -46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3">
-                </polygon>
-                <polygon points="64,-8 82,42 64,48 46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3"></polygon>
-                <line x1="74" y1="44" x2="128" y2="112" stroke="#55D6D2" stroke-width="3" stroke-linecap="round"
-                    opacity="0.88"></line>
-
-                <!-- Armored Legs -->
-                <polygon points="-18,38 -36,136 -14,144 -4,44" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.4"></polygon>
-                <polygon points="18,38 36,136 14,144 4,44" fill="url(#mechaArmor)" stroke="#55D6D2" stroke-width="1.4">
-                </polygon>
-            </g>
-        </svg>
 
         <!-- Live Three.js WebGL Unbroken Scroll Camera Canvas -->
-        <canvas id="odyssey-webgl" class="absolute inset-0 w-full h-full"></canvas>
+        <canvas id="odyssey-webgl" class="absolute inset-0 w-full h-full opacity-85"></canvas>
+
+        <!-- Subtle Readability Vignette -->
+        <div
+            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(6,9,14,0.58)_100%)]">
+        </div>
     </div>
 
     <!-- MINIMAL FLOATING TOP HUD -->
@@ -1034,176 +921,158 @@
                     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
                     const scene = new THREE.Scene();
-                    scene.fog = new THREE.FogExp2(0x080C12, 0.045);
+                    scene.fog = new THREE.FogExp2(0x06090E, 0.055);
 
-                    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
-                    camera.position.set(0, 0.4, 8.5);
+                    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
+                    camera.position.set(0, 0.3, 8.8);
 
-                    scene.add(new THREE.AmbientLight(0x95A5AE, 0.75));
-                    const tealLight = new THREE.PointLight(0x55D6D2, 3.0, 28);
-                    tealLight.position.set(4, 3, 6);
+                    // Calm studio lighting for solid-shaded 3D forms
+                    scene.add(new THREE.AmbientLight(0x8A9AA8, 0.55));
+                    const keyLight = new THREE.DirectionalLight(0xDCEEF0, 1.15);
+                    keyLight.position.set(5, 7, 8);
+                    scene.add(keyLight);
+
+                    const tealLight = new THREE.PointLight(0x55D6D2, 2.2, 26);
+                    tealLight.position.set(5, 3, 5);
                     scene.add(tealLight);
-                    const uvLight = new THREE.PointLight(0x7775FF, 2.6, 28);
-                    uvLight.position.set(-5, -2, 4);
+
+                    const uvLight = new THREE.PointLight(0x7775FF, 1.8, 26);
+                    uvLight.position.set(-5, -2, 3);
                     scene.add(uvLight);
 
                     const world = new THREE.Group();
                     scene.add(world);
 
-                    // Helper: Build 3D Starship
-                    function createStarship(accentHex) {
-                        const ship = new THREE.Group();
-                        const hullMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.85, roughness: 0.22 });
-                        const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.45, 4), hullMat);
-                        fuselage.rotation.x = Math.PI / 2;
-                        ship.add(fuselage);
+                    // Shared refined PBR materials (no noisy wireframes)
+                    const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x101720, metalness: 0.78, roughness: 0.28 });
+                    const slateMat = new THREE.MeshStandardMaterial({ color: 0x1B2733, metalness: 0.84, roughness: 0.22 });
+                    const cyanAccentMat = new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x0A4240, metalness: 0.35, roughness: 0.25 });
+                    const indigoAccentMat = new THREE.MeshStandardMaterial({ color: 0x7775FF, emissive: 0x1E1D59, metalness: 0.35, roughness: 0.28 });
 
-                        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.45), hullMat);
-                        wing.position.z = -0.25;
-                        ship.add(wing);
-
-                        const thruster = new THREE.Mesh(
-                            new THREE.ConeGeometry(0.11, 0.45, 12),
-                            new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.85 })
-                        );
-                        thruster.rotation.x = -Math.PI / 2;
-                        thruster.position.z = -0.82;
-                        ship.add(thruster);
-                        return ship;
-                    }
-
-                    // Helper: Build 3D Anime Mecha
-                    function createAnimeMecha() {
-                        const mecha = new THREE.Group();
-                        const armorMat = new THREE.MeshStandardMaterial({ color: 0x1E2B36, metalness: 0.82, roughness: 0.25 });
-                        const glowMat = new THREE.MeshBasicMaterial({ color: 0x55D6D2 });
-                        const uvGlowMat = new THREE.MeshBasicMaterial({ color: 0x7775FF });
-
-                        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.95, 0.5), armorMat);
-                        mecha.add(torso);
-
-                        const coreReactor = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), glowMat);
-                        coreReactor.position.set(0, 0.1, 0.28);
-                        mecha.add(coreReactor);
-
-                        const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.36), armorMat);
-                        head.position.set(0, 0.68, 0);
-                        mecha.add(head);
-
-                        // Signature V-Fin Crest
-                        [-1, 1].forEach(function (side) {
-                            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.05), glowMat);
-                            fin.position.set(side * 0.22, 0.92, 0.14);
-                            fin.rotation.z = side * 0.48;
-                            mecha.add(fin);
-
-                            const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.48), armorMat);
-                            pauldron.position.set(side * 0.64, 0.34, 0);
-                            pauldron.rotation.z = -side * 0.22;
-                            mecha.add(pauldron);
-
-                            const wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.06), side === 1 ? uvGlowMat : glowMat);
-                            wing.position.set(side * 0.82, 0.45, -0.34);
-                            wing.rotation.z = side * 0.55;
-                            mecha.add(wing);
-
-                            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.32), armorMat);
-                            leg.position.set(side * 0.24, -0.95, 0);
-                            mecha.add(leg);
-                        });
-                        return mecha;
-                    }
-
-                    // Station 1 (Z=0): Origin Polyhedral Seed Core + Escort Starship
+                    // Station 1 (Z=0): Machined Obsidian Gyroscope Core
                     const originGroup = new THREE.Group();
-                    originGroup.position.set(2.4, 0, 0);
-                    const core = new THREE.Mesh(
-                        new THREE.IcosahedronGeometry(1.15, 1),
-                        new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x00504E, wireframe: true, transparent: true, opacity: 0.85 })
-                    );
+                    originGroup.position.set(3.2, 0.1, 0);
+                    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), obsidianMat);
                     originGroup.add(core);
-                    const leadStarship = createStarship(0x55D6D2);
-                    leadStarship.position.set(-1.4, 1.3, 0.6);
-                    leadStarship.rotation.set(0.15, 0.45, -0.2);
-                    originGroup.add(leadStarship);
-                    [2.1, 2.65].forEach(function (r, idx) {
-                        const ring = new THREE.Mesh(
-                            new THREE.TorusGeometry(r, 0.025, 16, 80),
-                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.55 })
-                        );
-                        ring.rotation.set(0.6 * (idx + 1), 0.4, 0);
-                        originGroup.add(ring);
-                    });
+                    const innerGlow = new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.32, 0),
+                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.55 })
+                    );
+                    originGroup.add(innerGlow);
+
+                    const gimbalA = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.045, 20, 96), slateMat);
+                    gimbalA.rotation.set(0.45, 0.3, 0);
+                    originGroup.add(gimbalA);
+
+                    const gimbalB = new THREE.Mesh(
+                        new THREE.TorusGeometry(1.82, 0.018, 16, 96, Math.PI * 1.4),
+                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.55 })
+                    );
+                    gimbalB.rotation.set(-0.6, 0.4, 0.2);
+                    originGroup.add(gimbalB);
+
+                    const gimbalC = new THREE.Mesh(
+                        new THREE.TorusGeometry(2.15, 0.014, 16, 96, Math.PI * 1.1),
+                        new THREE.MeshBasicMaterial({ color: 0x7775FF, transparent: true, opacity: 0.4 })
+                    );
+                    gimbalC.rotation.set(1.05, -0.35, 0.4);
+                    originGroup.add(gimbalC);
                     world.add(originGroup);
 
-                    // Station 2 (Z=-12): Clinical Imaging Volumetric Gantry
+                    // Station 2 (Z=-12): Sculpted Dual-Ring Medical Imaging Bore
                     const imagingGroup = new THREE.Group();
-                    imagingGroup.position.set(2.6, -0.2, -12);
-                    [-0.45, 0, 0.45].forEach(function (zOff, idx) {
-                        const torus = new THREE.Mesh(
-                            new THREE.TorusGeometry(2.2, idx === 1 ? 0.09 : 0.045, 20, 90),
-                            new THREE.MeshStandardMaterial({ color: idx === 1 ? 0x2A3A47 : 0x18232C, metalness: 0.85, roughness: 0.22 })
-                        );
-                        torus.position.z = zOff;
-                        imagingGroup.add(torus);
-                    });
+                    imagingGroup.position.set(3.4, -0.1, -12);
+                    const outerGantry = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.22, 24, 96), obsidianMat);
+                    imagingGroup.add(outerGantry);
+                    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.035, 16, 96), cyanAccentMat);
+                    innerRim.position.z = 0.2;
+                    imagingGroup.add(innerRim);
+                    for (let i = 0; i < 12; i++) {
+                        const a = (i / 12) * Math.PI * 2;
+                        const nodule = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.18, 0.12), i % 3 === 0 ? cyanAccentMat : indigoAccentMat);
+                        nodule.position.set(Math.cos(a) * 1.54, Math.sin(a) * 1.54, 0);
+                        nodule.rotation.z = a;
+                        imagingGroup.add(nodule);
+                    }
                     world.add(imagingGroup);
 
-                    // Station 3 (Z=-24): LUMOS Constellation + Patrolling Starship
+                    // Station 3 (Z=-24): Architectural Microservice Cluster (LUMOS)
                     const platformGroup = new THREE.Group();
-                    platformGroup.position.set(-2.5, 0.2, -24);
-                    for (let i = 0; i < 6; i++) {
-                        const box = new THREE.Mesh(
-                            new THREE.BoxGeometry(0.65, 1.4 + (i % 3) * 0.45, 0.65),
-                            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x1E2B36 : 0x00504E, metalness: 0.7, roughness: 0.3, wireframe: i % 3 === 0 })
-                        );
-                        const ang = (i / 6) * Math.PI * 2;
-                        box.position.set(Math.cos(ang) * 1.9, (i % 2 - 0.5) * 0.6, Math.sin(ang) * 1.9);
-                        platformGroup.add(box);
+                    platformGroup.position.set(-3.2, -0.1, -24);
+                    const plinthBase = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.05, 0.08, 48), obsidianMat);
+                    plinthBase.position.y = -0.85;
+                    platformGroup.add(plinthBase);
+                    const heights = [1.55, 1.1, 1.85, 1.25, 1.45];
+                    for (let i = 0; i < 5; i++) {
+                        const a = (i / 5) * Math.PI * 2;
+                        const h = heights[i];
+                        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.46, h, 0.46), i % 2 === 0 ? slateMat : obsidianMat);
+                        tower.position.set(Math.cos(a) * 1.15, -0.81 + h / 2, Math.sin(a) * 1.15);
+                        platformGroup.add(tower);
+                        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.48), i % 2 === 0 ? cyanAccentMat : indigoAccentMat);
+                        cap.position.set(Math.cos(a) * 1.15, -0.81 + h + 0.025, Math.sin(a) * 1.15);
+                        platformGroup.add(cap);
                     }
-                    const patrolShip = createStarship(0x7775FF);
-                    patrolShip.position.set(2.8, 1.1, 0.5);
-                    platformGroup.add(patrolShip);
+                    const hubCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2.1, 24), cyanAccentMat);
+                    hubCore.position.y = 0.24;
+                    platformGroup.add(hubCore);
                     world.add(platformGroup);
 
-                    // Station 4 (Z=-36): 3D Anime Mecha Sentinel & 7-Layer Guardrail Shields
+                    // Station 4 (Z=-36): 7-Layer Guardrail Vault (Solid Core + 7 Hairline Rings)
                     const aiGroup = new THREE.Group();
-                    aiGroup.position.set(2.5, 0, -36);
-                    const mechaUnit = createAnimeMecha();
-                    aiGroup.add(mechaUnit);
-                    for (let l = 1; l <= 3; l++) {
-                        const shield = new THREE.Mesh(
-                            new THREE.IcosahedronGeometry(1.1 + l * 0.48, 1),
-                            new THREE.MeshBasicMaterial({ color: l === 2 ? 0x7775FF : 0x55D6D2, wireframe: true, transparent: true, opacity: 0.24 })
+                    aiGroup.position.set(3.2, 0.05, -36);
+                    const vaultCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), obsidianMat);
+                    aiGroup.add(vaultCore);
+                    const guardrailRings = [];
+                    for (let l = 0; l < 7; l++) {
+                        const radius = 0.98 + l * 0.22;
+                        const ring = new THREE.Mesh(
+                            new THREE.TorusGeometry(radius, 0.012, 10, 84),
+                            new THREE.MeshBasicMaterial({
+                                color: l % 2 === 0 ? 0x55D6D2 : 0x7775FF,
+                                transparent: true,
+                                opacity: 0.42 - l * 0.035
+                            })
                         );
-                        aiGroup.add(shield);
+                        ring.rotation.set(l * 0.38, l * 0.52, l * 0.21);
+                        aiGroup.add(ring);
+                        guardrailRings.push(ring);
                     }
                     world.add(aiGroup);
 
-                    // Station 5 (Z=-48): #result Impact Planet & Orbiting Fleet
+                    // Station 5 (Z=-48): Satin Obsidian Horizon Sphere
                     const resultGroup = new THREE.Group();
-                    resultGroup.position.set(0, 0.2, -48);
-                    const planet = new THREE.Mesh(
-                        new THREE.SphereGeometry(2.2, 32, 32),
-                        new THREE.MeshStandardMaterial({ color: 0x003736, emissive: 0x00201F, wireframe: true, transparent: true, opacity: 0.6 })
-                    );
+                    resultGroup.position.set(2.4, 0.15, -48);
+                    const planet = new THREE.Mesh(new THREE.SphereGeometry(1.45, 48, 48), obsidianMat);
                     resultGroup.add(planet);
-                    const fleetShip = createStarship(0x55D6D2);
-                    fleetShip.position.set(2.8, 0.9, 1.2);
-                    resultGroup.add(fleetShip);
+                    const orbitA = new THREE.Mesh(
+                        new THREE.TorusGeometry(2.25, 0.022, 16, 96),
+                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.45 })
+                    );
+                    orbitA.rotation.set(Math.PI * 0.42, 0.25, 0);
+                    resultGroup.add(orbitA);
+                    const orbitB = new THREE.Mesh(
+                        new THREE.TorusGeometry(2.58, 0.014, 16, 96),
+                        new THREE.MeshBasicMaterial({ color: 0x7775FF, transparent: true, opacity: 0.3 })
+                    );
+                    orbitB.rotation.set(Math.PI * 0.42, 0.25, 0);
+                    resultGroup.add(orbitB);
                     world.add(resultGroup);
 
-                    // Intergalactic Starfield & Warp Streaks spanning Z=8 to Z=-60
-                    const pCount = 1800;
+                    // Low-density ambient atmospheric motes (calm, non-distracting)
+                    const pCount = 260;
                     const pPos = new Float32Array(pCount * 3);
                     for (let i = 0; i < pCount; i++) {
-                        pPos[i * 3] = (Math.random() - 0.5) * 32;
-                        pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+                        pPos[i * 3] = (Math.random() - 0.5) * 30;
+                        pPos[i * 3 + 1] = (Math.random() - 0.5) * 18;
                         pPos[i * 3 + 2] = 8 - Math.random() * 68;
                     }
                     const pGeo = new THREE.BufferGeometry();
                     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-                    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xE9F1F2, size: 0.05, transparent: true, opacity: 0.8 }));
+                    const particles = new THREE.Points(
+                        pGeo,
+                        new THREE.PointsMaterial({ color: 0x95B2B8, size: 0.032, transparent: true, opacity: 0.36 })
+                    );
                     scene.add(particles);
 
                     let scrollProgress = 0;
@@ -1217,26 +1086,33 @@
 
                     if (!prefersReduced) {
                         window.addEventListener('pointermove', function (e) {
-                            targetPointerX = (e.clientX / window.innerWidth - 0.5) * 1.1;
-                            targetPointerY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+                            targetPointerX = (e.clientX / window.innerWidth - 0.5) * 0.7;
+                            targetPointerY = (e.clientY / window.innerHeight - 0.5) * 0.35;
                         }, { passive: true });
                     }
 
                     function animate() {
-                        const targetZ = 8.5 - scrollProgress * 49;
-                        camera.position.z += (targetZ - camera.position.z) * 0.08;
-                        camera.position.x += (targetPointerX - camera.position.x) * 0.05;
-                        camera.position.y += (0.4 - targetPointerY - camera.position.y) * 0.05;
-                        camera.lookAt(0, 0, camera.position.z - 8);
+                        const targetZ = 8.8 - scrollProgress * 49;
+                        camera.position.z += (targetZ - camera.position.z) * 0.07;
+                        camera.position.x += (targetPointerX - camera.position.x) * 0.04;
+                        camera.position.y += (0.3 - targetPointerY - camera.position.y) * 0.04;
+                        camera.lookAt(0, 0, camera.position.z - 9);
 
                         if (!prefersReduced) {
-                            originGroup.rotation.y += 0.004;
-                            core.rotation.x += 0.003;
-                            imagingGroup.rotation.z += 0.0035;
-                            platformGroup.rotation.y -= 0.003;
-                            aiGroup.rotation.y += 0.0045;
-                            mechaUnit.position.y = Math.sin(Date.now() * 0.002) * 0.14;
-                            resultGroup.rotation.y += 0.0025;
+                            core.rotation.y += 0.004;
+                            core.rotation.x += 0.002;
+                            gimbalA.rotation.z += 0.003;
+                            gimbalB.rotation.y -= 0.004;
+                            gimbalC.rotation.x += 0.0025;
+                            imagingGroup.rotation.y = Math.sin(Date.now() * 0.0004) * 0.35;
+                            imagingGroup.rotation.z += 0.002;
+                            platformGroup.rotation.y -= 0.0022;
+                            vaultCore.rotation.y += 0.0035;
+                            guardrailRings.forEach(function (r, idx) {
+                                r.rotation.x += 0.0016 * (idx % 2 === 0 ? 1 : -1);
+                                r.rotation.y += 0.0022 * (idx % 2 === 0 ? -1 : 1);
+                            });
+                            resultGroup.rotation.y += 0.0018;
                         }
                         renderer.render(scene, camera);
                         if (!prefersReduced) requestAnimationFrame(animate);
@@ -1249,7 +1125,7 @@
                         renderer.setSize(window.innerWidth, window.innerHeight, false);
                     });
                 } catch (err) {
-                    // Static SVG & Horizon Grid fallback remains crisp
+                    // Calm obsidian gradient fallback remains readable
                 }
             }
             window.addEventListener('load', initOdysseyWebGL);
