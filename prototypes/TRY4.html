@@ -1001,11 +1001,11 @@
                     const world = new THREE.Group();
                     scene.add(world);
 
-                    // Shared reusable PBR materials
-                    const hullMat = new THREE.MeshStandardMaterial({ color: 0x223242, metalness: 0.82, roughness: 0.24 });
-                    const trimMat = new THREE.MeshStandardMaterial({ color: 0x3a5268, metalness: 0.88, roughness: 0.18 });
-                    const darkArmorMat = new THREE.MeshStandardMaterial({ color: 0x141d26, metalness: 0.78, roughness: 0.3 });
-                    const glassMat = new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x0b4c4d, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.88 });
+                    // Shared reusable PBR materials (rich titanium/slate so forms catch highlights, never crush black)
+                    const hullMat = new THREE.MeshStandardMaterial({ color: 0x354d63, metalness: 0.72, roughness: 0.28 });
+                    const trimMat = new THREE.MeshStandardMaterial({ color: 0x52738f, metalness: 0.8, roughness: 0.2 });
+                    const darkArmorMat = new THREE.MeshStandardMaterial({ color: 0x223244, metalness: 0.72, roughness: 0.32 });
+                    const glassMat = new THREE.MeshStandardMaterial({ color: 0x55D6D2, emissive: 0x0b4c4d, metalness: 0.85, roughness: 0.08, transparent: true, opacity: 0.88 });
 
                     // Seeded PRNG for deterministic procedural planet textures
                     function makeRng(seed) {
@@ -1327,18 +1327,36 @@
                         return mecha;
                     }
 
-                    // Reusable Microservice Monolith Node (for LUMOS constellation)
-                    function createPlatformNode(height, accentHex) {
+                    // Reusable Translucent Microservice Node (for LUMOS constellation)
+                    function createPlatformNode(scale, accentHex) {
                         const node = new THREE.Group();
-                        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, height, 6), hullMat);
-                        node.add(body);
-                        const band = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.025, 10, 24), new THREE.MeshBasicMaterial({ color: accentHex }));
-                        band.rotation.x = Math.PI / 2;
-                        band.position.y = height * 0.25;
-                        node.add(band);
-                        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.09, 6), new THREE.MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.4 }));
-                        cap.position.y = height / 2 + 0.045;
-                        node.add(cap);
+                        const s = 0.42 * scale;
+                        // Translucent glass server module
+                        const shell = new THREE.Mesh(
+                            new THREE.BoxGeometry(s, s * 1.15, s),
+                            new THREE.MeshStandardMaterial({
+                                color: 0x23384d,
+                                emissive: accentHex,
+                                emissiveIntensity: 0.16,
+                                metalness: 0.55,
+                                roughness: 0.22,
+                                transparent: true,
+                                opacity: 0.78
+                            })
+                        );
+                        node.add(shell);
+                        // Crisp wireframe edge accent
+                        const edges = new THREE.LineSegments(
+                            new THREE.EdgesGeometry(new THREE.BoxGeometry(s * 1.02, s * 1.17, s * 1.02)),
+                            new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.75 })
+                        );
+                        node.add(edges);
+                        // Glowing core data indicator
+                        const coreDot = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(s * 0.22, 0),
+                            new THREE.MeshBasicMaterial({ color: accentHex })
+                        );
+                        node.add(coreDot);
                         return node;
                     }
 
@@ -1371,7 +1389,7 @@
                     );
                     originGroup.add(core);
                     const leadStarship = createStarship(0x55D6D2);
-                    leadStarship.position.set(-1.35, 1.25, 0.7);
+                    leadStarship.position.set(-2.5, 1.75, 1.1);
                     leadStarship.rotation.set(0.15, 0.55, -0.2);
                     originGroup.add(leadStarship);
                     [1.55, 2.15].forEach(function (r, idx) {
@@ -1392,37 +1410,48 @@
                     imagingGroup.position.set(2.7, -0.15, -12);
                     world.add(imagingGroup);
 
-                    // Station 3 (Z=-24): LUMOS Monolith Constellation + Patrolling Starship
+                    // Station 3 (Z=-24): LUMOS Distributed Node Network + Clear Outer Orbit Starship
                     const platformGroup = new THREE.Group();
-                    platformGroup.position.set(-2.5, 0.1, -24);
+                    platformGroup.position.set(-2.4, 0.05, -24);
+                    // Central hub crystal
+                    const hubCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), glassMat);
+                    platformGroup.add(hubCrystal);
+                    const nodeOrbitR = 1.85;
                     for (let i = 0; i < 6; i++) {
-                        const node = createPlatformNode(1.15 + (i % 3) * 0.45, i % 2 === 0 ? 0x55D6D2 : 0x7775FF);
+                        const accent = i % 2 === 0 ? 0x55D6D2 : 0x7775FF;
+                        const node = createPlatformNode(0.95 + (i % 3) * 0.14, accent);
                         const ang = (i / 6) * Math.PI * 2;
-                        node.position.set(Math.cos(ang) * 1.85, (i % 2 - 0.5) * 0.45, Math.sin(ang) * 1.85);
+                        const ny = (i % 2 === 0 ? 0.32 : -0.32);
+                        const pos = new THREE.Vector3(Math.cos(ang) * nodeOrbitR, ny, Math.sin(ang) * nodeOrbitR);
+                        node.position.copy(pos);
                         platformGroup.add(node);
+                        // Thin radial data beam connecting each node to the hub
+                        const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
+                        platformGroup.add(new THREE.Line(beamGeo, new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.45 })));
                     }
                     const pLinkRing = new THREE.Mesh(
-                        new THREE.TorusGeometry(1.85, 0.018, 10, 72),
-                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.45 })
+                        new THREE.TorusGeometry(nodeOrbitR, 0.015, 10, 72),
+                        new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.35 })
                     );
                     pLinkRing.rotation.x = Math.PI / 2;
                     platformGroup.add(pLinkRing);
+                    // Orbit ship well outside node cluster (zero clipping)
                     const patrolShip = createStarship(0x7775FF);
-                    patrolShip.position.set(2.6, 1.15, 0.55);
-                    patrolShip.rotation.set(0.1, -0.45, 0.15);
+                    patrolShip.position.set(2.9, 1.55, 1.2);
+                    patrolShip.rotation.set(0.08, -0.55, 0.12);
                     platformGroup.add(patrolShip);
                     world.add(platformGroup);
 
-                    // Station 4 (Z=-36): Sculpted Sentinel Mecha & 7-Layer Hairline Guardrail Rings
+                    // Station 4 (Z=-36): Sculpted Sentinel Mecha & 7-Layer Guardrail Rings (clear of wingspan)
                     const aiGroup = new THREE.Group();
-                    aiGroup.position.set(2.5, 0, -36);
+                    aiGroup.position.set(2.6, 0, -36);
                     const mechaUnit = createAnimeMecha();
                     aiGroup.add(mechaUnit);
                     const shieldRings = [];
                     for (let l = 0; l < 7; l++) {
                         const shield = new THREE.Mesh(
-                            new THREE.TorusGeometry(1.45 + l * 0.22, 0.014, 10, 84),
-                            new THREE.MeshBasicMaterial({ color: l % 2 === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.42 - l * 0.03 })
+                            new THREE.TorusGeometry(2.05 + l * 0.16, 0.013, 10, 84),
+                            new THREE.MeshBasicMaterial({ color: l % 2 === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.38 - l * 0.03 })
                         );
                         shield.rotation.set(l * 0.42, l * 0.55, l * 0.2);
                         aiGroup.add(shield);
