@@ -228,63 +228,6 @@
                 <line x1="80" y1="590" x2="190" y2="560" stroke-width="1.2"></line>
             </g>
 
-            <!-- Lead Intergalactic Starship & Escort Wing (Upper Right) -->
-            <g transform="translate(860, 175) rotate(-14)">
-                <!-- Ion Thruster Plumes -->
-                <line x1="-110" y1="12" x2="-12" y2="12" stroke="#55D6D2" stroke-width="3" opacity="0.8"></line>
-                <line x1="-90" y1="22" x2="-12" y2="22" stroke="#7775FF" stroke-width="2" opacity="0.7"></line>
-                <!-- Delta Fuselage -->
-                <polygon points="0,8 96,18 14,32 -14,22" fill="#18232C" stroke="#55D6D2" stroke-width="1.6"></polygon>
-                <polygon points="18,12 56,17 24,23" fill="#55D6D2" opacity="0.8"></polygon>
-                <polygon points="-8,2 34,14 -4,14" fill="#2A3A47" stroke="#7775FF" stroke-width="1.2"></polygon>
-            </g>
-            <g transform="translate(760, 275) rotate(-12) scale(0.62)" opacity="0.85">
-                <line x1="-95" y1="16" x2="-10" y2="16" stroke="#7775FF" stroke-width="2.5" opacity="0.75"></line>
-                <polygon points="0,8 92,18 12,30 -12,20" fill="#18232C" stroke="#7775FF" stroke-width="1.5"></polygon>
-            </g>
-
-            <!-- Anime Mecha Sentinel Silhouette (Right Orbital Space) -->
-            <g transform="translate(1060, 465)">
-                <!-- Winged Thruster Backpack -->
-                <polygon points="-12,-48 -126,-116 -96,-28 -22,-14" fill="#18232C" stroke="#55D6D2" stroke-width="1.5"
-                    opacity="0.92"></polygon>
-                <polygon points="12,-48 126,-116 96,-28 22,-14" fill="#18232C" stroke="#7775FF" stroke-width="1.5"
-                    opacity="0.92"></polygon>
-                <line x1="-92" y1="-64" x2="-154" y2="-132" stroke="#55D6D2" stroke-width="2" opacity="0.65"></line>
-                <line x1="92" y1="-64" x2="154" y2="-132" stroke="#7775FF" stroke-width="2" opacity="0.65"></line>
-
-                <!-- Angular Shoulder Pauldrons -->
-                <polygon points="-24,-54 -76,-42 -66,-8 -28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.5"></polygon>
-                <polygon points="24,-54 76,-42 66,-8 28,-16" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.5"></polygon>
-
-                <!-- Torso & Glowing Core Reactor -->
-                <polygon points="-26,-52 26,-52 34,-6 18,38 -18,38 -34,-6" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.6"></polygon>
-                <polygon points="0,-30 12,-14 0,2 -12,-14" fill="#55D6D2" opacity="0.9"></polygon>
-
-                <!-- Mecha Head & Signature Anime V-Fin Crest -->
-                <polygon points="-14,-80 14,-80 18,-56 -18,-56" fill="#18232C" stroke="#55D6D2" stroke-width="1.4">
-                </polygon>
-                <polygon points="0,-78 -42,-104 -10,-68" fill="#55D6D2" opacity="0.92"></polygon>
-                <polygon points="0,-78 42,-104 10,-68" fill="#55D6D2" opacity="0.92"></polygon>
-                <!-- Glowing Visor -->
-                <rect x="-10" y="-70" width="20" height="4" rx="1" fill="#79F6F2"></rect>
-
-                <!-- Articulated Arms & Energy Blade -->
-                <polygon points="-64,-8 -82,42 -64,48 -46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3">
-                </polygon>
-                <polygon points="64,-8 82,42 64,48 46,2" fill="#18232C" stroke="#2A3A47" stroke-width="1.3"></polygon>
-                <line x1="74" y1="44" x2="128" y2="112" stroke="#55D6D2" stroke-width="3" stroke-linecap="round"
-                    opacity="0.88"></line>
-
-                <!-- Armored Legs -->
-                <polygon points="-18,38 -36,136 -14,144 -4,44" fill="url(#mechaArmor)" stroke="#55D6D2"
-                    stroke-width="1.4"></polygon>
-                <polygon points="18,38 36,136 14,144 4,44" fill="url(#mechaArmor)" stroke="#55D6D2" stroke-width="1.4">
-                </polygon>
-            </g>
         </svg>
 
         <!-- Live Three.js WebGL Unbroken Scroll Camera Canvas -->
@@ -1039,12 +982,15 @@
                     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
                     camera.position.set(0, 0.4, 8.5);
 
-                    // Studio + space lighting so textured planets and sculpted hulls pop in 3D
-                    const hemiLight = new THREE.HemisphereLight(0x9bd7f5, 0x161b33, 0.85);
+                    // Studio + space lighting so textured planets and sculpted hulls stay brightly lit (no black silhouettes)
+                    const hemiLight = new THREE.HemisphereLight(0xbbe6ff, 0x263259, 1.35);
                     scene.add(hemiLight);
-                    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
+                    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.75);
                     sunLight.position.set(8, 6, 10);
                     scene.add(sunLight);
+                    const camFillLight = new THREE.PointLight(0x7fd8e8, 2.2, 28);
+                    camera.add(camFillLight);
+                    scene.add(camera);
                     const tealLight = new THREE.PointLight(0x55D6D2, 2.8, 32);
                     tealLight.position.set(4, 3, 6);
                     scene.add(tealLight);
@@ -1416,20 +1362,22 @@
                         return g;
                     }
 
-                    // Station 1 (Z=0): Origin Gyro Core + Colorful Earth-like Companion Planet + Sleek Starship
+                    // Station 1 (Z=0): Clean luminous orbital core (no dark black octahedron) + Earth-like companion + Sleek Starship
                     const originGroup = new THREE.Group();
-                    originGroup.position.set(2.5, 0.0, 0);
-                    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), trimMat);
+                    originGroup.position.set(2.8, 0.1, 0);
+                    const core = new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.42, 0),
+                        glassMat
+                    );
                     originGroup.add(core);
-                    originGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), glassMat));
                     const leadStarship = createStarship(0x55D6D2);
                     leadStarship.position.set(-1.35, 1.25, 0.7);
                     leadStarship.rotation.set(0.15, 0.55, -0.2);
                     originGroup.add(leadStarship);
-                    [1.75, 2.35].forEach(function (r, idx) {
+                    [1.55, 2.15].forEach(function (r, idx) {
                         const ring = new THREE.Mesh(
-                            new THREE.TorusGeometry(r, 0.022, 16, 96),
-                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.6 })
+                            new THREE.TorusGeometry(r, 0.016, 14, 96),
+                            new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x55D6D2 : 0x7775FF, transparent: true, opacity: 0.45 })
                         );
                         ring.rotation.set(0.6 * (idx + 1), 0.4, 0);
                         originGroup.add(ring);
@@ -1531,6 +1479,14 @@
                         camera.position.x += (targetPointerX - camera.position.x) * 0.05;
                         camera.position.y += (0.4 - targetPointerY - camera.position.y) * 0.05;
                         camera.lookAt(0, 0, camera.position.z - 8);
+
+                        // Hide stations outside the active scroll window so dark silhouettes never pile up
+                        originGroup.visible = Math.abs(camera.position.z - 8.5) < 16;
+                        originPlanet.visible = Math.abs(camera.position.z - 6) < 18;
+                        imagingGroup.visible = Math.abs(camera.position.z + 3.5) < 15;
+                        platformGroup.visible = Math.abs(camera.position.z + 15.5) < 15;
+                        aiGroup.visible = Math.abs(camera.position.z + 27.5) < 15;
+                        resultGroup.visible = camera.position.z < -22;
 
                         if (!prefersReduced) {
                             const now = Date.now() * 0.001;
