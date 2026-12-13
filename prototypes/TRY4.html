@@ -1327,37 +1327,59 @@
                         return mecha;
                     }
 
-                    // Reusable Translucent Microservice Node (for LUMOS constellation)
-                    function createPlatformNode(scale, accentHex) {
-                        const node = new THREE.Group();
-                        const s = 0.42 * scale;
-                        // Translucent glass server module
-                        const shell = new THREE.Mesh(
-                            new THREE.BoxGeometry(s, s * 1.15, s),
-                            new THREE.MeshStandardMaterial({
-                                color: 0x23384d,
-                                emissive: accentHex,
-                                emissiveIntensity: 0.16,
-                                metalness: 0.55,
-                                roughness: 0.22,
+                    // Reusable 3D Server Rack Cabinet (for LUMOS interconnected cluster)
+                    function createServerRack(accentHex, heightScale) {
+                        const rack = new THREE.Group();
+                        const w = 0.52, h = 1.15 * (heightScale || 1), d = 0.44;
+                        const rackMat = new THREE.MeshStandardMaterial({ color: 0xcbd7e3, metalness: 0.35, roughness: 0.34 });
+                        const bayMat = new THREE.MeshStandardMaterial({ color: 0x1b2735, metalness: 0.55, roughness: 0.35 });
+                        const railMat = new THREE.MeshStandardMaterial({ color: 0x8ea4b8, metalness: 0.65, roughness: 0.25 });
+
+                        // Outer metallic cabinet shell
+                        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rackMat);
+                        rack.add(cabinet);
+
+                        // Recessed dark front bay
+                        const bay = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, h - 0.12, 0.04), bayMat);
+                        bay.position.set(0, 0, d / 2 - 0.01);
+                        rack.add(bay);
+
+                        // Stacked horizontal server blades + glowing LED status strips
+                        const leds = [];
+                        const bladeCount = 6;
+                        for (let b = 0; b < bladeCount; b++) {
+                            const by = -h / 2 + 0.14 + (b / (bladeCount - 1)) * (h - 0.28);
+                            const blade = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, (h - 0.28) / bladeCount * 0.72, 0.025), railMat);
+                            blade.position.set(0, by, d / 2 + 0.012);
+                            rack.add(blade);
+
+                            const ledMat = new THREE.MeshBasicMaterial({
+                                color: b % 3 === 0 ? 0x55D6D2 : (b % 3 === 1 ? 0x7775FF : 0x6ee7b7),
                                 transparent: true,
-                                opacity: 0.78
-                            })
+                                opacity: 0.9
+                            });
+                            const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.016), ledMat);
+                            led.position.set(w * 0.2, by, d / 2 + 0.028);
+                            rack.add(led);
+                            leds.push(ledMat);
+                        }
+
+                        // Subtle top accent beacon bar
+                        const topBar = new THREE.Mesh(
+                            new THREE.BoxGeometry(w - 0.06, 0.04, d - 0.06),
+                            new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.85 })
                         );
-                        node.add(shell);
-                        // Crisp wireframe edge accent
-                        const edges = new THREE.LineSegments(
-                            new THREE.EdgesGeometry(new THREE.BoxGeometry(s * 1.02, s * 1.17, s * 1.02)),
-                            new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.75 })
-                        );
-                        node.add(edges);
-                        // Glowing core data indicator
-                        const coreDot = new THREE.Mesh(
-                            new THREE.OctahedronGeometry(s * 0.22, 0),
-                            new THREE.MeshBasicMaterial({ color: accentHex })
-                        );
-                        node.add(coreDot);
-                        return node;
+                        topBar.position.set(0, h / 2 + 0.02, 0);
+                        rack.add(topBar);
+
+                        // Crisp corner accent edges
+                        rack.add(new THREE.LineSegments(
+                            new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.01, h + 0.01, d + 0.01)),
+                            new THREE.LineBasicMaterial({ color: accentHex, transparent: true, opacity: 0.45 })
+                        ));
+
+                        rack.userData = { leds: leds, topY: h / 2 + 0.04 };
+                        return rack;
                     }
 
                     // Station 2 (Z=-12) floating gantry ring removed — Chapter 02 uses dedicated interactive 3D modality viewers.
@@ -1387,34 +1409,73 @@
                     world.add(originPlanet);
                     world.add(originGroup);
 
-                    // Station 3 (Z=-24): LUMOS Distributed Node Network + Clear Outer Orbit Starship
+                    // Station 3 (Z=-24): LUMOS Interconnected 3D Server Rack Cluster + Traveling Data Packets
                     const platformGroup = new THREE.Group();
-                    platformGroup.position.set(-2.4, 0.05, -24);
-                    // Central hub crystal
-                    const hubCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), glassMat);
-                    platformGroup.add(hubCrystal);
-                    const nodeOrbitR = 1.85;
-                    for (let i = 0; i < 6; i++) {
+                    platformGroup.position.set(-2.3, -0.05, -24);
+
+                    // Central core switch / orchestration rack
+                    const coreRack = createServerRack(0x55D6D2, 1.28);
+                    platformGroup.add(coreRack);
+
+                    const rackPositions = [];
+                    const rackR = 1.85;
+                    const rackCount = 5;
+                    const rackLeds = coreRack.userData.leds.slice();
+                    const rackPackets = [];
+
+                    for (let i = 0; i < rackCount; i++) {
                         const accent = i % 2 === 0 ? 0x55D6D2 : 0x7775FF;
-                        const node = createPlatformNode(0.95 + (i % 3) * 0.14, accent);
-                        const ang = (i / 6) * Math.PI * 2;
-                        const ny = (i % 2 === 0 ? 0.32 : -0.32);
-                        const pos = new THREE.Vector3(Math.cos(ang) * nodeOrbitR, ny, Math.sin(ang) * nodeOrbitR);
-                        node.position.copy(pos);
-                        platformGroup.add(node);
-                        // Thin radial data beam connecting each node to the hub
-                        const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
-                        platformGroup.add(new THREE.Line(beamGeo, new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.45 })));
+                        const rack = createServerRack(accent, 0.92 + (i % 2) * 0.14);
+                        const ang = (i / rackCount) * Math.PI * 2;
+                        const rx = Math.cos(ang) * rackR;
+                        const rz = Math.sin(ang) * rackR;
+                        rack.position.set(rx, -0.1, rz);
+                        // Face outward radially so blades & LEDs are visible around the cluster
+                        rack.rotation.y = Math.atan2(rx, rz);
+                        platformGroup.add(rack);
+                        rackPositions.push(new THREE.Vector3(rx, rack.userData.topY - 0.1, rz));
+                        rackLeds.push.apply(rackLeds, rack.userData.leds);
                     }
+
+                    // Helper: Curved fiber-optic patch cable + animated data packet bead
+                    function addFiberLink(pA, pB, archY, colorHex, phase) {
+                        const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+                        mid.y += archY;
+                        const curve = new THREE.QuadraticBezierCurve3(pA, mid, pB);
+                        const tube = new THREE.Mesh(
+                            new THREE.TubeGeometry(curve, 24, 0.016, 8, false),
+                            new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65 })
+                        );
+                        platformGroup.add(tube);
+
+                        const bead = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.052, 10, 10),
+                            new THREE.MeshBasicMaterial({ color: 0xffffff })
+                        );
+                        platformGroup.add(bead);
+                        rackPackets.push({ curve: curve, bead: bead, phase: phase, speed: 0.35 + (phase % 0.25) });
+                    }
+
+                    // Connect every rack to the central core switch AND to its neighboring rack (mesh topology)
+                    const coreTop = new THREE.Vector3(0, coreRack.userData.topY, 0);
+                    for (let i = 0; i < rackCount; i++) {
+                        const next = (i + 1) % rackCount;
+                        addFiberLink(rackPositions[i], coreTop, 0.42, i % 2 === 0 ? 0x55D6D2 : 0x7775FF, i * 0.18);
+                        addFiberLink(rackPositions[i], rackPositions[next], 0.28, 0x6ee7b7, i * 0.22 + 0.1);
+                    }
+
+                    // Subtle base floor ring beneath server cluster
                     const pLinkRing = new THREE.Mesh(
-                        new THREE.TorusGeometry(nodeOrbitR, 0.015, 10, 72),
+                        new THREE.TorusGeometry(rackR, 0.022, 10, 72),
                         new THREE.MeshBasicMaterial({ color: 0x55D6D2, transparent: true, opacity: 0.35 })
                     );
                     pLinkRing.rotation.x = Math.PI / 2;
+                    pLinkRing.position.y = -0.68;
                     platformGroup.add(pLinkRing);
-                    // Orbit ship well outside node cluster (zero clipping)
+
+                    // Orbit ship well outside server cluster (zero clipping)
                     const patrolShip = createStarship(0x7775FF);
-                    patrolShip.position.set(2.9, 1.55, 1.2);
+                    patrolShip.position.set(2.9, 1.65, 1.2);
                     patrolShip.rotation.set(0.08, -0.55, 0.12);
                     platformGroup.add(patrolShip);
                     world.add(platformGroup);
@@ -1499,6 +1560,13 @@
                             core.rotation.x += 0.003;
                             originPlanet.userData.surface.rotation.y += 0.002;
                             platformGroup.rotation.y -= 0.0028;
+                            rackPackets.forEach(function (pkt) {
+                                const u = (pkt.phase + now * pkt.speed) % 1;
+                                pkt.bead.position.copy(pkt.curve.getPoint(u));
+                            });
+                            rackLeds.forEach(function (lm, idx) {
+                                lm.opacity = 0.45 + 0.55 * Math.max(0, Math.sin(now * 3.5 + idx * 0.9));
+                            });
                             aiGroup.rotation.y += 0.0035;
                             mechaUnit.position.y = Math.sin(now * 2.0) * 0.14;
                             shieldRings.forEach(function (r, idx) {
