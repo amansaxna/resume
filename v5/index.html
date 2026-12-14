@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aman Saxena | Full-Stack, Distributed Systems &amp; AI Engineer</title>
+    <meta
+      name="description"
+      content="Aman Saxena - Software Engineer (3+ Yrs at GE Healthcare, EEDP Graduate, M.Engg. CS BITS Pilani 8.7 CGPA) building distributed clinical imaging systems, developer portals (LUMOS), data pipelines, and patented multi-agent AI guardrails."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#galaxy">Skip to main content</a>
+
+    <!-- Fixed Full-Viewport 3D WebGPU / TSL Stage -->
+    <div id="canvas-stage" aria-hidden="true">
+      <canvas id="experience-canvas"></canvas>
+      <div id="atmospheric-fallback" class="atmospheric-fallback" hidden></div>
+    </div>
+
+    <!-- Restrained Non-Blocking Telemetry Preloader -->
+    <div id="preloader" class="preloader" role="status" aria-live="polite">
+      <div class="preloader-inner">
+        <span class="mono-tag">3D ENGINE INITIALIZATION</span>
+        <strong id="preloader-percent" class="preloader-percent">0%</strong>
+        <span id="preloader-label" class="preloader-label">Calibrating WebGPU &amp; TSL shaders...</span>
+        <div class="preloader-bar-track">
+          <div id="preloader-bar-fill" class="preloader-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calm 3-Zone Top HUD Navigation (<= 64px height, 1-click PDF Resume always visible) -->
+    <header class="top-hud">
+      <a href="#galaxy" class="brand-mark" aria-label="Aman Saxena - Return to Overview">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-primary">AMAN SAXENA</span>
+        <span class="brand-divider" aria-hidden="true">//</span>
+        <span class="brand-sub">SYSTEMS &amp; AI ENGINEER</span>
+      </a>
+
+      <nav class="hud-quick-tracks" aria-label="Primary portfolio sections">
+        <a href="#timeline" class="hud-track-link" data-jump-chapter="timeline">Experience</a>
+        <a href="#projects" class="hud-track-link" data-jump-chapter="projects">Projects</a>
+        <a href="#technology" class="hud-track-link" data-jump-chapter="technology">Skills</a>
+        <a href="#healthcare" class="hud-track-link" data-jump-chapter="healthcare">Healthcare 3D</a>
+        <a href="#contact" class="hud-track-link hud-hide-tablet" data-jump-chapter="contact">Contact</a>
+      </nav>
+
+      <div class="hud-actions">
+        <a
+          href="./Aman_Saxena_Resume.pdf"
+          target="_blank"
+          rel="noopener"
+          class="hud-btn hud-btn-resume"
+        >
+          Resume PDF &nearr;
+        </a>
+        <button
+          type="button"
+          id="open-nav-btn"
+          class="hud-btn hud-btn-ghost"
+          aria-haspopup="dialog"
+          aria-controls="nav-dialog"
+        >
+          Chapters <span id="hud-active-num" class="mono-pill">01</span>
+        </button>
+        <button
+          type="button"
+          id="motion-toggle-btn"
+          class="hud-icon-btn"
+          aria-pressed="false"
+          aria-label="Pause 3D background motion"
+          title="Pause or resume 3D motion"
+        >
+          &#10074;&#10074;
+        </button>
+      </div>
+    </header>
+
+    <!-- Right-Edge 9-Chapter Vertical Progress Rail -->
+    <nav id="chapter-rail" class="chapter-rail" aria-label="Chapter progress navigation"></nav>
+
+    <!-- Universal 4-Modality 3D Projected Concentric Hotspot Pins & Full-Stage Clinical 3D Lab HUD -->
+    <div id="mri-hotspot-layer" class="mri-hotspot-layer" hidden></div>
+
+    <aside
+      id="mri-playground-hud"
+      class="mri-playground-hud"
+      aria-label="Interactive 3D Clinical Specimen Lab"
+      hidden
+    >
+      <div class="mri-specimen-badge">
+        <span id="pg-specimen-tag" class="mono-tag">INTERACTIVE 3D SPECIMEN // ULTRASOUND</span>
+        <strong id="pg-specimen-title" class="specimen-title">Clinical Ultrasound &amp; Edge-to-Cloud Platform</strong>
+        <span class="specimen-instructions">
+          Drag anywhere to orbit 360&deg; &middot; Scroll wheel to zoom &middot; Click pulsing [01-04] pins
+        </span>
+
+        <!-- In-Lab 4-Modality Switcher -->
+        <div class="pg-modality-pills" role="group" aria-label="Switch 3D medical machine">
+          <button type="button" class="pg-mod-pill is-active" data-pg-mod="ultrasound">01 Ultrasound</button>
+          <button type="button" class="pg-mod-pill" data-pg-mod="pet-ct">02 PET/CT</button>
+          <button type="button" class="pg-mod-pill" data-pg-mod="ct">03 CT</button>
+          <button type="button" class="pg-mod-pill" data-pg-mod="mr">04 MR Bore</button>
+        </div>
+      </div>
+
+      <div id="mri-hotspot-callout" class="mri-hotspot-callout">
+        <div class="callout-head">
+          <span id="callout-num" class="mono-pill">01</span>
+          <strong id="callout-title">Convex Phased-Array Probe &amp; Wavefronts</strong>
+        </div>
+        <p id="callout-detail">
+          Click any concentric hotspot pin on the 3D installation or use the bottom dock to manipulate hardware subsystems.
+        </p>
+      </div>
+
+      <div class="mri-playground-dock" role="toolbar" aria-label="3D clinical machine controls">
+        <!-- MR-specific cutaway & volumetric RF scan controls (shown automatically when MR is active) -->
+        <button type="button" id="pg-cutaway-btn" class="dock-btn" aria-pressed="false" hidden>
+          <span class="mono-index">01</span> Peel Cryostat Coils
+        </button>
+
+        <div class="dock-slider-group">
+          <label id="pg-slider-label" for="pg-table-slider" class="mono-tag">
+            Telemetry <span id="pg-table-readout">78%</span>
+          </label>
+          <input
+            type="range"
+            id="pg-table-slider"
+            class="dock-slider"
+            min="0"
+            max="100"
+            value="78"
+          />
+        </div>
+
+        <button type="button" id="pg-scan-btn" class="dock-btn" aria-pressed="false" hidden>
+          <span class="mono-index">03</span> Run RF Slice Scan
+        </button>
+
+        <button type="button" id="pg-secondary-btn" class="dock-btn is-on" aria-pressed="true">
+          Toggle Probe &amp; Cloud Uplink
+        </button>
+
+        <button type="button" id="pg-reset-btn" class="dock-btn">
+          Reset 3D View
+        </button>
+
+        <button type="button" id="pg-exit-btn" class="dock-btn dock-btn-exit">
+          Exit 3D Lab [Esc]
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main 9-Chapter Relaxed Editorial & 3D Scroll Story -->
+    <main id="scroll-journey" class="scroll-journey">
+      <!-- CHAPTER 01: EXECUTIVE OVERVIEW / GALAXY -->
+      <section id="galaxy" class="chapter-section chapter-3d-focus align-left" data-chapter-index="0">
+        <div class="editorial-column hero-column">
+          <p class="hero-kicker">
+            AMAN SAXENA &middot; 3+ YRS @ GE HEALTHCARE (EEDP) &middot; M.ENGG. CS, BITS PILANI (8.7) &middot; BENGALURU
+          </p>
+
+          <h1 class="hero-headline">
+            I build the software behind <span class="serif-accent">complex systems.</span>
+          </h1>
+
+          <p class="hero-supporting">
+            Full-Stack, Distributed Systems &amp; AI Engineer shipping clinical imaging platforms,
+            self-service developer portals (<strong>LUMOS</strong>), cloud data pipelines, and
+            patented multi-agent AI guardrails.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#projects" class="btn-primary" data-jump-chapter="projects">
+              Explore Selected Work
+            </a>
+            <a
+              href="./Aman_Saxena_Resume.pdf"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary"
+            >
+              Resume PDF &nearr;
+            </a>
+            <button type="button" id="hero-copy-email-btn" class="hero-email-pill">
+              aman.saxena2898@gmail.com
+            </button>
+          </div>
+
+          <!-- Airy, De-Boxed Architectural Stat Ledger -->
+          <div class="hero-metrics-ledger" aria-label="Key engineering outcomes">
+            <div class="metric-cell">
+              <span class="metric-val">30+ Repos</span>
+              <span class="metric-key">Ultrasound Edge-to-Cloud &amp; CI/CD</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-val">Weeks &rarr; Min</span>
+              <span class="metric-key">LUMOS Internal Developer Portal</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-val">7-Layer Patent</span>
+              <span class="metric-key">Medical Multi-Agent AI Guardrails</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSS Circular Spinning Scroll Cue -->
+        <a
+          href="#identity"
+          class="circular-scroll-cue"
+          data-jump-chapter="identity"
+          aria-label="Scroll to Chapter 02: Profile and Engineering Scope"
+        >
+          <span class="sr-only">Scroll to explore</span>
+          <span id="circular-text-ring" class="circular-text-ring" aria-hidden="true"></span>
+          <span class="circular-center-icon" aria-hidden="true">&darr;</span>
+        </a>
+      </section>
+
+      <!-- CHAPTER 02: PROFILE & FORWARD-DEPLOYED EXECUTION (OPEN BORDERLESS EDITORIAL) -->
+      <section id="identity" class="chapter-section align-left" data-chapter-index="1">
+        <div class="editorial-open">
+          <span class="mono-tag">02 // PROFILE &amp; ENGINEERING SCOPE</span>
+          <h2 class="section-heading heading-xl">
+            Bridging native device runtimes, <span class="serif-accent">developer platforms</span> &amp; guardrailed AI.
+          </h2>
+          <p class="body-lead">
+            Graduate of GE Healthcare’s Edison Engineering Development Program (EEDP) with an
+            M.Engg. in Computer Science from BITS Pilani, Hyderabad (8.7 CGPA). Targeting
+            <strong>AI Engineer, Forward-Deployed Engineer, and Senior / Lead Full-Stack</strong> roles.
+          </p>
+
+          <div class="open-pillars">
+            <div class="open-pillar">
+              <span class="mono-label">DISTRIBUTED CLINICAL &amp; BACKEND SYSTEMS</span>
+              <p>
+                Windows/COM/.NET/C++ state-machine services &amp; PKI lifecycles on Ultrasound; C++ &rarr;
+                Java/Spring Boot &amp; Angular 17 DICOMweb migration on PET-CT; local cybersecurity on CT.
+              </p>
+            </div>
+            <div class="open-pillar">
+              <span class="mono-label">FORWARD-DEPLOYED &amp; PLATFORM EXECUTION</span>
+              <p>
+                Partnered directly with Physics to deploy offline SLES `.whl` calibration consoles;
+                co-led LUMOS IDP across 2 releases &amp; 3 programs; rolled out CI/CD &amp; AI workflows
+                (Copilot, Codex, Kiro) across 30+ Dev/QA/DevOps repositories.
+              </p>
+            </div>
+            <div class="open-pillar">
+              <span class="mono-label">MULTI-AGENT AI SAFETY &amp; LOCAL-FIRST BUILDS</span>
+              <p>
+                Patented a 7-layer medical multi-agent guardrail architecture; building zero-permission
+                Kotlin/Compose software (SpendZen), an Android on-device LLM hub, and RAG/eval/MCP systems.
+              </p>
+            </div>
+          </div>
+
+          <div class="fork-buttons">
+            <a href="#technology" class="btn-secondary btn-compact" data-jump-chapter="technology">
+              Explore Skills &amp; 3D Architecture &rarr;
+            </a>
+            <a href="#healthcare" class="btn-secondary btn-compact" data-jump-chapter="healthcare">
+              Launch 3D Clinical Imaging Lab &rarr;
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 03: TRACK A - SKILLS & 4-LAYER TECHNICAL ARCHITECTURE -->
+      <section id="technology" class="chapter-section chapter-3d-focus align-left" data-chapter-index="2">
+        <div class="editorial-panel hud-panel panel-wide">
+          <div class="panel-header-split">
+            <div>
+              <span class="mono-tag">03 // TECHNICAL ARCHITECTURE &amp; STACK</span>
+              <h2 class="section-heading">
+                Connected <span class="serif-accent">Engineering Stack</span>
+              </h2>
+            </div>
+            <a href="#healthcare" class="track-switch-pill" data-jump-chapter="healthcare">
+              Healthcare 3D Lab &rarr;
+            </a>
+          </div>
+
+          <p class="stack-summary-line">
+            <strong>Core Inventory:</strong> Java / Spring Boot &middot; C# / .NET &middot; C++ &middot;
+            Python 3 / FastAPI / Flask &middot; Angular 17 / SvelteKit / React &middot; Kotlin / Compose &middot;
+            Azure / Databricks &middot; Linux (SLES) / Docker / GitLab CI/CD &middot; 7-Layer AI Guardrails / RAG / MCP
+          </p>
+
+          <!-- Calm 4-Layer Architectural Filter Tabs (3-5 concise chips per layer, zero pill-wall) -->
+          <div class="layer-tabs" role="tablist" aria-label="Technology architecture layers">
+            <button type="button" role="tab" aria-selected="true" tabindex="0" class="layer-tab" data-layer="2">
+              Languages &amp; Web (5)
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="layer-tab" data-layer="1">
+              OS &amp; Runtime (3)
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="layer-tab" data-layer="3">
+              Cloud &amp; Data (3)
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="layer-tab" data-layer="4">
+              DevEx, Security &amp; AI (3)
+            </button>
+          </div>
+
+          <!-- Concise Icon Chips for Active Layer (synchronized with 3D Medallions on right) -->
+          <div id="tech-node-chips" class="tech-node-chips" aria-label="Selectable technology nodes"></div>
+
+          <!-- Open, Flattened Selected Node Inspector (Technology -> Concepts -> Implementation -> Project) -->
+          <div id="tech-inspector" class="tech-inspector" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 04: TRACK B - HEALTHCARE IMAGING SYSTEMS & 3D SPECIMEN LAB -->
+      <section id="healthcare" class="chapter-section chapter-3d-focus align-left" data-chapter-index="3">
+        <div class="editorial-panel hud-panel panel-wide">
+          <div class="panel-header-split">
+            <div>
+              <span class="mono-tag">04 // HEALTHCARE IMAGING DIFFERENTIATOR</span>
+              <h2 class="section-heading">
+                Ultrasound &rarr; PET/CT &rarr; CT &rarr; <span class="serif-accent">MR</span>
+              </h2>
+            </div>
+            <button type="button" id="enter-mri-playground-btn" class="btn-primary btn-compact">
+              Full-Stage 3D Lab &#10530;
+            </button>
+          </div>
+
+          <!-- Accessible Modality Selector Tablist Ordered by Production Ownership -->
+          <div class="modality-tabs" role="tablist" aria-label="Healthcare imaging modalities">
+            <button
+              type="button"
+              role="tab"
+              id="tab-mod-ultrasound"
+              aria-selected="true"
+              aria-controls="modality-panel"
+              tabindex="0"
+              class="modality-tab"
+              data-modality="ultrasound"
+            >
+              01 // Ultrasound
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-mod-pet-ct"
+              aria-selected="false"
+              aria-controls="modality-panel"
+              tabindex="-1"
+              class="modality-tab"
+              data-modality="pet-ct"
+            >
+              02 // PET/CT
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-mod-ct"
+              aria-selected="false"
+              aria-controls="modality-panel"
+              tabindex="-1"
+              class="modality-tab"
+              data-modality="ct"
+            >
+              03 // CT Security
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-mod-mr"
+              aria-selected="false"
+              aria-controls="modality-panel"
+              tabindex="-1"
+              class="modality-tab"
+              data-modality="mr"
+            >
+              04 // MR Bore Lab
+            </button>
+          </div>
+
+          <!-- Production Engineering Proof FIRST, Unified Compact 3D Specimen Toolbar Below -->
+          <div
+            id="modality-panel"
+            role="tabpanel"
+            aria-labelledby="tab-mod-ultrasound"
+            class="modality-inspector"
+          >
+            <div class="modality-header">
+              <div class="modality-eyebrow-split">
+                <span id="mod-code" class="mono-label">MODALITY 01 // ULTRASOUND</span>
+                <span class="orbit-hint-chip">Drag 3D Model to Orbit 360&deg;</span>
+              </div>
+              <h3 id="mod-title" class="modality-title">Clinical Ultrasound &amp; Edge-to-Cloud Platform</h3>
+              <p id="mod-tagline" class="modality-tagline"></p>
+            </div>
+
+            <div id="mod-warning-banner" class="radiation-warning-banner" hidden></div>
+
+            <!-- Engineering Contributions Above the Fold -->
+            <ul id="mod-contributions" class="compact-list"></ul>
+            <div id="mod-tech-tags" class="tag-cloud" style="margin-bottom: 16px;"></div>
+
+            <!-- Single Flat 3D Specimen Hardware Toolbar -->
+            <div class="machine-toolbar">
+              <div class="toolbar-slider-wrap">
+                <div class="slider-header">
+                  <label id="mod-slider-label" for="mod-primary-slider" class="mono-tag">
+                    Acoustic &amp; Cloud Telemetry Gain
+                  </label>
+                  <span id="mod-slider-readout" class="mono-pill">78%</span>
+                </div>
+                <input
+                  type="range"
+                  id="mod-primary-slider"
+                  class="machine-slider"
+                  min="0"
+                  max="100"
+                  value="78"
+                />
+              </div>
+              <div class="machine-btn-row">
+                <button type="button" id="mod-secondary-btn" class="btn-secondary btn-compact">
+                  Toggle Probe &amp; Cloud Uplink
+                </button>
+                <button type="button" id="inline-cutaway-btn" class="btn-secondary btn-compact" hidden>
+                  Peel Coils Cutaway
+                </button>
+                <button type="button" id="inline-scan-btn" class="btn-secondary btn-compact" hidden>
+                  Run RF Slice Scan
+                </button>
+                <button type="button" id="mod-case-study-btn" class="btn-tertiary btn-compact">
+                  Architecture Case Study &nearr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 05: SELECTED PROJECTS (RIGHT-ALIGNED SCANNABLE LEDGER WITH ROLE FILTERS) -->
+      <section id="projects" class="chapter-section align-right" data-chapter-index="4">
+        <div class="editorial-panel hud-panel panel-wide">
+          <span class="mono-tag">05 // SELECTED SYSTEMS &amp; PATENTS</span>
+          <h2 class="section-heading">
+            Production Platforms, AI Safety &amp; <span class="serif-accent">Local-First Builds</span>
+          </h2>
+
+          <!-- Role-Aligned Quick Filter Tabs -->
+          <div class="layer-tabs" role="tablist" aria-label="Filter projects by engineering domain">
+            <button type="button" role="tab" aria-selected="true" tabindex="0" class="proj-filter-tab layer-tab" data-proj-cat="all">
+              All Systems (6)
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="proj-filter-tab layer-tab" data-proj-cat="ai">
+              AI &amp; Guardrails
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="proj-filter-tab layer-tab" data-proj-cat="platform">
+              Full-Stack &amp; Platforms
+            </button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" class="proj-filter-tab layer-tab" data-proj-cat="clinical">
+              Clinical Systems
+            </button>
+          </div>
+
+          <div id="projects-grid" class="projects-grid"></div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 06: ENGINEERING PHILOSOPHY (OPEN BORDERLESS EDITORIAL) -->
+      <section id="philosophy" class="chapter-section align-left" data-chapter-index="5">
+        <div class="editorial-open">
+          <span class="mono-tag">06 // ENGINEERING PRINCIPLES</span>
+          <h2 class="section-heading heading-xl">
+            Deterministic structure before <span class="serif-accent">autonomous scale.</span>
+          </h2>
+          <p class="body-lead">
+            Whether orchestrating distributed COM state machines on hospital devices or constraining
+            multi-agent LLM workflows, reliable software comes from explicit boundaries rather than
+            opaque magic.
+          </p>
+
+          <div class="philosophy-stack">
+            <article class="philosophy-item">
+              <span class="mono-index">01</span>
+              <div>
+                <h3>Centralized Guardrails Over Prompt Hope</h3>
+                <p>
+                  Informed by my patented 7-layer medical multi-agent guardrail architecture: enforce
+                  policy, scope boundaries, and eval harnesses deterministically outside individual
+                  agent turns.
+                </p>
+              </div>
+            </article>
+            <article class="philosophy-item">
+              <span class="mono-index">02</span>
+              <div>
+                <h3>Self-Service Golden Paths</h3>
+                <p>
+                  Co-leading LUMOS and standardizing 30+ ultrasound repositories proved that the best
+                  governance is an automated template reducing weeks of setup to minutes.
+                </p>
+              </div>
+            </article>
+            <article class="philosophy-item">
+              <span class="mono-index">03</span>
+              <div>
+                <h3>Privacy-First &amp; Offline-Capable Runtimes</h3>
+                <p>
+                  From offline SLES `.whl` calibration consoles in clinical service bays to SpendZen’s
+                  zero-internet-permission Android sandbox, sensitive data stays local whenever possible.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 07: EXPERIENCE & EDUCATION (RIGHT-ALIGNED OPPOSITE VESPERA PRIME) -->
+      <section id="timeline" class="chapter-section align-right" data-chapter-index="6">
+        <div class="editorial-panel hud-panel panel-wide">
+          <div class="panel-header-split">
+            <div>
+              <span class="mono-tag">07 // CAREER &amp; ACADEMIC RECORD</span>
+              <h2 class="section-heading">
+                Experience &amp; <span class="serif-accent">Education</span>
+              </h2>
+            </div>
+            <a
+              href="./Aman_Saxena_Resume.pdf"
+              target="_blank"
+              rel="noopener"
+              class="btn-secondary btn-compact"
+            >
+              Printable PDF &nearr;
+            </a>
+          </div>
+          <div id="timeline-list" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 08: LEADERSHIP, HACKATHONS & TEACHING -->
+      <section id="beyond" class="chapter-section align-left" data-chapter-index="7">
+        <div class="editorial-panel hud-panel">
+          <span class="mono-tag">08 // LEADERSHIP, RECOGNITION &amp; CRAFT</span>
+          <h2 class="section-heading">
+            Hackathons, Teaching &amp; <span class="serif-accent">Systems Mentorship</span>
+          </h2>
+          <p class="body-copy">
+            Beyond core product delivery, I invest in engineering communities, graduate teaching,
+            and privacy-first product design craft.
+          </p>
+
+          <div class="beyond-grid">
+            <div class="beyond-card">
+              <span class="mono-label">HACKATHONS &amp; FORUMS</span>
+              <p>
+                Ultra Hack 2023 Special Mention (LUMOS), Ultra Hack 2nd Runner-Up (Power BI Metadata
+                Analytics), GE Tech Mela 2025 presenter, and creator of Pulse Point (3+ enterprise hackathons).
+              </p>
+            </div>
+            <div class="beyond-card">
+              <span class="mono-label">TEACHING &amp; MENTORSHIP</span>
+              <p>
+                Teaching Assistant at BITS Pilani, Hyderabad across Cryptography, Natural Language
+                Processing (NLP), and Advanced Computer Networks; Student-Faculty Council volunteer.
+              </p>
+            </div>
+          </div>
+
+          <div class="companions-ledger">
+            <div class="ledger-head">
+              <span class="mono-label">3D WORLD COMPANIONS &amp; ARTIFACTS IN ORBIT</span>
+              <button type="button" id="open-credits-btn" class="btn-tertiary btn-compact">
+                3D Asset Credits
+              </button>
+            </div>
+            <div id="companions-list" class="companions-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 09: DIRECT CONTACT & RESUME -->
+      <section id="contact" class="chapter-section align-left" data-chapter-index="8">
+        <div>
+          <div class="editorial-panel hud-panel">
+            <span class="mono-tag">09 // DIRECT CONTACT &amp; RESUME</span>
+            <h2 class="section-heading">
+              Let’s build high-trust <span class="serif-accent">AI &amp; distributed systems.</span>
+            </h2>
+            <p class="body-copy">
+              Open to <strong>AI Engineer, Forward-Deployed Engineer, Senior Full-Stack Developer,
+              and Full-Stack Lead</strong> roles. Based in Bengaluru, India.
+            </p>
+
+            <div class="contact-actions">
+              <div class="copy-email-group">
+                <button type="button" id="copy-email-btn" class="btn-primary">
+                  Copy: aman.saxena2898@gmail.com
+                </button>
+                <span id="copy-email-status" class="sr-only" role="status"></span>
+              </div>
+
+              <a href="mailto:aman.saxena2898@gmail.com" class="btn-secondary">
+                Send Email
+              </a>
+
+              <a
+                href="./Aman_Saxena_Resume.pdf"
+                target="_blank"
+                rel="noopener"
+                class="btn-secondary"
+              >
+                Download Resume (PDF)
+              </a>
+            </div>
+
+            <div class="external-links-row">
+              <a
+                href="https://github.com/aman2saxena"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                GitHub (@aman2saxena) &nearr;
+              </a>
+              <a
+                href="https://github.com/amansaxna"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                GitHub (@amansaxna) &nearr;
+              </a>
+              <button type="button" id="open-resume-summary-btn" class="ext-link-btn">
+                Quick CV Summary
+              </button>
+              <button type="button" id="footer-credits-btn" class="ext-link-btn">
+                3D Asset Licenses
+              </button>
+            </div>
+          </div>
+
+          <p class="quiet-loop-caption" aria-hidden="true">
+            Infinite orbit active &middot; Keep scrolling to return to Chapter 01 &darr;
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- NATIVE MODAL 1: 50/50 SPLIT CHAPTER & SECTION NAVIGATION -->
+    <dialog id="nav-dialog" class="modal-dialog split-nav-dialog" closedby="any" aria-labelledby="nav-dialog-title">
+      <div class="dialog-shell split-shell">
+        <div class="split-left">
+          <div class="dialog-top-row">
+            <span class="mono-tag">PORTFOLIO INDEX // 01-09</span>
+            <h2 id="nav-dialog-title" class="dialog-title">Direct Section Navigation</h2>
+          </div>
+          <div id="nav-chapter-list" class="nav-chapter-list"></div>
+        </div>
+
+        <div class="split-right">
+          <div class="dialog-top-row split-right-head">
+            <span class="mono-tag">INTERACTIVE 3D LABS</span>
+            <button type="button" class="dialog-close-btn" data-close-dialog="nav-dialog" aria-label="Close navigation menu">
+              Close [Esc]
+            </button>
+          </div>
+
+          <div class="shortcut-cards">
+            <a href="#healthcare" class="shortcut-card" data-dialog-jump="healthcare">
+              <span class="mono-label">HEALTHCARE IMAGING 3D LAB</span>
+              <strong>Ultrasound, PET/CT, CT &amp; MR Bore Playground</strong>
+              <p>360&deg; interactive clinical machines with live telemetry gain, detector-to-sinogram morphing, and superconducting MRI coil cutaway.</p>
+            </a>
+            <a href="#technology" class="shortcut-card" data-dialog-jump="technology">
+              <span class="mono-label">TECHNICAL ARCHITECTURE</span>
+              <strong>4-Layer Stack &amp; 3D Dependency Constellation</strong>
+              <p>Trace OS runtimes, Java/C#/Python/Frontend stacks, cloud data lakehouses, and patented 7-layer AI guardrails to production systems.</p>
+            </a>
+          </div>
+
+          <div class="split-footer-meta">
+            <div>
+              <span class="mono-label">GRAPHICS PIPELINE</span>
+              <span id="renderer-badge" class="renderer-badge">INIT 3D...</span>
+            </div>
+            <div class="split-footer-btns">
+              <a href="./Aman_Saxena_Resume.pdf" target="_blank" rel="noopener" class="btn-primary btn-compact">
+                Resume PDF &nearr;
+              </a>
+              <button type="button" id="nav-open-credits-btn" class="btn-tertiary btn-compact">
+                3D Credits
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- NATIVE MODAL 2: DETAILED PROJECT CASE STUDY -->
+    <dialog id="project-dialog" class="modal-dialog case-dialog" closedby="any" aria-labelledby="proj-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <span id="proj-dialog-meta" class="mono-tag"></span>
+            <h2 id="proj-dialog-title" class="dialog-title"></h2>
+            <p id="proj-dialog-subtitle" class="dialog-subtitle"></p>
+          </div>
+          <button type="button" class="dialog-close-btn" data-close-dialog="project-dialog" aria-label="Close project case study">
+            Close [Esc]
+          </button>
+        </div>
+        <div id="proj-dialog-body" class="dialog-body"></div>
+      </div>
+    </dialog>
+
+    <!-- NATIVE MODAL 3: RESUME SUMMARY & PDF ACCESS -->
+    <dialog id="resume-dialog" class="modal-dialog case-dialog" closedby="any" aria-labelledby="resume-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <span class="mono-tag">CURRICULUM VITAE // EXECUTIVE BRIEF</span>
+            <h2 id="resume-dialog-title" class="dialog-title">Aman Saxena - Engineering Resume</h2>
+            <p class="dialog-subtitle">Software Engineer (3+ Yrs @ GE Healthcare, EEDP) &middot; M.Engg. CS, BITS Pilani (8.7 CGPA)</p>
+          </div>
+          <button type="button" class="dialog-close-btn" data-close-dialog="resume-dialog" aria-label="Close resume dialog">
+            Close [Esc]
+          </button>
+        </div>
+        <div class="dialog-body">
+          <div class="resume-summary-grid">
+            <div class="resume-block">
+              <span class="mono-label">CORE EXPERIENCE</span>
+              <p><strong>GE Healthcare (08/2023 - Present, Intern 02/2023 - 07/2023)</strong></p>
+              <ul class="compact-list">
+                <li><strong>Ultrasound Edge-to-Cloud:</strong> Windows/COM/.NET/C++ services, PKI lifecycle, async uploads, 30+ repo GitLab CI/CD &amp; AI standardization.</li>
+                <li><strong>LUMOS IDP (Co-Lead):</strong> 2 releases, 3 programs, weeks &rarr; minutes provisioning, DORA &amp; SPACE analytics.</li>
+                <li><strong>PET-CT Migration:</strong> C++ &rarr; Java/Spring Boot microservices, Angular 17 DICOMweb editor, offline SLES Python 3 calibration with Physics.</li>
+                <li><strong>CT &amp; Data:</strong> On-scanner CT security alerts, Azure/Databricks/Rhapsody/CloverLeaf pipelines, Pulse Point (3+ hackathons).</li>
+              </ul>
+            </div>
+            <div class="resume-block">
+              <span class="mono-label">PATENT, EDUCATION &amp; RECOGNITION</span>
+              <ul class="compact-list">
+                <li><strong>Patent Holder:</strong> Seven-layer centralized security guardrail architecture for medical multi-agent AI systems.</li>
+                <li><strong>M.Engg. Computer Science:</strong> BITS Pilani, Hyderabad (2021 - 2023, CGPA 8.7; TA in Cryptography, NLP, Adv. Networks).</li>
+                <li><strong>B.Tech. CS &amp; Technology:</strong> SRM Institute of Science and Technology (2016 - 2020).</li>
+                <li><strong>Awards:</strong> Ultra Hack 2023 Special Mention (LUMOS), Ultra Hack 2nd Runner-Up (Power BI Analytics), GE Tech Mela 2025.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="dialog-cta-footer">
+            <a href="./Aman_Saxena_Resume.pdf" target="_blank" rel="noopener" class="btn-primary">
+              Open Printable PDF &nearr;
+            </a>
+            <a href="./Aman_Saxena_Resume.pdf" download="Aman_Saxena_Resume.pdf" class="btn-secondary">
+              Download PDF File
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- NATIVE MODAL 4: 3D ASSET MANIFEST & ATTRIBUTION CREDITS -->
+    <dialog id="credits-dialog" class="modal-dialog case-dialog" closedby="any" aria-labelledby="credits-dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <span class="mono-tag">LOCAL GLB ASSET PIPELINE</span>
+            <h2 id="credits-dialog-title" class="dialog-title">3D Asset Manifest &amp; Attributions</h2>
+            <p class="dialog-subtitle">All 12 glTF 2.0 (.glb) models are served locally with verified open licenses.</p>
+          </div>
+          <button type="button" class="dialog-close-btn" data-close-dialog="credits-dialog" aria-label="Close asset credits">
+            Close [Esc]
+          </button>
+        </div>
+        <div class="dialog-body">
+          <div class="credits-table-wrap">
+            <table class="credits-table">
+              <thead>
+                <tr>
+                  <th>Model (.glb)</th>
+                  <th>Scene Role</th>
+                  <th>Creator / Source</th>
+                  <th>License</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>asteroid_rq36.glb</code></td>
+                  <td>Chapter 03 Asteroid Belt Fly-bys</td>
+                  <td>NASA 3D Resources (101955 Bennu)</td>
+                  <td>NASA Public Domain</td>
+                </tr>
+                <tr>
+                  <td><code>voyager_probe.glb</code></td>
+                  <td>Chapter 03 Telemetry Relay Cameo</td>
+                  <td>NASA / JPL-Caltech 3D Resources</td>
+                  <td>NASA Public Domain</td>
+                </tr>
+                <tr>
+                  <td><code>astronaut_cameo.glb</code></td>
+                  <td>Chapter 08 EVA Observer Cameo</td>
+                  <td>NASA 3D Resources (Extravehicular Unit)</td>
+                  <td>NASA Public Domain</td>
+                </tr>
+                <tr>
+                  <td><code>juno_probe.glb</code></td>
+                  <td>Chapter 09 Deep-Space Relay Cameo</td>
+                  <td>NASA / JPL-Caltech 3D Resources</td>
+                  <td>NASA Public Domain</td>
+                </tr>
+                <tr>
+                  <td><code>hero_galaxy_core.glb</code></td>
+                  <td>Chapter 01 Geodesic Astrolabe Core</td>
+                  <td>Original Custom CAD Assembly</td>
+                  <td>First-Party (MIT/CC0)</td>
+                </tr>
+                <tr>
+                  <td><code>ultrasound_cart.glb</code>, <code>pet_ct_scanner.glb</code>, <code>ct_scanner.glb</code>, <code>mri_scanner.glb</code></td>
+                  <td>Chapter 04 Interactive 3D Clinical Machines</td>
+                  <td>Original Custom CAD Assemblies</td>
+                  <td>First-Party (MIT/CC0)</td>
+                </tr>
+                <tr>
+                  <td><code>starship_interceptor.glb</code>, <code>mecha_sentinel.glb</code>, <code>nomi_companion.glb</code></td>
+                  <td>Fleet Crossings, Horizon Silhouettes &amp; SpendZen Mascot</td>
+                  <td>Original Custom CAD Assemblies</td>
+                  <td>First-Party (MIT/CC0)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-small">
+            Planetary probe, EVA suit, and asteroid models courtesy of NASA / JPL-Caltech 3D Resources (Public Domain).
+            Medical imaging assemblies are generic, non-branded educational representations.
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

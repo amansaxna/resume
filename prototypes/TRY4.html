@@ -1105,6 +1105,10 @@
                         <p id="copy-email-status" role="status" aria-live="polite"
                             class="font-mono text-mono-sm text-primary min-h-[16px]" data-design-text-token="mono-sm">
                         </p>
+                        <div class="pt-gutter-xs border-t border-outline/60 flex items-center gap-gutter-sm pr-6" aria-hidden="true">
+                            <span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_10px_#55D6D2] inline-block shrink-0"></span>
+                            <span class="font-mono text-[10px] tracking-wider text-primary/90">INFINITE ODYSSEY // SCROLL TO LOOP TO CH. 01 &darr;</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1151,6 +1155,128 @@
     <script>
         (function () {
             const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Infinite Scroll Loop Metrics & Seamless Teleport Controller
+            const odysseyLoop = {
+                loopWrapY: 0,
+                resultAnchorY: 0,
+                targetLoopT: 0,
+                smoothedLoopT: 0,
+                isWrapping: false,
+                isProgrammaticJump: false,
+                jumpTimer: 0,
+                lastTouchY: 0,
+                recalc: function () {
+                    const originEl = document.getElementById('origin');
+                    const resultEl = document.getElementById('result');
+                    const cloneEl = document.getElementById('origin-loop-clone');
+                    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                    if (!originEl || !cloneEl) {
+                        this.loopWrapY = 0;
+                        this.resultAnchorY = maxScroll;
+                        return;
+                    }
+                    const originDocTop = originEl.getBoundingClientRect().top + window.scrollY;
+                    const cloneDocTop = cloneEl.getBoundingClientRect().top + window.scrollY;
+                    const resultDocTop = resultEl ? (resultEl.getBoundingClientRect().top + window.scrollY) : cloneDocTop * 0.8;
+                    this.loopWrapY = Math.max(200, Math.min(maxScroll - 4, cloneDocTop - originDocTop));
+                    this.resultAnchorY = Math.max(100, Math.min(this.loopWrapY - 120, resultDocTop - originDocTop));
+                },
+                notifyJump: function () {
+                    this.isProgrammaticJump = true;
+                    clearTimeout(this.jumpTimer);
+                    const self = this;
+                    this.jumpTimer = setTimeout(function () { self.isProgrammaticJump = false; }, 950);
+                },
+                teleport: function (targetY) {
+                    this.isWrapping = true;
+                    const htmlEl = document.documentElement;
+                    const hadSmooth = htmlEl.classList.contains('scroll-smooth');
+                    if (hadSmooth) htmlEl.classList.remove('scroll-smooth');
+                    const prevInline = htmlEl.style.scrollBehavior;
+                    htmlEl.style.scrollBehavior = 'auto';
+                    window.scrollTo(0, targetY);
+                    htmlEl.style.scrollBehavior = prevInline;
+                    if (hadSmooth) htmlEl.classList.add('scroll-smooth');
+                    this.updateProgressFromScroll();
+                    const self = this;
+                    requestAnimationFrame(function () { self.isWrapping = false; });
+                },
+                updateProgressFromScroll: function () {
+                    if (this.loopWrapY <= 0) this.recalc();
+                    const y = Math.max(0, window.scrollY);
+                    const forwardShare = 0.82; // 0..0.82 covers Ch.01 -> Ch.05; 0.82..1.0 is the warp return arc back to Ch.01
+                    let t = 0;
+                    if (y >= this.loopWrapY) {
+                        t = 0;
+                    } else if (y <= this.resultAnchorY) {
+                        t = (y / Math.max(1, this.resultAnchorY)) * forwardShare;
+                    } else {
+                        const retRatio = (y - this.resultAnchorY) / Math.max(1, this.loopWrapY - this.resultAnchorY);
+                        t = forwardShare + Math.max(0, Math.min(1, retRatio)) * (1 - forwardShare);
+                    }
+                    this.targetLoopT = ((t % 1) + 1) % 1;
+                }
+            };
+
+            window.addEventListener('load', function () {
+                odysseyLoop.recalc();
+                odysseyLoop.updateProgressFromScroll();
+                odysseyLoop.smoothedLoopT = odysseyLoop.targetLoopT;
+            });
+            window.addEventListener('resize', function () {
+                odysseyLoop.recalc();
+                odysseyLoop.updateProgressFromScroll();
+            });
+
+            // Guard explicit in-page anchor jumps so smooth scrolling to #origin or #result doesn't prematurely wrap
+            document.addEventListener('click', function (e) {
+                const anchor = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+                if (anchor) {
+                    odysseyLoop.notifyJump();
+                }
+            });
+
+            // Forward infinite wrap (scrolling down past Ch.05 into #origin-loop-clone wraps seamlessly to Ch.01)
+            window.addEventListener('scroll', function () {
+                if (odysseyLoop.loopWrapY <= 0) odysseyLoop.recalc();
+                if (!odysseyLoop.isWrapping && !odysseyLoop.isProgrammaticJump && odysseyLoop.loopWrapY > 0) {
+                    if (window.scrollY >= odysseyLoop.loopWrapY) {
+                        const overshoot = Math.max(2, window.scrollY - odysseyLoop.loopWrapY);
+                        odysseyLoop.teleport(overshoot);
+                        return;
+                    }
+                }
+                odysseyLoop.updateProgressFromScroll();
+            }, { passive: true });
+
+            // Reverse infinite wrap (wheel upward at top of Ch.01 wraps seamlessly into Ch.05 #result)
+            window.addEventListener('wheel', function (e) {
+                if (odysseyLoop.isWrapping || odysseyLoop.isProgrammaticJump) return;
+                const modal = document.getElementById('resume-modal');
+                if (modal && !modal.hasAttribute('hidden')) return;
+                if (odysseyLoop.loopWrapY <= 0) odysseyLoop.recalc();
+                if (window.scrollY <= 3 && e.deltaY < -2 && odysseyLoop.loopWrapY > 0) {
+                    odysseyLoop.teleport(Math.max(0, odysseyLoop.loopWrapY - 3));
+                }
+            }, { passive: true });
+
+            // Reverse infinite wrap on touch pull at top of Ch.01
+            window.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length > 0) odysseyLoop.lastTouchY = e.touches[0].clientY;
+            }, { passive: true });
+            window.addEventListener('touchmove', function (e) {
+                if (odysseyLoop.isWrapping || odysseyLoop.isProgrammaticJump || !e.touches || e.touches.length === 0) return;
+                const modal = document.getElementById('resume-modal');
+                if (modal && !modal.hasAttribute('hidden')) return;
+                const curY = e.touches[0].clientY;
+                const dy = curY - odysseyLoop.lastTouchY;
+                odysseyLoop.lastTouchY = curY;
+                if (odysseyLoop.loopWrapY <= 0) odysseyLoop.recalc();
+                if (window.scrollY <= 3 && dy > 14 && odysseyLoop.loopWrapY > 0) {
+                    odysseyLoop.teleport(Math.max(0, odysseyLoop.loopWrapY - 4));
+                }
+            }, { passive: true });
 
             // Persistent Unbroken 3D Scroll WebGL World
             function initOdysseyWebGL() {
@@ -1538,18 +1664,9 @@
                     const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xd9edf2, size: 0.042, transparent: true, opacity: 0.62 }));
                     scene.add(particles);
 
-                    let scrollProgress = 0;
                     let targetPointerX = 0;
                     let targetPointerY = 0;
                     const scrollDarkScrim = document.getElementById('scroll-dark-scrim');
-
-                    window.addEventListener('scroll', function () {
-                        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-                        scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-                        if (scrollDarkScrim) {
-                            scrollDarkScrim.style.opacity = (scrollProgress * 0.62).toFixed(3);
-                        }
-                    }, { passive: true });
 
                     if (!prefersReduced) {
                         window.addEventListener('pointermove', function (e) {
@@ -1559,11 +1676,39 @@
                     }
 
                     function animate() {
-                        const targetZ = 8.5 - scrollProgress * 49;
-                        camera.position.z += (targetZ - camera.position.z) * 0.08;
-                        camera.position.x += (targetPointerX - camera.position.x) * 0.05;
-                        camera.position.y += (0.4 - targetPointerY - camera.position.y) * 0.05;
-                        camera.lookAt(0, 0, camera.position.z - 8);
+                        // Shortest-arc circular modular damping across the [0, 1) infinite loop seam
+                        let diff = odysseyLoop.targetLoopT - odysseyLoop.smoothedLoopT;
+                        if (diff > 0.5) diff -= 1.0;
+                        if (diff < -0.5) diff += 1.0;
+                        odysseyLoop.smoothedLoopT = (((odysseyLoop.smoothedLoopT + diff * (prefersReduced ? 1.0 : 0.085)) % 1.0) + 1.0) % 1.0;
+
+                        const loopT = odysseyLoop.smoothedLoopT;
+                        const forwardShare = 0.82;
+                        let effectiveProgress = 0;
+                        let warpArcX = 0;
+                        let warpArcY = 0;
+
+                        if (loopT <= forwardShare) {
+                            effectiveProgress = loopT / forwardShare;
+                        } else {
+                            const returnU = (loopT - forwardShare) / (1.0 - forwardShare);
+                            effectiveProgress = 1.0 - returnU;
+                            // Smooth lateral deep-space return arc around central stations back to Origin (Z = +8.5)
+                            if (!prefersReduced) {
+                                warpArcX = Math.sin(returnU * Math.PI) * 9.5;
+                                warpArcY = Math.sin(returnU * Math.PI) * 3.2;
+                            }
+                        }
+
+                        if (scrollDarkScrim) {
+                            scrollDarkScrim.style.opacity = (effectiveProgress * 0.62).toFixed(3);
+                        }
+
+                        const targetZ = 8.5 - effectiveProgress * 49;
+                        camera.position.z += (targetZ - camera.position.z) * 0.14;
+                        camera.position.x += ((targetPointerX + warpArcX) - camera.position.x) * 0.08;
+                        camera.position.y += ((0.4 - targetPointerY + warpArcY) - camera.position.y) * 0.08;
+                        camera.lookAt(warpArcX * 0.35, warpArcY * 0.2, camera.position.z - 8);
 
                         // Hide stations outside the active scroll window so elements never overlap
                         originGroup.visible = camera.position.z > 0.5;
@@ -2453,6 +2598,25 @@
             });
             boost.appendChild(frag);
         });
+
+        // Seamless Bidirectional Infinite Scroll Sentinel Clone (Chapter 05 #result <-> Chapter 01 #origin)
+        (function setupInfiniteOdysseyClone() {
+            const mainEl = document.querySelector('main');
+            const originEl = document.getElementById('origin');
+            if (!mainEl || !originEl || document.getElementById('origin-loop-clone')) return;
+
+            const clone = originEl.cloneNode(true);
+            clone.id = 'origin-loop-clone';
+            clone.removeAttribute('data-chapter');
+            clone.setAttribute('aria-hidden', 'true');
+            clone.style.minHeight = 'max(942px, calc(100vh + 120px))';
+
+            // Strip any nested duplicate IDs while preserving interactive styling
+            clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+            clone.querySelectorAll('a, button').forEach((ctrl) => { ctrl.tabIndex = -1; });
+
+            mainEl.appendChild(clone);
+        })();
     </script>
 </body>
 

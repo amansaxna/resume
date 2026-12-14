@@ -22,6 +22,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js for v5 3D portfolio build
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: v5/package-lock.json
+
+      - name: Install and build v5 (THE INTERGALACTIC ENGINEER)
+        run: |
+          npm --prefix v5 ci
+          npm --prefix v5 run build
+
       - name: Build multi-version static bundle
         run: |
           python3 - << 'EOF'
