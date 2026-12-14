@@ -4,7 +4,6 @@ import type { AssetManager } from './AssetManager';
 import {
   createTSLAtmosphereMaterial,
   createTSLEnergyFlowMaterial,
-  createTSLNebulaMaterial,
   createTSLStarfieldMaterial,
 } from './TSLMaterials';
 
@@ -56,10 +55,6 @@ export class CosmicEnvironments {
   private assets: AssetManager;
   private supportsNodes: boolean;
 
-  private heroCoreCrystal: THREE.Object3D | null = null;
-  private heroOuterGimbal: THREE.Object3D | null = null;
-  private heroMidGimbal: THREE.Object3D | null = null;
-  private heroSatelliteOrbit: THREE.Object3D | null = null;
   private galaxySpiralPoints: THREE.Points | null = null;
   private heroEscortShip: THREE.Object3D | null = null;
 
@@ -181,83 +176,10 @@ export class CosmicEnvironments {
     this.galaxySpiralPoints.rotation.set(0.64, -0.22, -0.32);
     this.galaxyBackdropGroup.add(this.galaxySpiralPoints);
 
-    const nebulaSpecs: { pos: [number, number, number]; scale: number; c1: number; c2: number; rotZ: number }[] = [
-      { pos: [5.5, 1.5, -13], scale: 26, c1: 0x206f7c, c2: 0x4b3f99, rotZ: 0.2 },
-      { pos: [-8.5, -2.4, -34], scale: 30, c1: 0x1c4b6e, c2: 0x3b2f80, rotZ: -0.5 },
-      { pos: [-10.0, 3.2, -68], scale: 34, c1: 0x2a2f7a, c2: 0x195e63, rotZ: 0.7 },
-      { pos: [8.0, 2.0, -98], scale: 32, c1: 0x312e81, c2: 0x0f766e, rotZ: -0.3 },
-      { pos: [6.0, -1.5, -155], scale: 36, c1: 0x1e3a8a, c2: 0x4c1d95, rotZ: 0.4 },
-    ];
-
-    const planeGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
-    for (const n of nebulaSpecs) {
-      const mat = createTSLNebulaMaterial(n.c1, n.c2, this.supportsNodes);
-      const mesh = new THREE.Mesh(planeGeo, mat);
-      mesh.position.set(...n.pos);
-      mesh.scale.set(n.scale, n.scale * 0.68, 1);
-      mesh.rotation.z = n.rotZ;
-      this.root.add(mesh);
-    }
-
-    const silhouetteGeo = new THREE.SphereGeometry(1.65, 36, 36);
-    const silhouetteMat = new THREE.MeshStandardMaterial({
-      color: 0x080d1a,
-      roughness: 0.65,
-      metalness: 0.25,
-    });
-    const silPlanet = new THREE.Mesh(silhouetteGeo, silhouetteMat);
-    silPlanet.position.set(10.2, 4.4, -21.0);
-    const silAtmo = new THREE.Mesh(
-      new THREE.SphereGeometry(1.82, 36, 36),
-      createTSLAtmosphereMaterial(0x55d6d2, this.supportsNodes)
-    );
-    silPlanet.add(silAtmo);
-    this.galaxyBackdropGroup.add(silPlanet);
-
     this.heroGroup.position.set(4.05, 0.18, 0.2);
   }
 
   private async loadHeroSculpture(): Promise<void> {
-    try {
-      const gltf = await this.assets.loadGLB('./models/hero_galaxy_core.glb', 'Hero Astrolabe Sculpture');
-      const model = gltf.scene.clone(true);
-      model.scale.setScalar(0.96);
-
-      // Upgrade translucent glass shell to clearcoat physical glass for crisp studio reflections
-      model.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        const mat = mesh.material as THREE.MeshStandardMaterial;
-        if (mat && mat.name === 'TranslucentGlass') {
-          mesh.material = new THREE.MeshPhysicalMaterial({
-            color: 0x67e8f9,
-            emissive: 0x0d4a56,
-            emissiveIntensity: 0.35,
-            roughness: 0.06,
-            metalness: 0.12,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.08,
-            ior: 1.48,
-            transparent: true,
-            opacity: 0.48,
-            side: THREE.DoubleSide,
-          });
-        }
-      });
-
-      this.heroGroup.add(model);
-
-      this.heroCoreCrystal = model.getObjectByName('Hero_CoreCrystal') ?? null;
-      this.heroOuterGimbal = model.getObjectByName('Hero_OuterGimbal') ?? null;
-      this.heroMidGimbal = model.getObjectByName('Hero_MidGimbal') ?? null;
-      this.heroSatelliteOrbit = model.getObjectByName('Hero_SatelliteOrbit') ?? null;
-
-      const coreLight = new THREE.PointLight(0x55d6d2, 4.8, 16, 1.5);
-      this.heroGroup.add(coreLight);
-    } catch (err) {
-      console.warn('[CosmicEnvironments] Hero GLB fallback:', err);
-    }
-
     try {
       const shipGltf = await this.assets.loadGLB('./models/starship_interceptor.glb', 'Interceptor Starship');
       const ship = shipGltf.scene.clone(true);
@@ -777,35 +699,25 @@ export class CosmicEnvironments {
   }
 
   public update(elapsed: number): void {
-    if (this.heroGroup.visible) {
-      if (this.heroCoreCrystal) {
-        this.heroCoreCrystal.rotation.y = elapsed * 0.36;
-        this.heroCoreCrystal.rotation.x = Math.sin(elapsed * 0.45) * 0.16;
-      }
-      if (this.heroOuterGimbal) {
-        this.heroOuterGimbal.rotation.z = elapsed * 0.22;
-        this.heroOuterGimbal.rotation.y = Math.cos(elapsed * 0.22) * 0.34;
-      }
-      if (this.heroMidGimbal) {
-        this.heroMidGimbal.rotation.x = -elapsed * 0.28;
-        this.heroMidGimbal.rotation.z = elapsed * 0.15;
-      }
-      if (this.heroSatelliteOrbit) {
-        this.heroSatelliteOrbit.rotation.y = elapsed * 0.34;
-      }
-      if (this.heroEscortShip) {
-        const a = elapsed * 0.42;
-        const r = 3.55;
-        const nx = Math.cos(a) * r;
-        const nz = Math.sin(a) * r;
-        const ny = Math.sin(a * 2.0) * 0.55;
-        this.heroEscortShip.position.set(nx, ny, nz);
-        this.heroEscortShip.lookAt(
-          this.heroGroup.position.x + Math.cos(a + 0.15) * r,
-          this.heroGroup.position.y + Math.sin((a + 0.15) * 2.0) * 0.55,
-          this.heroGroup.position.z + Math.sin(a + 0.15) * r
-        );
-      }
+    if (this.heroGroup.visible && this.heroEscortShip) {
+      const t = elapsed * 0.34;
+      const dt = 0.06;
+      const nx = Math.sin(t) * 3.2;
+      const ny = Math.sin(t * 2.0) * 0.85 + 0.12;
+      const nz = Math.cos(t) * 2.1 - 0.5;
+
+      const fx = Math.sin(t + dt) * 3.2;
+      const fy = Math.sin((t + dt) * 2.0) * 0.85 + 0.12;
+      const fz = Math.cos(t + dt) * 2.1 - 0.5;
+
+      this.heroEscortShip.position.set(nx, ny, nz);
+      this.heroEscortShip.lookAt(
+        this.heroGroup.position.x + fx,
+        this.heroGroup.position.y + fy,
+        this.heroGroup.position.z + fz
+      );
+      // Bank smoothly into lateral turns along the figure-eight sweep
+      this.heroEscortShip.rotateZ(-Math.cos(t) * 0.42);
     }
 
     if (this.galaxySpiralPoints && this.galaxyBackdropGroup.visible) {

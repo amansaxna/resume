@@ -290,7 +290,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     summary:
       'Building privacy-first local-first software on Android and spec-driven agentic AI tooling (RAG, eval harnesses, MCP servers), grounded in earlier prototypes in cryptography and medical ML.',
     architecture: [
-      'SpendZen: native Kotlin + Jetpack Compose Android SMS expense tracker with zero internet permissions, Safe Daily Allowance, Leak Radar, home-screen widgets, and matte-obsidian mascot Nomi.',
+      'SpendZen: native Kotlin + Jetpack Compose Android SMS expense tracker with zero internet permissions, Safe Daily Allowance, Leak Radar, and home-screen widgets.',
       'Edge AI & Agentic Systems: building a centralized on-device small LLM inference hub on Android, Life Mirror (Obsidian Observer), agent pad, and RAG / eval-harness / MCP workflows.',
       'Foundational R&D Prototypes: threaded P2P Socket blockchain health-record exchange using secp256k1 wallet cryptography (Python, Flask, JS) and a Breast Cancer Detection classifier benchmarking SVM (95% accuracy), Naive Bayes, Decision Trees, and Random Forest.',
     ],

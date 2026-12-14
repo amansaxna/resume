@@ -10,7 +10,7 @@ import {
   type ProjectDomainCategory,
   type TechNode,
 } from '../data/portfolioData';
-import { getTechInlineSvg } from '../data/techIcons';
+import { getOfficialTechSvg, getTechInlineSvg } from '../data/techIcons';
 import type { ExperienceManager } from '../experience/ExperienceManager';
 import {
   MODALITY_HOTSPOTS,
@@ -662,7 +662,7 @@ export class UIManager {
     if (tagsEl) {
       tagsEl.innerHTML = spec.technologies
         .slice(0, 6)
-        .map((t) => `<span class="tech-tag">${this.escapeHtml(t)}</span>`)
+        .map((t) => `<span class="tech-tag">${getOfficialTechSvg(t, 12)}${this.escapeHtml(t)}</span>`)
         .join('');
     }
     this.syncPlaygroundControls();
@@ -694,11 +694,11 @@ export class UIManager {
 
       const topTags = proj.technologies
         .slice(0, 5)
-        .map((t) => `<span class="tech-tag">${this.escapeHtml(t)}</span>`)
+        .map((t) => `<span class="tech-tag">${getOfficialTechSvg(t, 12)}${this.escapeHtml(t)}</span>`)
         .join('');
 
       const repoLinkHtml = proj.repoUrl
-        ? `<a href="${this.escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-tertiary btn-compact">GitHub &nearr;</a>`
+        ? `<a href="${this.escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-tertiary btn-compact" style="display:inline-flex;align-items:center;gap:5px;">${getOfficialTechSvg('GitHub', 13)}GitHub &nearr;</a>`
         : '';
 
       card.innerHTML = `
@@ -751,7 +751,7 @@ export class UIManager {
         .map((o) => `<li>${this.escapeHtml(o)}</li>`)
         .join('');
       const techHtml = proj.technologies
-        .map((t) => `<span class="tech-tag">${this.escapeHtml(t)}</span>`)
+        .map((t) => `<span class="tech-tag">${getOfficialTechSvg(t, 12)}${this.escapeHtml(t)}</span>`)
         .join('');
 
       bodyEl.innerHTML = `

@@ -226,6 +226,37 @@
       text-decoration-color: var(--ink);
     }
 
+    .rail-icons {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .rail-icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .rail-icon-link:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .rail-icon-link svg {
+      width: 0.85rem;
+      height: 0.85rem;
+      fill: currentColor;
+    }
+
     /* Main Manuscript Column */
     .document {
       min-width: 0;
@@ -455,49 +486,337 @@
       gap: 0.5rem;
     }
 
+    .rail-toggle {
+      display: none;
+    }
+
+    .mobile-drawer {
+      display: none;
+    }
+
     @media (max-width: 920px) {
       body {
-        padding: 1.75rem 1.15rem 3.5rem;
+        padding: 0 1.05rem 3.5rem;
       }
 
       .page-shell {
         grid-template-columns: 1fr;
-        gap: 1.5rem 0;
+        gap: 1.15rem 0;
       }
 
       .rail-directory {
-        position: static;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.5rem 1rem;
-        padding: 0.55rem 0;
-        border-top: 1px solid var(--rule);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: 0 -1.05rem;
+        padding: 0.45rem 1.05rem 0.4rem;
+        background: rgba(252, 251, 248, 0.97);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-top: none;
         border-bottom: 1px solid var(--rule);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "top toggle"
+          "dir dir";
+        gap: 0.35rem 0.75rem;
+        align-items: center;
       }
 
       .rail-top {
+        grid-area: top;
         min-height: 0;
         margin: 0;
       }
 
-      .dir-list {
+      .rail-identity {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.1rem 0.5rem;
+      }
+
+      .rail-kicker {
+        margin: 0;
+        font-size: 0.68rem;
+      }
+
+      .rail-sub {
+        font-size: 0.63rem;
+      }
+
+      .rail-directory.is-scrolled .rail-kicker {
+        font-size: 0.82rem;
+      }
+
+      .rail-directory.is-scrolled .rail-tenure {
+        display: inline;
+        margin: 0;
+        font-size: 0.62rem;
+      }
+
+      .rail-actions,
+      .rail-icons {
         display: none;
       }
 
-      .rail-actions {
-        margin-top: 0;
+      .rail-toggle {
+        grid-area: toggle;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: none;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        padding: 0.28rem 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .rail-toggle[aria-expanded="true"] {
+        border-color: var(--ink);
+        background: rgba(27, 54, 93, 0.06);
+      }
+
+      .mobile-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(19rem, 86vw);
+        z-index: 40;
+        background: var(--paper);
+        border-left: 1px solid var(--rule);
+        padding: 1.15rem 1.1rem 1.5rem;
+        font-family: var(--font-mono);
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        overflow-y: auto;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+        box-shadow: -8px 0 24px rgba(20, 22, 26, 0.08);
+      }
+
+      .mobile-drawer[hidden] {
+        display: none;
+      }
+
+      .mobile-drawer.is-open {
+        transform: translateX(0);
+      }
+
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        background: rgba(20, 22, 26, 0.22);
+      }
+
+      .drawer-backdrop[hidden] {
+        display: none;
+      }
+
+      .drawer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.4rem;
+        border-bottom: 1px solid var(--rule);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+      }
+
+      .drawer-close {
+        background: none;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        padding: 0.2rem 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .drawer-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 0.65rem 0.25rem;
+        border: none;
+        border-bottom: 1px solid var(--rule-subtle);
+        background: none;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink);
+        text-decoration: none;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .drawer-link span:last-child {
+        color: var(--ink-muted);
+        font-size: 0.72rem;
+      }
+
+      .drawer-icons {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0 0.15rem;
+      }
+
+      .drawer-icon-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.15rem;
+        height: 2.15rem;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        color: var(--ink-secondary);
+        text-decoration: none;
+        transition: border-color 0.14s ease, color 0.14s ease;
+      }
+
+      .drawer-icon-link:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+
+      .drawer-icon-link svg {
+        width: 0.95rem;
+        height: 0.95rem;
+        fill: currentColor;
+      }
+
+      .drawer-toc-label {
+        margin: 1rem 0 0.35rem;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+      }
+
+      .drawer-toc .dir-list {
+        display: block;
+        overflow-x: visible;
+        padding: 0.35rem 0 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .drawer-toc .dir-list li.dir-item-sub {
+        display: block;
+      }
+
+      .drawer-toc .dir-list li {
+        margin: 0.14rem 0;
+      }
+
+      .drawer-toc .dir-list a {
+        padding: 0.24rem 0.25rem;
+        font-size: 0.71rem;
+      }
+
+      .drawer-toc .dir-sub {
+        padding-left: 1rem !important;
+        border-left: 1px solid var(--rule-subtle);
+        margin-left: 0.35rem;
+        font-size: 0.67rem !important;
+      }
+
+      .drawer-toc .dir-sub-2 {
+        padding-left: 1.85rem !important;
+        border-left: 1px solid var(--rule-subtle);
+        margin-left: 0.35rem;
+        font-size: 0.65rem !important;
+      }
+
+      .drawer-toc .dir-meta {
+        display: inline;
+      }
+
+      .dir-list {
+        grid-area: dir;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.2rem 0.65rem;
+        padding: 0.35rem 0 0.05rem;
+        border-top: 1px solid var(--rule-subtle);
+        border-bottom: none;
+      }
+
+      .dir-list::-webkit-scrollbar {
+        display: none;
+      }
+
+      .dir-list li {
+        margin: 0;
+        flex-shrink: 0;
+      }
+
+      .dir-list li.dir-item-sub {
+        display: none;
+      }
+
+      .dir-list a {
+        padding: 0.18rem 0.35rem;
+        border-radius: 3px;
+        white-space: nowrap;
+        font-size: 0.66rem;
+      }
+
+      .dir-list a.is-active {
+        background: rgba(27, 54, 93, 0.07);
+      }
+
+      .dir-meta {
+        display: none;
+      }
+
+      section,
+      .subentry,
+      #role-swe,
+      #ws-intern,
+      #edu-bits,
+      #edu-srm {
+        scroll-margin-top: 5.25rem;
       }
     }
 
     @media (max-width: 600px) {
       body {
         font-size: 0.98rem;
+        line-height: 1.58;
+      }
+
+      .doc-header {
+        padding-bottom: 1.1rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .doc-meta {
+        gap: 0.3rem 0.9rem;
+        font-size: 0.74rem;
+      }
+
+      .entry-header {
+        flex-direction: column;
+        gap: 0.15rem;
       }
 
       .subentry {
-        padding-left: 0.7rem;
+        padding-left: 0.72rem;
       }
 
       .skills-list {
@@ -540,8 +859,10 @@
       }
 
       .rail-directory,
+      .mobile-drawer,
+      .drawer-backdrop,
       .doc-footer {
-        display: none;
+        display: none !important;
       }
 
       h2 {
@@ -618,6 +939,8 @@
     <symbol id="ic-tailwindcss" viewBox="0 0 24 24"><path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/></symbol>
     <symbol id="ic-appwrite" viewBox="0 0 24 24"><path d="M24 17.291v5.29H10.557A10.58 10.58 0 0 1 0 12.715v-1.43c.048-.735.174-1.463.374-2.171C1.63 4.673 5.713 1.419 10.557 1.419c4.844 0 8.927 3.254 10.183 7.695h-5.749a5.283 5.283 0 0 0-4.434-2.404 5.282 5.282 0 0 0-4.434 2.404A5.23 5.23 0 0 0 5.267 12a5.27 5.27 0 0 0 1.66 3.848 5.27 5.27 0 0 0 3.63 1.443H24Zm0-6.734v5.291h-9.813A5.276 5.276 0 0 0 15.848 12c0-.5-.07-.984-.199-1.443H24Z"/></symbol>
     <symbol id="ic-supabase" viewBox="0 0 24 24"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></symbol>
+    <symbol id="ic-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13Zm2.5-.5a.5.5 0 0 0-.5.5v.38l8 5.33 8-5.33V5.5a.5.5 0 0 0-.5-.5h-15Zm15.5 3.28-7.45 4.97a1 1 0 0 1-1.1 0L4 8.28V18.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V8.28Z"/></symbol>
   </svg>
 
   <div class="page-shell">
@@ -629,6 +952,17 @@
           <p class="rail-tenure" id="rail-tenure">GE Healthcare &middot; <span data-ge-years>3+</span> yrs</p>
         </div>
       </div>
+
+      <button
+        type="button"
+        class="rail-toggle"
+        id="drawer-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span aria-hidden="true">&#9776;</span>
+      </button>
 
       <ul class="dir-list">
         <li>
@@ -642,41 +976,41 @@
             <span class="dir-meta">2023&ndash;Now</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#role-swe">
-            <span class="dir-label"><span class="dir-idx">&rsaquo;</span><span>GE &middot; SWE</span></span>
-            <span class="dir-meta">08/23&ndash;Now</span>
+            <span class="dir-label"><span class="dir-idx">1.1</span><span>GE &middot; SWE</span></span>
+            <span class="dir-meta">08/23&ndash;Now &middot; <span data-swe-duration>3+y</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub-2" href="#ws-ultrasound">
-            <span class="dir-label"><span class="dir-idx">1.1</span><span>Ultrasound Cloud</span></span>
+            <span class="dir-label"><span class="dir-idx">1.1.1</span><span>Ultrasound Cloud</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub-2" href="#ws-idp">
-            <span class="dir-label"><span class="dir-idx">1.2</span><span>Developer Portal</span></span>
+            <span class="dir-label"><span class="dir-idx">1.1.2</span><span>Developer Portal</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub-2" href="#ws-petct">
-            <span class="dir-label"><span class="dir-idx">1.3</span><span>PET-CT Migration</span></span>
+            <span class="dir-label"><span class="dir-idx">1.1.3</span><span>PET-CT Migration</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub-2" href="#ws-ux">
-            <span class="dir-label"><span class="dir-idx">1.4</span><span>Harmonized UX</span></span>
+            <span class="dir-label"><span class="dir-idx">1.1.4</span><span>Harmonized UX</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub-2" href="#ws-achievements">
-            <span class="dir-label"><span class="dir-idx">1.5</span><span>Achievements</span></span>
+            <span class="dir-label"><span class="dir-idx">1.1.5</span><span>Achievements</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#ws-intern">
-            <span class="dir-label"><span class="dir-idx">1.6</span><span>GE &middot; Intern</span></span>
-            <span class="dir-meta">02&ndash;07/23</span>
+            <span class="dir-label"><span class="dir-idx">1.2</span><span>GE &middot; Intern</span></span>
+            <span class="dir-meta">02&ndash;07/23 &middot; 6m</span>
           </a>
         </li>
         <li>
@@ -685,13 +1019,13 @@
             <span class="dir-meta">2016&ndash;2023</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#edu-bits">
             <span class="dir-label"><span class="dir-idx">2.1</span><span>BITS &middot; M.Engg.</span></span>
             <span class="dir-meta">21&ndash;23 &middot; 8.7</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#edu-srm">
             <span class="dir-label"><span class="dir-idx">2.2</span><span>SRM &middot; B.Tech.</span></span>
             <span class="dir-meta">2016&ndash;2020</span>
@@ -707,31 +1041,31 @@
             <span class="dir-label"><span class="dir-idx">04</span><span>Projects</span></span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#proj-patent">
             <span class="dir-label"><span class="dir-idx">4.1</span><span>AI Guardrails</span></span>
             <span class="dir-meta">Patent</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#proj-spendzen">
             <span class="dir-label"><span class="dir-idx">4.2</span><span>SpendZen</span></span>
             <span class="dir-meta">Android</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#proj-llmhub">
             <span class="dir-label"><span class="dir-idx">4.3</span><span>On-Device LLM</span></span>
             <span class="dir-meta">Android</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#proj-blockchain">
             <span class="dir-label"><span class="dir-idx">4.4</span><span>Health Exchange</span></span>
             <span class="dir-meta">Blockchain</span>
           </a>
         </li>
-        <li>
+        <li class="dir-item-sub">
           <a class="dir-sub" href="#proj-ml">
             <span class="dir-label"><span class="dir-idx">4.5</span><span>Breast Cancer</span></span>
             <span class="dir-meta">ML &middot; 95%</span>
@@ -743,6 +1077,27 @@
         <a href="../">&larr; Versions</a>
         <a href="../resume/Aman_Saxena_Resume.pdf">PDF</a>
         <button type="button" onclick="window.print()">Print</button>
+      </div>
+
+      <div class="rail-icons" aria-label="Contact links">
+        <a
+          class="rail-icon-link"
+          href="mailto:aman.saxena2898@gmail.com"
+          aria-label="Email Aman Saxena"
+          title="aman.saxena2898@gmail.com"
+        >
+          <svg aria-hidden="true"><use href="#ic-mail"/></svg>
+        </a>
+        <a
+          class="rail-icon-link"
+          href="https://github.com/aman2saxena"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub profile"
+          title="github.com/aman2saxena"
+        >
+          <svg aria-hidden="true"><use href="#ic-github"/></svg>
+        </a>
       </div>
     </aside>
 
@@ -769,12 +1124,12 @@
 
         <article id="role-swe" style="scroll-margin-top: 2rem;">
           <div class="entry-header">
-            <h3 class="entry-title">Software Engineer, GE Healthcare</h3>
+            <h3 class="entry-title">1.1 Software Engineer, GE Healthcare</h3>
             <span class="entry-date">08/2023 &ndash; Present</span>
           </div>
 
           <div class="subentry" id="ws-ultrasound">
-            <h4 class="subentry-title">1.1 Ultrasound Device-to-Cloud Connectivity Platform</h4>
+            <h4 class="subentry-title">1.1.1 Ultrasound Device-to-Cloud Connectivity Platform</h4>
             <ul>
               <li>Delivered key <span class="ats">platform capabilities</span> through core services, <span class="ats">COM-based APIs</span>, reusable libraries, <span class="ats">event-driven integrations</span>, and <span class="ats">distributed state-machine orchestration</span>, enabling secure ultrasound system lifecycle management across registration, deregistration, entitlement, certificate management, configuration, and cloud connectivity, including an asynchronous <span class="ats">job-based file-upload framework</span> across distributed Windows services and plugins.</li>
               <li>Streamlined <span class="ats">SDLC</span> processes across 30+ repositories by standardizing <span class="ats">CI/CD pipeline</span> and <span class="ats">continuous testing</span> integrations and automation frameworks, building a centralized documentation and developer enablement ecosystem that improved engineering productivity, knowledge sharing, and release readiness.</li>
@@ -796,7 +1151,7 @@
           </div>
 
           <div class="subentry" id="ws-idp">
-            <h4 class="subentry-title">1.2 Internal Developer Portal</h4>
+            <h4 class="subentry-title">1.1.2 Internal Developer Portal</h4>
             <ul>
               <li>Designed and developed an internal <span class="ats">self-service developer portal</span> enhancing automation and enabling self-service functionality with <span class="ats">OAuth</span> and <span class="ats">RBAC</span> mechanisms.</li>
               <li>Co-led the development and adoption of an internal developer portal from the ground up through 2 major version releases and the onboarding of 3 programs, enabling self-service discovery, workflow automation, and reusable components.</li>
@@ -821,7 +1176,7 @@
           </div>
 
           <div class="subentry" id="ws-petct">
-            <h4 class="subentry-title">1.3 PET-CT Migration</h4>
+            <h4 class="subentry-title">1.1.3 PET-CT Migration</h4>
             <ul>
               <li>Contributed to <span class="ats">migration of a legacy C++ PET-CT imaging platform</span> into a <span class="ats">Java-based microservices architecture</span>.</li>
               <li>Designed and built a <span class="ats">DICOM metadata-editing microservice</span> featuring an <span class="ats">Angular 17</span> + <span class="ats">Tailwind CSS</span> frontend backed by <span class="ats">Spring Boot REST services</span> orchestrating <span class="ats">DICOMweb (QIDO &rarr; WADO &rarr; STOW)</span> flows.</li>
@@ -842,7 +1197,7 @@
           </div>
 
           <div class="subentry" id="ws-ux">
-            <h4 class="subentry-title">1.4 Harmonized User Experience</h4>
+            <h4 class="subentry-title">1.1.4 Harmonized User Experience</h4>
             <ul>
               <li>Contributed to feature development initiatives, working within <span class="ats">agile methodologies</span> to deliver product enhancements based on project requirements.</li>
               <li>Developed and maintained responsive <span class="ats">Angular components</span>, contributing to the front-end architecture and interface functionality.</li>
@@ -853,7 +1208,7 @@
           </div>
 
           <div class="subentry" id="ws-achievements">
-            <h4 class="subentry-title">1.5 Achievements</h4>
+            <h4 class="subentry-title">1.1.5 Achievements</h4>
             <ul>
               <li><em>Special Mention</em> &ndash; <span class="ats">Internal Developer Portal</span>, Ultra Hack Hackathon</li>
               <li><em>2nd Runner-Up</em> &ndash; <span class="ats">Power BI Metadata Analytics</span>, Ultra Hack Hackathon</li>
@@ -866,7 +1221,7 @@
 
         <article id="ws-intern" style="scroll-margin-top: 2rem;">
           <div class="entry-header">
-            <h3 class="entry-title">Software Intern, GE Healthcare</h3>
+            <h3 class="entry-title">1.2 Software Intern, GE Healthcare</h3>
             <span class="entry-date">02/2023 &ndash; 07/2023</span>
           </div>
           <ul>
@@ -1051,8 +1406,95 @@
     </main>
   </div>
 
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside
+    class="mobile-drawer"
+    id="mobile-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Document actions"
+    hidden
+  >
+    <div class="drawer-head">
+      <span>Document Actions</span>
+      <button type="button" class="drawer-close" id="drawer-close">Close &times;</button>
+    </div>
+    <a class="drawer-link" href="../"><span>All Versions</span><span>&larr; Hub</span></a>
+    <a class="drawer-link" href="../resume/Aman_Saxena_Resume.pdf"><span>Resume PDF</span><span>&darr; PDF</span></a>
+    <button type="button" class="drawer-link" id="drawer-print"><span>Print / Save PDF</span><span>&#9113;</span></button>
+    <div class="drawer-icons" aria-label="Contact links">
+      <a
+        class="drawer-icon-link"
+        href="mailto:aman.saxena2898@gmail.com"
+        aria-label="Email Aman Saxena"
+        title="aman.saxena2898@gmail.com"
+      >
+        <svg aria-hidden="true"><use href="#ic-mail"/></svg>
+      </a>
+      <a
+        class="drawer-icon-link"
+        href="https://github.com/aman2saxena"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub profile"
+        title="github.com/aman2saxena"
+      >
+        <svg aria-hidden="true"><use href="#ic-github"/></svg>
+      </a>
+    </div>
+    <p class="drawer-toc-label">Contents</p>
+    <div class="drawer-toc" id="drawer-toc"></div>
+  </aside>
+
   <script>
     (() => {
+      const toggleBtn = document.getElementById('drawer-toggle');
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const closeBtn = document.getElementById('drawer-close');
+      const printBtn = document.getElementById('drawer-print');
+      const drawerToc = document.getElementById('drawer-toc');
+      const mainDirList = document.querySelector('.rail-directory .dir-list');
+
+      const setDrawerOpen = (open) => {
+        if (!drawer || !backdrop || !toggleBtn) return;
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        if (open) {
+          drawer.hidden = false;
+          backdrop.hidden = false;
+          requestAnimationFrame(() => drawer.classList.add('is-open'));
+        } else {
+          drawer.classList.remove('is-open');
+          drawer.hidden = true;
+          backdrop.hidden = true;
+        }
+      };
+
+      if (drawerToc && mainDirList) {
+        const clonedList = mainDirList.cloneNode(true);
+        drawerToc.appendChild(clonedList);
+        drawerToc.addEventListener('click', (e) => {
+          if (e.target.closest('a[href^="#"]')) {
+            setDrawerOpen(false);
+          }
+        });
+      }
+
+      toggleBtn?.addEventListener('click', () => {
+        const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+        setDrawerOpen(!isOpen);
+      });
+      closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+      backdrop?.addEventListener('click', () => setDrawerOpen(false));
+      printBtn?.addEventListener('click', () => {
+        setDrawerOpen(false);
+        window.print();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+          setDrawerOpen(false);
+        }
+      });
       // Dynamic GE Healthcare tenure from 02/2023 (Software Intern -> Software Engineer)
       const start = new Date(2023, 1, 1); // Feb 1, 2023
       const now = new Date();
@@ -1069,6 +1511,15 @@
 
       const summaryYrs = document.getElementById('summary-yrs');
       if (summaryYrs) summaryYrs.textContent = String(floorYears);
+
+      // Dynamic SWE tenure from 08/2023 (left bar & cloned drawer TOC)
+      const sweStart = new Date(2023, 7, 1); // Aug 1, 2023
+      const sweRawYears = Math.max(0, (now - sweStart) / (1000 * 60 * 60 * 24 * 365.2425));
+      const sweFloorYears = Math.floor(sweRawYears);
+      const sweText = sweFloorYears >= 1 ? `${sweFloorYears}+y` : `${Math.max(1, Math.round(sweRawYears * 12))}m`;
+      for (const el of document.querySelectorAll('[data-swe-duration]')) {
+        el.textContent = sweText;
+      }
 
       const rail = document.getElementById('rail-directory');
       const kicker = document.getElementById('rail-kicker');
@@ -1097,11 +1548,25 @@
       const links = Array.from(document.querySelectorAll('.dir-list a[href^="#"]'));
       if (!links.length || !('IntersectionObserver' in window)) return;
 
-      const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+      const byId = new Map();
+      for (const a of links) {
+        const id = a.getAttribute('href').slice(1);
+        if (!byId.has(id)) byId.set(id, []);
+        byId.get(id).push(a);
+      }
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const setActive = (id) => {
         for (const a of links) a.classList.remove('is-active');
-        const target = byId.get(id);
-        if (target) target.classList.add('is-active');
+        const targets = byId.get(id) || [];
+        for (const t of targets) t.classList.add('is-active');
+        if (window.innerWidth <= 920 && targets[0]) {
+          targets[0].scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'nearest',
+            inline: 'center',
+          });
+        }
       };
 
       setActive('sec-summary');

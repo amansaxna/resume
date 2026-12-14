@@ -1,7 +1,7 @@
 /**
  * Configurable Environmental Personality, Companion Cameos & Fictional Worlds (Part 6 & Environment E).
- * Strictly contains documented builder artifacts (such as SpendZen's matte-obsidian cube mascot Nomi)
- * and fictional intergalactic environmental world-building. Zero private lifestyle data or invented bio traits.
+ * Strictly contains documented builder artifacts and fictional intergalactic environmental world-building.
+ * Zero private lifestyle data or invented bio traits.
  */
 
 export interface SpaceCompanionCameo {
@@ -36,16 +36,6 @@ export interface FictionalExoplanet {
 
 export const SPACE_COMPANIONS: SpaceCompanionCameo[] = [
   {
-    id: 'nomi-origin',
-    name: 'Nomi (Matte-Obsidian Cube Mascot)',
-    role: 'Zero-Permission Local-First Guardian (from SpendZen)',
-    modelPath: './models/nomi_companion.glb',
-    chapterId: 'identity',
-    worldPosition: [3.2, 0.6, -15.5],
-    scale: 0.75,
-    easterEggNote: 'Nomi guards local-first packets: zero internet permissions granted, zero telemetry leaked.',
-  },
-  {
     id: 'voyager-relay',
     name: 'Deep-Space Telemetry Probe (Voyager Class)',
     role: 'Long-Haul Edge-to-Cloud Signal Relay',
@@ -74,16 +64,6 @@ export const SPACE_COMPANIONS: SpaceCompanionCameo[] = [
     worldPosition: [-3.6, 1.9, -180.5],
     scale: 1.65,
     easterEggNote: 'Maintaining high-gain dish lock at the Aurelia-IX communication dock.',
-  },
-  {
-    id: 'nomi-beyond',
-    name: 'Nomi (SpendZen Mascot)',
-    role: 'Zero-Permission Local-First Design Companion',
-    modelPath: './models/nomi_companion.glb',
-    chapterId: 'beyond',
-    worldPosition: [1.1, -1.0, -157.5],
-    scale: 0.68,
-    easterEggNote: 'Matte-obsidian cube mascot designed for SpendZen, symbolizing zero outbound telemetry and calm local-first software craft.',
   },
 ];
 
@@ -121,7 +101,7 @@ export const FICTIONAL_PLANETS: FictionalExoplanet[] = [
     },
     hasRings: false,
     moonCount: 1,
-    lore: 'Quiet obsidian plateaus beneath perpetual ultraviolet polar auroras where Nomi and EVA probes keep watch.',
+    lore: 'Quiet obsidian plateaus beneath perpetual ultraviolet polar auroras where EVA probes keep watch.',
   },
   {
     id: 'aurelia-ix',

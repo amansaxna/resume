@@ -34,6 +34,7 @@
 }
 
 html {
+  font-size: 75%;
   scroll-behavior: smooth;
   background-color: var(--bg-void);
   color: var(--text-primary);
@@ -563,7 +564,7 @@ body {
 
 .hero-headline {
   margin: 0 0 20px;
-  font-size: clamp(2.65rem, 5.2vw, 4.4rem);
+  font-size: clamp(2.15rem, 3.4vw, 3.1rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -580,7 +581,7 @@ body {
 
 .hero-supporting {
   margin: 0 0 28px;
-  font-size: clamp(1.06rem, 1.45vw, 1.2rem);
+  font-size: clamp(0.95rem, 1.05vw, 1.08rem);
   line-height: 1.62;
   color: var(--text-secondary);
   max-width: 56ch;
@@ -592,13 +593,13 @@ body {
 
 .section-heading {
   margin: 8px 0 16px;
-  font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+  font-size: clamp(1.45rem, 2.0vw, 1.85rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 .heading-xl {
-  font-size: clamp(2.0rem, 3.3vw, 2.85rem);
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
 }
 
 .body-lead {
@@ -1070,6 +1071,9 @@ body {
 }
 
 .tech-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   padding: 4px 10px;
