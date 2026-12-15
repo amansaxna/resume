@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aman Saxena — Systems, Software &amp; Healthcare (v7)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <!-- Exact v5/v4 3D deep-space background + v4 shooting-star streaks -->
+  <canvas id="v7-bg-canvas" aria-hidden="true"></canvas>
+  <svg id="v7-shooting-stars" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="streak-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#55d6d2" stop-opacity="0"/>
+        <stop offset="55%" stop-color="#55d6d2" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#f4f7fb" stop-opacity="0.95"/>
+      </linearGradient>
+    </defs>
+    <line class="warp-streak" x1="180" y1="220" x2="290" y2="250" stroke="url(#streak-grad)" stroke-width="1.4" style="animation-delay:0s"></line>
+    <line class="warp-streak" x1="420" y1="110" x2="540" y2="148" stroke="url(#streak-grad)" stroke-width="1.2" style="animation-delay:2.1s"></line>
+    <line class="warp-streak" x1="1220" y1="420" x2="1360" y2="440" stroke="url(#streak-grad)" stroke-width="1.6" style="animation-delay:4.2s"></line>
+    <line class="warp-streak-up" x1="880" y1="740" x2="1010" y2="710" stroke="url(#streak-grad)" stroke-width="1.3" style="animation-delay:1.3s"></line>
+    <line class="warp-streak-up" x1="80" y1="590" x2="190" y2="560" stroke="url(#streak-grad)" stroke-width="1.2" style="animation-delay:3.6s"></line>
+  </svg>
+  <canvas id="v7-lab-canvas" aria-label="Interactive 3D medical modality model"></canvas>
+
+  <header class="head">
+    <a class="brand" id="head-brand" href="#top-hero">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Aman Saxena</span>
+    </a>
+    <nav class="head-nav" aria-label="Primary">
+      <a href="#top-hero" id="head-home-link" hidden>Home</a>
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#stack">Stack</a>
+      <a href="#about">Timeline</a>
+      <a href="#contact">Contact</a>
+      <button type="button" id="head-quick-summary" class="head-link-btn">CV Brief</button>
+      <a class="head-pill" href="./Aman_Saxena_Resume.pdf">Resume &darr;</a>
+    </nav>
+    <button
+      type="button"
+      class="head-mobile-toggle"
+      id="head-mobile-toggle"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="v7-mobile-drawer"
+    >
+      <span aria-hidden="true">&#9776;</span>
+    </button>
+  </header>
+
+  <div class="v7-drawer-backdrop" id="v7-drawer-backdrop" hidden></div>
+  <aside class="v7-mobile-drawer" id="v7-mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation" hidden>
+    <div class="cs-modal-bar" style="margin-bottom:14px;">
+      <span class="w-kicker">Navigation</span>
+      <button type="button" class="btn btn-ghost" id="v7-drawer-close" style="padding:5px 12px;">Close &times;</button>
+    </div>
+    <nav class="v7-drawer-links" id="v7-drawer-links">
+      <a href="#top-hero" id="drawer-home-link" hidden>Home</a>
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#stack">Stack</a>
+      <a href="#about">Timeline</a>
+      <a href="#contact">Contact</a>
+      <button type="button" id="drawer-quick-summary">CV Brief</button>
+      <a href="./Aman_Saxena_Resume.pdf">Resume &darr;</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- Hero -->
+    <section class="wrap hero" id="top-hero" aria-labelledby="hero-title">
+      <a class="cs-back" href="../">&larr; All portfolio versions</a>
+      <p class="hero-eyebrow" id="hero-eyebrow">
+        <span>AMAN SAXENA</span>
+        <span class="dot-sep">&middot;</span>
+        <span class="eyebrow-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.001 24C5.385 24 0 18.647 0 11.999 0 5.385 5.385 0 12.001 0 18.614 0 24 5.385 24 11.999 24 18.647 18.614 24 12.001 24zm0-23.436C5.684.564.565 5.685.565 12c0 6.316 5.12 11.435 11.436 11.435 6.315 0 11.434-5.119 11.434-11.435C23.434 5.717 18.316.564 12.001.564zM22.169 15.42l-.062.013-.034-.043c.002-.019.403-1.202.4-2.56-.005-1.463-.599-2.36-1.363-2.36-.465 0-.798.334-.798.831 0 .898 1.097.964 1.097 2.926 0 .798-.166 1.561-.432 2.393-1.23 4.154-5.153 6.082-8.975 6.082-1.763 0-3.014-.361-3.387-.529-.015-.008-.028-.037-.016-.066l.048-.034c.151.06 1.226.397 2.556.397 1.463 0 2.327-.598 2.327-1.33a.823.823 0 0 0-.832-.829c-.898 0-.964 1.13-2.892 1.13-.831 0-1.561-.166-2.427-.432-4.122-1.263-6.087-5.154-6.084-9.01.002-1.878.527-3.372.536-3.388l.059-.01.035.043c-.049.155-.398 1.228-.398 2.556 0 1.463.598 2.327 1.362 2.327a.789.789 0 0 0 .799-.798c0-.898-1.098-.997-1.098-2.925 0-.831.167-1.562.432-2.426 1.265-4.12 5.154-6.052 8.977-6.081 1.776-.013 3.331.518 3.39.565l.011.06-.044.033c-.018-.002-1.029-.425-2.559-.425-1.429-.001-2.327.598-2.327 1.363 0 .432.333.798.831.798.898 0 .964-1.097 2.892-1.097.831 0 1.562.166 2.427.432 4.156 1.261 6.05 5.185 6.084 8.974.018 1.941-.529 3.41-.535 3.42zm-5.715-2.855c-1.13 0-1.995.832-1.995 1.828 0 .831.498 1.495 1.164 1.495.233 0 .465-.133.465-.432 0-.431-.573-.537-.528-1.184.028-.427.43-.711.828-.711.798 0 1.171.774 1.171 1.57-.034 1.23-.938 2.086-2.001 2.086-1.398 0-2.293-1.33-2.293-2.759 0-2.128 1.396-2.959 2.127-3.158.008-.001 1.911.34 1.852-.499-.026-.369-.575-.511-.974-.527-.441-.017-.885.142-.885.142-.233-.117-.393-.346-.492-.611 1.363-1.03 2.326-2.027 2.326-3.158 0-.598-.4-1.131-1.164-1.131-1.363 0-2.394 1.729-2.394 3.291 0 .266 0 .532.067.766-.865.631-1.507 1.023-2.671 1.721 0-.146.031-.521.128-1.008.399-.432.946-1.079.946-1.578 0-.233-.132-.432-.4-.432-.664 0-1.164.998-1.296 1.695-.3.366-.897.832-1.397.832-.399 0-.531-.366-.566-.498 1.263-.432 2.826-2.162 2.826-3.724 0-.333-.133-1.064-1.13-1.064-1.496 0-2.759 2.228-2.759 3.955-.532 0-.731-.565-.731-.996 0-.432.166-.865.166-.997 0-.134-.067-.3-.266-.3-.499 0-.798.664-.798 1.429.034 1.064.732 1.729 1.663 1.795.132.632.698 1.23 1.396 1.23.432 0 .964-.133 1.33-.465-.034.233-.067.431-.1.631-1.463.765-2.527 1.297-3.491 2.161-.762.698-1.195 1.628-1.195 2.359 0 .997.632 1.928 1.928 1.928 1.529 0 2.693-1.23 3.257-2.925.267-.798.373-1.958.44-3.022 1.529-.864 2.254-1.364 3.051-1.931.099.166.2.3.334.399-.699.366-2.36 1.397-2.36 3.823 0 1.729 1.164 3.656 3.457 3.656 1.895 0 3.191-1.562 3.191-3.057 0-1.362-.765-2.625-2.227-2.625zm-9.141 4.653c-.498.023-.83-.296-.83-.827 0-1.429 1.981-2.793 3.477-3.526-.266 1.996-.939 4.275-2.647 4.353zM8.41 9.374c0-1.097 1.082-3.182 1.745-2.962.781.26-.648 2.364-1.745 2.962zm6.283-.499c0-1.362.923-2.688 1.427-2.436.574.287-.43 1.572-1.427 2.436z"/>
+          </svg>
+          <span><span id="eyebrow-yrs">3+</span> YRS @ GE HEALTHCARE</span>
+        </span>
+        <span class="dot-sep">&middot;</span>
+        <span class="eyebrow-badge">
+          <img src="./icons/bits.svg" width="17" height="17" alt="" aria-hidden="true" style="border-radius:2px;" />
+          <span>M.ENGG. CS, BITS PILANI</span>
+        </span>
+        <span class="dot-sep">&middot;</span>
+        <span>BENGALURU</span>
+      </p>
+
+      <h1 class="cs-title" id="hero-title">
+        Building at the intersection of <span class="serif">software</span>, systems and healthcare.
+      </h1>
+
+      <p class="cs-lead">
+        Full Stack Software Engineer specializing in distributed medical imaging platforms, device-to-cloud connectivity, developer enablement portals, and local-first software.
+      </p>
+
+      <div class="cs-meta">
+        <div class="cs-mi"><p class="l">Role</p><p class="v">Software Engineer, GE Healthcare</p></div>
+        <div class="cs-mi"><p class="l">Education</p><p class="v">M.Engg. CS, BITS Pilani (8.7 CGPA)</p></div>
+        <div class="cs-mi"><p class="l">Tenure</p><p class="v" id="v7-tenure">02/2023 &ndash; Present (3+ yrs)</p></div>
+      </div>
+
+      <button type="button" class="scroll-cue" id="scroll-cue-btn" aria-label="Scroll to explore work experience">
+        <svg class="scroll-cue-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <path id="cue-circle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+          </defs>
+          <text>
+            <textPath href="#cue-circle" startOffset="0%">SCROLL TO EXPLORE &bull; SCROLL TO EXPLORE &bull; </textPath>
+          </text>
+        </svg>
+        <span class="scroll-cue-arrow" aria-hidden="true">&darr;</span>
+      </button>
+    </section>
+
+    <!-- Work Experience (Scroll-driven Horizontal Left-to-Right + v5 3D Modality Preview + Awards) -->
+    <section class="scroll-showcase-section" id="work" aria-labelledby="work-lbl">
+      <div class="scroll-track" id="work-scroll-track">
+        <div class="sticky-frame wrap">
+          <div class="sec-head">
+            <p class="sec-lbl" id="work-lbl">Work Experience</p>
+            <div class="sec-copy">
+              <p>Engineering platforms delivered at GE Healthcare—scroll through each workstream left to right, inspect its 3D modality, or open the interactive 3D Lab.</p>
+            </div>
+          </div>
+
+          <div class="w-stage" aria-live="polite">
+            <div>
+              <div class="w-top">
+                <span class="w-kicker" id="w-kicker">GE Healthcare</span>
+                <span class="w-count" id="w-count">01 / 04</span>
+              </div>
+              <h2 class="w-title" id="w-title">Ultrasound Cloud Platform</h2>
+              <p class="w-meta" id="w-meta"></p>
+              <p class="w-platform" id="w-platform"></p>
+              <p class="w-line" id="w-line"></p>
+              <div class="w-tags" id="w-tags"></div>
+              <div class="w-actions">
+                <button type="button" class="btn btn-solid" id="w-open-btn">Know more &rarr;</button>
+              </div>
+            </div>
+
+            <div class="w-frame w-frame-3d">
+              <div class="w-3d-hud">
+                <span id="w-3d-badge">3D MODALITY // ULTRASOUND</span>
+                <span>DRAG TO ORBIT</span>
+              </div>
+              <div id="work-3d-slot" class="w-3d-slot"></div>
+              <button type="button" class="w-3d-lab-btn" id="w-lab-btn">Open 3D Lab &#9670;</button>
+            </div>
+          </div>
+
+          <div class="w-rail-bar">
+            <ol class="w-index" id="w-index" aria-label="Work experience sections"></ol>
+            <div class="w-arrows">
+              <button type="button" class="w-arrow" id="w-prev" aria-label="Previous work section">&larr;</button>
+              <button type="button" class="w-arrow" id="w-next" aria-label="Next work section">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated EEDP Section (docs/design.md .sec-head + .cs-num hairline strip) -->
+      <div class="wrap eedp-block">
+        <div class="sec-head">
+          <p class="sec-lbl">EEDP Graduate</p>
+          <div>
+            <div class="sec-copy">
+              <p>I graduated from GE HealthCare&rsquo;s <strong>Edison Engineering Development Program (EEDP)</strong>&mdash;a rotational engineering leadership track pairing R&amp;D assignments with formal technical coursework and senior mentorship.</p>
+            </div>
+            <div class="cs-num" style="margin-top:32px;">
+              <div>
+                <b>Modalities</b>
+                <span>Trained and shipped across Ultrasound connectivity, PET-CT microservices, CT security, and clinical data platforms.</span>
+              </div>
+              <div>
+                <b>Technical Rigor</b>
+                <span>Structured coursework in systems design, medical-device software quality, and cloud-to-edge engineering.</span>
+              </div>
+              <div>
+                <b>Leadership</b>
+                <span>Mentored by senior technical leaders while co-leading LUMOS, Pulse Point, and global Edison cohorts.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Awards & Recognition (Unboxed 1px Hairline Editorial Ledger) -->
+      <div class="wrap awards-block">
+        <div class="sec-head">
+          <p class="sec-lbl">Awards &amp; Recognition</p>
+          <div class="awards-ledger" id="awards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part-Time Projects (Separate Nav + Why Created + Horizontal Left-to-Right) -->
+    <section class="scroll-showcase-section" id="projects" aria-labelledby="proj-lbl">
+      <div class="scroll-track" id="proj-scroll-track">
+        <div class="sticky-frame wrap">
+          <div class="sec-head">
+            <p class="sec-lbl" id="proj-lbl">Part-Time Projects</p>
+            <div class="sec-copy">
+              <p>Other than work, I love solving everyday problems—streamlining tools for improved developer flows and personal life.</p>
+            </div>
+          </div>
+
+          <div class="w-stage" aria-live="polite">
+            <div>
+              <div class="w-top">
+                <span class="w-kicker" id="p-kicker">Part-Time Build</span>
+                <span class="w-count" id="p-count">01 / 04</span>
+              </div>
+              <h2 class="w-title" id="p-title">SpendZen</h2>
+              <p class="w-meta" id="p-meta"></p>
+              <p class="w-platform" id="p-platform"></p>
+              <div class="why-box" id="p-why"></div>
+              <p class="w-line" id="p-line"></p>
+              <div class="w-tags" id="p-tags"></div>
+              <div class="w-actions">
+                <button type="button" class="btn btn-solid" id="p-open-btn">Know more &rarr;</button>
+                <a class="btn btn-ghost" id="p-ext-link" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub &nearr;</a>
+                <a class="btn btn-ghost" id="p-live-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Live Deck &nearr;</a>
+              </div>
+            </div>
+
+            <div class="w-frame" id="p-frame"></div>
+          </div>
+
+          <div class="w-rail-bar">
+            <ol class="w-index" id="p-index" aria-label="Part-time projects"></ol>
+            <div class="w-arrows">
+              <button type="button" class="w-arrow" id="p-prev" aria-label="Previous project">&larr;</button>
+              <button type="button" class="w-arrow" id="p-next" aria-label="Next project">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Breadth & Stack (Scroll-Driven Left-to-Right 5-Layer Explorer) -->
+    <section class="scroll-showcase-section" id="stack" aria-labelledby="stack-lbl">
+      <div class="scroll-track" id="stack-scroll-track">
+        <div class="sticky-frame wrap">
+          <div class="sec-head">
+            <p class="sec-lbl" id="stack-lbl">Technical Breadth &amp; Stack</p>
+            <div class="sec-copy">
+              <p>With my work experience, I got to work across a diverse tech stack—enabling deep technical breadth across systems engineering and the medical domain.</p>
+              <p>Scroll through all five architectural layers—from Windows COM/C++ and Linux SLES service consoles to Java microservices, web frontends, and agentic AI workflows.</p>
+            </div>
+          </div>
+
+          <div class="stack-shell">
+            <div class="stack-layers" id="stack-layers" role="tablist" aria-label="Architecture layers"></div>
+            <div class="stack-detail" id="stack-detail"></div>
+          </div>
+
+          <div class="w-rail-bar">
+            <span class="w-count" id="stack-count">01 / 05</span>
+            <div class="w-arrows">
+              <button type="button" class="w-arrow" id="stack-prev" aria-label="Previous stack layer">&larr;</button>
+              <button type="button" class="w-arrow" id="stack-next" aria-label="Next stack layer">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience & Education Summary (Bulleted Subsections) -->
+    <section class="wrap cs-sec" id="about" aria-labelledby="about-lbl">
+      <div class="sec-head">
+        <p class="sec-lbl" id="about-lbl">Experience &amp; Education</p>
+        <div class="sec-copy">
+          <p>Timeline across GE Healthcare, BITS Pilani, and SRM Institute of Science and Technology.</p>
+        </div>
+      </div>
+
+      <div class="exp-grid">
+        <article class="exp-row">
+          <div class="exp-head">
+            <h3 class="exp-role">Software Engineer &amp; EEDP Graduate / Specialist</h3>
+            <p class="exp-date">08/2023 &ndash; PRESENT &middot; <span data-ge-yrs-label>3+</span> YRS TOTAL @ GE</p>
+            <p class="exp-org">GE Healthcare &middot; Bengaluru, India</p>
+          </div>
+          <ul class="exp-bullets">
+            <li><strong>Ultrasound Edge-to-Cloud (30+ Repos):</strong> Engineered Windows/COM/.NET/C++ device services, distributed state machines, PKI lifecycle, async cloud uploads, and standardized GitLab CI/CD &amp; AI workflows across 30+ repositories.</li>
+            <li><strong>LUMOS Internal Developer Portal (Co-Lead):</strong> Co-led architecture and rollout across 2 major releases and 3 programs (weeks &rarr; minutes setup, DORA &amp; SPACE dashboards; Ultra Hack 2023 Special Mention; GE Tech Mela 2025).</li>
+            <li><strong>PET-CT Microservices &amp; Physics Tooling:</strong> Migrated C++ modules to Java/Spring Boot, built an Angular 17 DICOMweb (QIDO &rarr; WADO &rarr; STOW) editor, and shipped offline SLES Python 3 sinogram calibration packages with Physics.</li>
+            <li><strong>CT Security, Clinical Lakehouse &amp; Pulse Point:</strong> Delivered on-scanner CT security alerts, Azure/Databricks/Rhapsody/CloverLeaf clinical data pipelines, and Pulse Point (powering 3+ enterprise hackathons).</li>
+          </ul>
+          <div class="w-tags exp-tags" data-exp-tags="C#,.NET,C++,Java,Spring Boot,Python,FastAPI,Angular,SvelteKit,GenAI & MCP"></div>
+        </article>
+
+        <article class="exp-row">
+          <div class="exp-head">
+            <h3 class="exp-role">Software Intern</h3>
+            <p class="exp-date">02/2023 &ndash; 07/2023 &middot; 6 MOS</p>
+            <p class="exp-org">GE Healthcare &middot; Bengaluru, India</p>
+          </div>
+          <ul class="exp-bullets">
+            <li><strong>Performance &amp; SUSE Test-Beds:</strong> Conducted product performance benchmarking and established dedicated SUSE Linux release test environments.</li>
+            <li><strong>Frontend &amp; BDD Automation:</strong> Built responsive Angular UI components and resolved defects within a Jenkins CI/CD pipeline integrated with Cucumber BDD.</li>
+          </ul>
+          <div class="w-tags exp-tags" data-exp-tags="Angular,Linux,Jenkins,Docker,BDD"></div>
+        </article>
+
+        <article class="exp-row">
+          <div class="exp-head">
+            <h3 class="exp-role">Master of Engineering (M.Engg.), Computer Science</h3>
+            <p class="exp-date">2021 &ndash; 2023 &middot; CGPA: 8.7</p>
+            <p class="exp-org">BITS Pilani, Hyderabad</p>
+          </div>
+          <ul class="exp-bullets">
+            <li><strong>Teaching Assistantships &amp; Service:</strong> Served as Teaching Assistant in Cryptography and Natural Language Processing; volunteered on the Student-Faculty Council.</li>
+          </ul>
+          <div class="w-tags exp-tags" data-exp-tags="CGPA 8.7,Cryptography,Natural Language Processing,Student-Faculty Council"></div>
+        </article>
+
+        <article class="exp-row">
+          <div class="exp-head">
+            <h3 class="exp-role">Bachelor of Technology (B.Tech.), Computer Science &amp; Technology</h3>
+            <p class="exp-date">2016 &ndash; 2020</p>
+            <p class="exp-org">SRM Institute of Science and Technology</p>
+          </div>
+          <ul class="exp-bullets">
+            <li><strong>CS Foundations:</strong> Data Structures, Algorithm, Networks, Database Management Systems, Operating System, and Cryptography.</li>
+          </ul>
+          <div class="w-tags exp-tags" data-exp-tags="Data Structures,Algorithms,Networks,DBMS,Operating Systems,Cryptography"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Closing Contact & Resume Section (Combined v5 + v2/v3) -->
+    <footer class="wrap foot-pool" id="contact" aria-labelledby="contact-title">
+      <div class="contact-split">
+        <div class="contact-left">
+          <p class="sec-lbl" style="margin-bottom:12px;">DIRECT CONTACT &amp; RESUME</p>
+          <h2 class="contact-headline" id="contact-title">
+            Have something <span class="serif">interesting to build?</span>
+          </h2>
+          <p class="contact-copy" style="margin-bottom:12px;">
+            I&rsquo;m based in Bengaluru and always glad to talk shop&mdash;whether it&rsquo;s AI software engineering, RAG &amp; eval harnesses, local-first mobile builds, or full-stack systems.
+          </p>
+          <p class="contact-copy">
+            Open to <strong>AI Engineer</strong>, <strong>Forward-Deployed Engineer</strong>, <strong>Senior Full-Stack Developer</strong>, and <strong>Full-Stack Lead</strong> roles.
+          </p>
+          <div class="contact-actions">
+            <a class="btn btn-solid" href="./Aman_Saxena_Resume.pdf" download="Aman_Saxena_Resume.pdf">Download Resume (PDF)</a>
+            <button type="button" class="btn btn-ghost" id="copy-email-btn">Copy: aman.saxena2898@gmail.com</button>
+            <a class="btn btn-ghost" href="mailto:aman.saxena2898@gmail.com">Send Email</a>
+          </div>
+        </div>
+
+        <div class="contact-cards">
+          <a class="contact-card" href="mailto:aman.saxena2898@gmail.com">
+            <div>
+              <span class="contact-card-lbl">EMAIL</span>
+              <span class="contact-card-val">aman.saxena2898@gmail.com</span>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:var(--teal);flex-shrink:0;">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13Zm2.5-.5a.5.5 0 0 0-.5.5v.38l8 5.33 8-5.33V5.5a.5.5 0 0 0-.5-.5h-15Zm15.5 3.28-7.45 4.97a1 1 0 0 1-1.1 0L4 8.28V18.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V8.28Z"/>
+            </svg>
+          </a>
+          <a class="contact-card" href="https://github.com/aman2saxena" target="_blank" rel="noopener noreferrer">
+            <div>
+              <span class="contact-card-lbl">GITHUB</span>
+              <span class="contact-card-val">aman2saxena &middot; amansaxna</span>
+            </div>
+            <span id="contact-gh-icon" aria-hidden="true"></span>
+          </a>
+          <div class="contact-card">
+            <div>
+              <span class="contact-card-lbl">LOCATION</span>
+              <span class="contact-card-val">Bengaluru, India</span>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="color:var(--ink-70);flex-shrink:0;">
+              <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-footer-bar">
+        <div class="contact-ext-links">
+          <a href="https://github.com/aman2saxena" target="_blank" rel="noopener noreferrer">GitHub (@aman2saxena) &nearr;</a>
+          <a href="https://github.com/amansaxna" target="_blank" rel="noopener noreferrer">GitHub (@amansaxna) &nearr;</a>
+          <button type="button" id="open-resume-summary-btn">Quick CV Summary</button>
+          <button type="button" id="footer-credits-btn">3D Asset Licenses</button>
+        </div>
+        <p class="quiet-loop-caption">Infinite orbit active &middot; Keep scrolling to return to the top &darr;</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Vertical Deep-Dive Modal -->
+  <div class="cs-modal" id="cs-modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
+    <div class="cs-modal-inner">
+      <div class="cs-modal-bar">
+        <button type="button" class="cs-back" id="m-close-top" style="margin:0;">&larr; Back</button>
+        <span class="w-kicker" id="m-kicker">Deep Dive</span>
+        <button type="button" class="btn btn-ghost" id="m-close-btn" style="padding:6px 14px;">Close &times;</button>
+      </div>
+      <div id="m-body"></div>
+    </div>
+  </div>
+
+  <!-- Interactive 3D Clinical Lab Modal (Opened ONLY from Work Experience / Monograph) -->
+  <div class="lab-modal" id="lab-modal" role="dialog" aria-modal="true" aria-label="3D Clinical Lab" hidden>
+    <div class="lab-modal-bar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="w-kicker" id="lab-modal-title">3D Clinical Lab</span>
+        <div class="lab-mod-pills" id="lab-modal-pills">
+          <button type="button" class="lab-tab" data-mod="ultrasound">Ultrasound</button>
+          <button type="button" class="lab-tab" data-mod="pet-ct">PET-CT</button>
+          <button type="button" class="lab-tab" data-mod="ct">CT Scanner</button>
+          <button type="button" class="lab-tab" data-mod="mr">MRI</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="lab-close-btn" style="padding:6px 14px;">Exit 3D Lab &times;</button>
+    </div>
+
+    <div class="lab-modal-stage" id="lab-modal-stage"></div>
+
+    <div class="lab-modal-controls">
+      <button type="button" class="btn btn-ghost" id="lab-scan-btn">Trigger Scan Wave</button>
+      <button type="button" class="btn btn-ghost" id="lab-cutaway-btn">MRI Cutaway</button>
+      <button type="button" class="btn btn-ghost" id="lab-vol-btn">MRI Volumetric Slice</button>
+      <button type="button" class="btn btn-ghost" id="lab-reset-btn">Reset View</button>
+    </div>
+  </div>
+
+  <!-- Quick CV Summary Dialog (from v5) -->
+  <dialog id="resume-dialog" class="v7-dialog" aria-labelledby="resume-dialog-title">
+    <div class="v7-dialog-shell">
+      <div class="cs-modal-bar">
+        <div>
+          <span class="w-kicker">CURRICULUM VITAE // EXECUTIVE BRIEF</span>
+          <h2 id="resume-dialog-title" style="font-size:1.5rem;margin-top:4px;">Aman Saxena &mdash; Engineering Resume</h2>
+          <p style="font-size:0.88rem;color:var(--ink-70);margin-top:4px;">Software Engineer (3+ Yrs @ GE Healthcare, EEDP) &middot; M.Engg. CS, BITS Pilani (8.7 CGPA)</p>
+        </div>
+        <button type="button" class="btn btn-ghost" data-close-dialog="resume-dialog" style="padding:6px 14px;">Close [Esc]</button>
+      </div>
+      <div class="resume-summary-grid">
+        <div class="resume-block">
+          <span class="w-kicker">CORE EXPERIENCE</span>
+          <p style="margin:8px 0;"><strong>GE Healthcare (08/2023 &ndash; Present, Intern 02/2023 &ndash; 07/2023)</strong></p>
+          <ul class="exp-bullets">
+            <li><strong>Ultrasound Edge-to-Cloud:</strong> Windows/COM/.NET/C++ services, PKI lifecycle, async uploads, 30+ repo GitLab CI/CD &amp; AI standardization.</li>
+            <li><strong>LUMOS IDP (Co-Lead):</strong> 2 releases, 3 programs, weeks &rarr; minutes provisioning, DORA &amp; SPACE analytics.</li>
+            <li><strong>PET-CT Migration:</strong> C++ &rarr; Java/Spring Boot microservices, Angular 17 DICOMweb editor, offline SLES Python 3 calibration with Physics.</li>
+            <li><strong>CT &amp; Data:</strong> On-scanner CT security alerts, Azure/Databricks/Rhapsody/CloverLeaf pipelines, Pulse Point (3+ hackathons).</li>
+          </ul>
+        </div>
+        <div class="resume-block">
+          <span class="w-kicker">EDUCATION &amp; RECOGNITION</span>
+          <ul class="exp-bullets" style="margin-top:10px;">
+            <li><strong>M.Engg. Computer Science:</strong> BITS Pilani, Hyderabad (2021 &ndash; 2023, CGPA 8.7; TA in Cryptography &amp; NLP).</li>
+            <li><strong>B.Tech. CS &amp; Technology:</strong> SRM Institute of Science and Technology (2016 &ndash; 2020).</li>
+            <li><strong>Awards:</strong> Ultra Hack 2023 Special Mention (LUMOS), Ultra Hack 2nd Runner-Up (Power BI Analytics), GE Tech Mela 2025.</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);">
+        <a href="./Aman_Saxena_Resume.pdf" target="_blank" rel="noopener" class="btn btn-solid">Open Printable PDF &nearr;</a>
+        <a href="./Aman_Saxena_Resume.pdf" download="Aman_Saxena_Resume.pdf" class="btn btn-ghost">Download PDF File</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3D Asset Licenses & Interactive Inspector Dialog -->
+  <dialog id="credits-dialog" class="v7-dialog" aria-labelledby="credits-dialog-title">
+    <div class="v7-dialog-shell">
+      <div class="cs-modal-bar">
+        <div>
+          <span class="w-kicker">LOCAL GLB ASSET PIPELINE</span>
+          <h2 id="credits-dialog-title" style="font-size:1.2rem;margin-top:4px;">3D Asset Manifest &amp; Interactive Viewer</h2>
+          <p style="font-size:0.84rem;color:var(--ink-70);margin-top:4px;">Select any `.glb` asset below to inspect, orbit, and zoom in 3D.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" data-close-dialog="credits-dialog" style="padding:6px 14px;">Close [Esc]</button>
+      </div>
+
+      <div class="credits-viewer-box">
+        <div class="w-3d-hud">
+          <span id="credits-hud-model">ASTEROID_RQ36.GLB</span>
+          <span>DRAG TO ORBIT &middot; SCROLL TO ZOOM</span>
+        </div>
+        <canvas id="credits-3d-canvas" aria-label="Interactive 3D asset viewer"></canvas>
+        <div class="credits-viewer-controls">
+          <button type="button" class="lab-tab is-active" id="credits-spin-btn">Auto-Rotate: On</button>
+          <button type="button" class="lab-tab" id="credits-reset-btn">Reset View</button>
+        </div>
+      </div>
+
+      <div class="credits-table-wrap">
+        <table class="credits-table">
+          <thead>
+            <tr>
+              <th>Model (.glb)</th>
+              <th>Scene Role</th>
+              <th>Creator / Source</th>
+              <th>License</th>
+              <th>Preview</th>
+            </tr>
+          </thead>
+          <tbody id="credits-tbody">
+            <tr data-glb="./models/asteroid_rq36.glb" class="is-selected">
+              <td><code>asteroid_rq36.glb</code></td>
+              <td>Asteroid Belt Fly-bys</td>
+              <td>NASA 3D Resources (101955 Bennu)</td>
+              <td>NASA Public Domain</td>
+              <td><button type="button" class="lab-tab is-active">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/voyager_probe.glb">
+              <td><code>voyager_probe.glb</code></td>
+              <td>Telemetry Relay Cameo</td>
+              <td>NASA / JPL-Caltech 3D Resources</td>
+              <td>NASA Public Domain</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/astronaut_cameo.glb">
+              <td><code>astronaut_cameo.glb</code></td>
+              <td>EVA Observer Cameo</td>
+              <td>NASA 3D Resources (Extravehicular Unit)</td>
+              <td>NASA Public Domain</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/juno_probe.glb">
+              <td><code>juno_probe.glb</code></td>
+              <td>Deep-Space Relay Cameo</td>
+              <td>NASA / JPL-Caltech 3D Resources</td>
+              <td>NASA Public Domain</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/ultrasound_cart.glb">
+              <td><code>ultrasound_cart.glb</code></td>
+              <td>3D Clinical Lab: Ultrasound</td>
+              <td>Original Custom CAD Assembly</td>
+              <td>First-Party (MIT/CC0)</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/pet_ct_scanner.glb">
+              <td><code>pet_ct_scanner.glb</code></td>
+              <td>3D Clinical Lab: PET-CT</td>
+              <td>Original Custom CAD Assembly</td>
+              <td>First-Party (MIT/CC0)</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/ct_scanner.glb">
+              <td><code>ct_scanner.glb</code></td>
+              <td>3D Clinical Lab: CT Scanner</td>
+              <td>Original Custom CAD Assembly</td>
+              <td>First-Party (MIT/CC0)</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+            <tr data-glb="./models/mri_scanner.glb">
+              <td><code>mri_scanner.glb</code></td>
+              <td>3D Clinical Lab: MRI Bore</td>
+              <td>Original Custom CAD Assembly</td>
+              <td>First-Party (MIT/CC0)</td>
+              <td><button type="button" class="lab-tab">View 3D</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;font-size:0.78rem;color:var(--ink-45);line-height:1.5;">
+        Planetary probe, EVA suit, and asteroid models courtesy of NASA / JPL-Caltech 3D Resources (Public Domain). Medical imaging assemblies are generic, non-branded educational representations.
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

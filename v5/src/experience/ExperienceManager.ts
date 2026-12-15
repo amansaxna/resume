@@ -233,11 +233,6 @@ export class ExperienceManager {
     const showHealthcare = inLab || (loopT >= 0.28 && loopT <= 0.43);
     this.healthcareTrack.root.visible = showHealthcare;
 
-    // Fleet Corridor & Distant Horizon Mechas: Chapters 05-06 (~0.444..0.555), strictly hidden during Chapter 04 Healthcare!
-    const showFleet = !inLab && loopT >= 0.39 && loopT <= 0.65;
-    this.cosmic.fleetGroup.visible = showFleet;
-    this.cosmic.mechaGroup.visible = showFleet;
-
     // Exoplanets (Vespera Prime, Kaelen Reach, Aurelia-IX): Chapters 07-09 (~0.667..0.889)
     const showPlanets = !inLab && loopT >= 0.60 && loopT <= 0.95;
     this.cosmic.planetsGroup.visible = showPlanets;

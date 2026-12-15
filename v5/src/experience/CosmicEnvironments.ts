@@ -3,7 +3,6 @@ import { FICTIONAL_PLANETS, SPACE_COMPANIONS, type FictionalExoplanet } from '..
 import type { AssetManager } from './AssetManager';
 import {
   createTSLAtmosphereMaterial,
-  createTSLEnergyFlowMaterial,
   createTSLStarfieldMaterial,
 } from './TSLMaterials';
 
@@ -14,24 +13,6 @@ interface AsteroidInstanceState {
   orbitSpeed: number;
   scale: THREE.Vector3;
   phase: number;
-}
-
-interface FleetShipState {
-  mesh: THREE.Object3D;
-  trail: THREE.Mesh;
-  origin: THREE.Vector3;
-  direction: THREE.Vector3;
-  speed: number;
-  cycleDuration: number;
-  phaseOffset: number;
-}
-
-interface MechaActor {
-  root: THREE.Object3D;
-  torso: THREE.Object3D | null;
-  armRight: THREE.Object3D | null;
-  armLeft: THREE.Object3D | null;
-  head: THREE.Object3D | null;
 }
 
 interface PlanetActor {
@@ -48,8 +29,6 @@ export class CosmicEnvironments {
   public readonly heroGroup = new THREE.Group();
   public readonly galaxyBackdropGroup = new THREE.Group();
   public readonly asteroidBeltGroup = new THREE.Group();
-  public readonly mechaGroup = new THREE.Group();
-  public readonly fleetGroup = new THREE.Group();
   public readonly planetsGroup = new THREE.Group();
 
   private assets: AssetManager;
@@ -64,17 +43,6 @@ export class CosmicEnvironments {
   private beltNavigatorShip: THREE.Object3D | null = null;
   private beltLoaded = false;
 
-  private mechaA: MechaActor | null = null;
-  private mechaB: MechaActor | null = null;
-  private mechaImpactLight: THREE.PointLight | null = null;
-  private mechaImpactHalo: THREE.Mesh | null = null;
-  private mechaLoaded = false;
-
-  private fleetShips: FleetShipState[] = [];
-  private boltInstanced: THREE.InstancedMesh | null = null;
-  private boltSeeds: { start: THREE.Vector3; vel: THREE.Vector3; phase: number }[] = [];
-  private fleetLoaded = false;
-
   private planetActors: PlanetActor[] = [];
   private companionActors: { obj: THREE.Object3D; baseY: number; phase: number; chapterId: string }[] = [];
   private loadedCompanions = new Set<string>();
@@ -88,8 +56,6 @@ export class CosmicEnvironments {
     this.root.add(this.galaxyBackdropGroup);
     this.root.add(this.heroGroup);
     this.root.add(this.asteroidBeltGroup);
-    this.root.add(this.mechaGroup);
-    this.root.add(this.fleetGroup);
     this.root.add(this.planetsGroup);
   }
 
@@ -269,129 +235,6 @@ export class CosmicEnvironments {
       this.asteroidBeltGroup.add(ship);
     } catch {
       // Optional
-    }
-  }
-
-  private async ensureMechaEncounter(): Promise<void> {
-    if (this.mechaLoaded) return;
-    this.mechaLoaded = true;
-
-    // Placed far in the deep-space horizon vista between Chapters 05 & 06 (never sitting on top of Chapter 04's clinical scanners!)
-    this.mechaGroup.position.set(-11.8, 3.4, -98.5);
-
-    try {
-      const gltf = await this.assets.loadGLB('./models/mecha_sentinel.glb', 'Mecha Sentinel');
-      const buildActor = (x: number, rotY: number, scale: number): MechaActor => {
-        const clone = gltf.scene.clone(true);
-        clone.position.set(x, 0, 0);
-        clone.rotation.y = rotY;
-        clone.scale.setScalar(scale);
-        this.mechaGroup.add(clone);
-        return {
-          root: clone,
-          torso: clone.getObjectByName('Mecha_Torso') ?? null,
-          armRight: clone.getObjectByName('Mecha_ArmRight') ?? null,
-          armLeft: clone.getObjectByName('Mecha_ArmLeft') ?? null,
-          head: clone.getObjectByName('Mecha_Head') ?? null,
-        };
-      };
-
-      this.mechaA = buildActor(-2.0, Math.PI * 0.42, 1.15);
-      this.mechaB = buildActor(2.0, -Math.PI * 0.48, 1.15);
-
-      this.mechaImpactLight = new THREE.PointLight(0x8b88ff, 0, 18, 1.5);
-      this.mechaImpactLight.position.set(0, 2.0, 0.2);
-      this.mechaGroup.add(this.mechaImpactLight);
-
-      const haloGeo = new THREE.SphereGeometry(0.38, 16, 16);
-      const haloMat = new THREE.MeshBasicMaterial({
-        color: 0x7ef3ef,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      this.mechaImpactHalo = new THREE.Mesh(haloGeo, haloMat);
-      this.mechaImpactHalo.position.set(0, 2.0, 0.2);
-      this.mechaGroup.add(this.mechaImpactHalo);
-    } catch (err) {
-      console.warn('[CosmicEnvironments] Mecha encounter load skipped:', err);
-    }
-  }
-
-  private async ensureSpaceshipWar(): Promise<void> {
-    if (this.fleetLoaded) return;
-    this.fleetLoaded = true;
-
-    try {
-      const gltf = await this.assets.loadGLB('./models/starship_interceptor.glb', 'Fleet Interceptor');
-      const trailGeo = new THREE.CylinderGeometry(0.015, 0.085, 3.8, 10, 1, true);
-      trailGeo.rotateX(Math.PI * 0.5);
-      const trailMat = createTSLEnergyFlowMaterial(0x55d6d2, 0x7c7aff, this.supportsNodes);
-
-      const lanes: { origin: [number, number, number]; dir: [number, number, number]; speed: number; dur: number; scale: number }[] = [
-        { origin: [-14, 3.2, -84], dir: [1.0, -0.08, -0.25], speed: 5.4, dur: 6.2, scale: 0.65 },
-        { origin: [14, -1.8, -89], dir: [-1.0, 0.12, -0.18], speed: 6.1, dur: 5.8, scale: 0.58 },
-        { origin: [-13, -2.5, -97], dir: [0.95, 0.16, -0.32], speed: 5.8, dur: 6.5, scale: 0.72 },
-        { origin: [13, 3.8, -106], dir: [-0.92, -0.14, -0.22], speed: 6.4, dur: 5.5, scale: 0.62 },
-        { origin: [-12, 1.4, -114], dir: [0.96, 0.05, -0.28], speed: 5.2, dur: 6.4, scale: 0.55 },
-      ];
-
-      lanes.forEach((lane, idx) => {
-        const holder = new THREE.Group();
-        const ship = gltf.scene.clone(true);
-        ship.scale.setScalar(lane.scale);
-        holder.add(ship);
-
-        const trail = new THREE.Mesh(trailGeo, trailMat);
-        trail.position.set(0, 0, -2.2 * lane.scale);
-        holder.add(trail);
-
-        const dirVec = new THREE.Vector3(...lane.dir).normalize();
-        const lookTarget = new THREE.Vector3(...lane.origin).add(dirVec);
-        holder.position.set(...lane.origin);
-        holder.lookAt(lookTarget);
-
-        this.fleetGroup.add(holder);
-        this.fleetShips.push({
-          mesh: holder,
-          trail,
-          origin: new THREE.Vector3(...lane.origin),
-          direction: dirVec,
-          speed: lane.speed,
-          cycleDuration: lane.dur,
-          phaseOffset: idx * 1.35,
-        });
-      });
-
-      const boltCount = 18;
-      const boltGeo = new THREE.BoxGeometry(0.055, 0.055, 1.2);
-      const boltMat = new THREE.MeshBasicMaterial({
-        color: 0x7ef3ef,
-        transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      this.boltInstanced = new THREE.InstancedMesh(boltGeo, boltMat, boltCount);
-      this.boltInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-
-      for (let i = 0; i < boltCount; i += 1) {
-        const leftToRight = i % 2 === 0;
-        const sx = leftToRight ? -11 - (i % 4) * 1.8 : 11 + (i % 4) * 1.8;
-        const sy = -2.8 + ((i * 1.37) % 6.4);
-        const sz = -85 - i * 1.65;
-        const vx = leftToRight ? 13.5 : -13.5;
-        const vy = leftToRight ? -0.6 : 0.6;
-        this.boltSeeds.push({
-          start: new THREE.Vector3(sx, sy, sz),
-          vel: new THREE.Vector3(vx, vy, -1.2),
-          phase: i * 0.41,
-        });
-      }
-      this.fleetGroup.add(this.boltInstanced);
-    } catch (err) {
-      console.warn('[CosmicEnvironments] Fleet scene load skipped:', err);
     }
   }
 
@@ -688,10 +531,6 @@ export class CosmicEnvironments {
       void this.ensureAsteroidBeltModels();
       void this.ensureCompanionsForChapter('technology');
     }
-    if (chapterIndex >= 3) {
-      void this.ensureSpaceshipWar();
-      void this.ensureMechaEncounter();
-    }
     if (chapterIndex >= 5) {
       void this.ensureCompanionsForChapter('beyond');
       void this.ensureCompanionsForChapter('contact');
@@ -752,55 +591,6 @@ export class CosmicEnvironments {
         const sz = -26.0 - t * 14.0;
         this.beltNavigatorShip.position.set(sx, sy, sz);
         this.beltNavigatorShip.lookAt(sx + 1.9, sy + Math.cos(t * Math.PI * 2) * 0.35, sz - 1.6);
-      }
-    }
-
-    if (this.mechaGroup.visible && this.mechaA && this.mechaB) {
-      const duelPhase = elapsed * 1.1;
-      const lungeA = Math.sin(duelPhase) * 0.35;
-      const lungeB = -Math.sin(duelPhase) * 0.35;
-
-      this.mechaA.root.position.x = -2.0 + Math.max(0, lungeA) * 0.5;
-      this.mechaA.root.position.y = Math.sin(elapsed * 0.9) * 0.2;
-      this.mechaB.root.position.x = 2.0 + Math.min(0, lungeB) * 0.5;
-      this.mechaB.root.position.y = Math.cos(elapsed * 0.9) * 0.2;
-
-      if (this.mechaA.armRight) this.mechaA.armRight.rotation.x = -0.55 + Math.sin(duelPhase) * 0.46;
-      if (this.mechaA.armLeft) this.mechaA.armLeft.rotation.z = -0.25 + Math.cos(duelPhase) * 0.18;
-      if (this.mechaB.armRight) this.mechaB.armRight.rotation.x = -0.55 - Math.sin(duelPhase) * 0.46;
-      if (this.mechaB.armLeft) this.mechaB.armLeft.rotation.z = 0.25 - Math.cos(duelPhase) * 0.18;
-
-      const clash = Math.pow(Math.max(0, Math.sin(duelPhase)), 10);
-      if (this.mechaImpactLight) {
-        this.mechaImpactLight.intensity = clash * 5.5;
-      }
-      if (this.mechaImpactHalo) {
-        const mat = this.mechaImpactHalo.material as THREE.MeshBasicMaterial;
-        mat.opacity = clash * 0.38;
-        this.mechaImpactHalo.scale.setScalar(0.8 + clash * 1.8);
-      }
-    }
-
-    if (this.fleetGroup.visible) {
-      for (const ship of this.fleetShips) {
-        const cycleT = ((elapsed + ship.phaseOffset) % ship.cycleDuration) / ship.cycleDuration;
-        const dist = cycleT * ship.speed * ship.cycleDuration;
-        ship.mesh.position.copy(ship.origin).addScaledVector(ship.direction, dist);
-        const warpEdge = cycleT < 0.12 ? cycleT / 0.12 : cycleT > 0.88 ? (1 - cycleT) / 0.12 : 1;
-        ship.mesh.scale.set(warpEdge, warpEdge, 1 + (1 - warpEdge) * 2.4);
-      }
-
-      if (this.boltInstanced) {
-        for (let i = 0; i < this.boltSeeds.length; i += 1) {
-          const b = this.boltSeeds[i];
-          const bt = (elapsed * 0.85 + b.phase) % 1.8;
-          this.dummy.position.copy(b.start).addScaledVector(b.vel, bt);
-          this.dummy.lookAt(this.dummy.position.clone().add(b.vel));
-          this.dummy.scale.set(1, 1, 1);
-          this.dummy.updateMatrix();
-          this.boltInstanced.setMatrixAt(i, this.dummy.matrix);
-        }
-        this.boltInstanced.instanceMatrix.needsUpdate = true;
       }
     }
 

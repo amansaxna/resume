@@ -180,7 +180,7 @@ export const TECH_ICON_SPECS: Record<string, TechIconSpec> = {
     `,
   },
   'proj-node-ai': {
-    shortBadge: 'PATENT · EDGE',
+    shortBadge: 'LOCAL · EDGE',
     svgBody: `
       <rect x="14" y="16" width="36" height="34" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="3"/>
       <rect x="21" y="28" width="7" height="4.5" rx="1.5" fill="#55d6d2"/>

@@ -34,6 +34,11 @@ jobs:
           npm --prefix v5 ci
           npm --prefix v5 run build
 
+      - name: Install and build v7 (Editorial Systems & 3D Lab)
+        run: |
+          npm --prefix v7 ci
+          npm --prefix v7 run build
+
       - name: Build multi-version static bundle
         run: |
           python3 - << 'EOF'

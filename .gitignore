@@ -8,6 +8,7 @@ consolidation_audit.md
 # Local site build output
 _site/
 site/v5/
+site/v7/
 
 # OS & Editor
 .DS_Store
