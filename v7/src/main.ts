@@ -731,12 +731,21 @@ const obs = new IntersectionObserver(
   if (el) obs.observe(el);
 });
 
-// --- Infinite Scroll Loop on Main Page (Bottom -> Top, Top -> Bottom) ---
+// --- Infinite Scroll Loop on Main Page (Desktop Wheel + Mobile Touch at Bottom) ---
 let loopCooldown = 0;
+function isLoopBlocked(): boolean {
+  return (
+    !csModal.hidden ||
+    !labModal.hidden ||
+    (mobileDrawer ? !mobileDrawer.hidden : false) ||
+    Boolean(document.querySelector('dialog[open]'))
+  );
+}
+
 window.addEventListener(
   'wheel',
   (e) => {
-    if (!csModal.hidden || !labModal.hidden) return;
+    if (isLoopBlocked()) return;
     const now = performance.now();
     if (now - loopCooldown < 950) return;
 
@@ -749,6 +758,38 @@ window.addEventListener(
     } else if (atTop && e.deltaY < -18) {
       loopCooldown = now;
       window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, behavior: 'auto' });
+    }
+  },
+  { passive: true }
+);
+
+let loopTouchY = 0;
+let loopTouchStartedAtBottom = false;
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    if (isLoopBlocked() || e.touches.length !== 1) {
+      loopTouchStartedAtBottom = false;
+      return;
+    }
+    loopTouchY = e.touches[0].clientY;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    loopTouchStartedAtBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 16;
+  },
+  { passive: true }
+);
+window.addEventListener(
+  'touchend',
+  (e) => {
+    if (!loopTouchStartedAtBottom || isLoopBlocked()) return;
+    loopTouchStartedAtBottom = false;
+    const now = performance.now();
+    if (now - loopCooldown < 950) return;
+    const dy = e.changedTouches[0].clientY - loopTouchY;
+    // Clear upward swipe at the very bottom wraps smoothly back to the top (without fighting pull-to-refresh at y=0)
+    if (dy < -65) {
+      loopCooldown = now;
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   },
   { passive: true }
