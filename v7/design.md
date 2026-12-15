@@ -20,7 +20,7 @@ Canonical specification for **v7** (`v7/`). Every current element and all future
 - **Monospace Metadata / Controls:** `JetBrains Mono`
 - **Heading Hierarchy:**
   - Page `<h1>`: Hero headline (`#hero-title`) only.
-  - Section labels (`.sec-lbl`): `<h2>` across all top-level sections (`#work`, EEDP, Awards, `#projects`, `#stack`, `#about`).
+  - Section labels (`.sec-lbl`): `<h2>` across all top-level sections (`#work`, EEDP, Awards, `#projects`, `#stack`, `#philosophy`, `#about`).
   - Showcase card titles & modal titles: `<h3>` (`.w-title`) on page; `<h2>` (`#m-title`) inside `#cs-modal` with `<h3>` (`.sec-lbl`) subsections and `<h4>` (`Trade-offs`).
 
 ---
@@ -49,6 +49,11 @@ Part-Time Projects (#projects)
 Technical Breadth & Stack (#stack)
   └─ Scroll-driven 5-layer explorer (role="tablist" / role="tabpanel" + ArrowUp/ArrowDown)
        └─ Left: 5 layer tabs | Right: Description + Official SVG Tech Chips + "Applied In Production"
+
+Engineering Philosophy (#philosophy)
+  └─ Unboxed 2-column editorial section (1fr sticky left / 1.45fr right hairline ledger)
+       ├─ Left: Headline ("Curiosity drives the architecture."), lead copy, teal-bordered blockquote, and frosted "Agentic AI, RAG, Evals & MCP" callout card
+       └─ Right: 01–05 numbered 1px-hairline principle rows
 
 Experience & Education (#about)
   └─ Frosted timeline panel with 2px teal vertical rail, glowing nodes, stacked Role/Date/Org, bullets, and bottom chips

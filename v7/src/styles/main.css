@@ -462,3 +462,123 @@ a.contact-card:hover { border-color: var(--teal); }
   .credits-table th:nth-child(2), .credits-table td:nth-child(2),
   .credits-table th:nth-child(3), .credits-table td:nth-child(3) { display: none; }
 }
+
+/* Engineering Philosophy (#philosophy) */
+.philosophy-block {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(44px, 6vw, 76px);
+  padding-bottom: clamp(44px, 6vw, 76px);
+}
+.philosophy-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .philosophy-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    gap: 52px;
+  }
+  .philosophy-left {
+    position: sticky;
+    top: 96px;
+  }
+}
+.philosophy-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.philosophy-title {
+  font-size: clamp(1.75rem, 3.1vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.philosophy-lead {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--ink-70);
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+.philosophy-quote {
+  margin: 4px 0;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--teal);
+  font-size: 0.94rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+.philosophy-callout {
+  margin-top: 4px;
+  padding: 18px 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.philosophy-callout h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.philosophy-callout p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-70);
+}
+.philosophy-list {
+  display: flex;
+  flex-direction: column;
+}
+.philosophy-row {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.philosophy-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.philosophy-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--teal);
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+}
+.philosophy-row h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.philosophy-row p {
+  font-size: 0.94rem;
+  color: var(--ink-70);
+  line-height: 1.62;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+@media (max-width: 640px) {
+  .philosophy-row {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 0;
+  }
+}
