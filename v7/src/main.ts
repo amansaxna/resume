@@ -99,14 +99,31 @@ function renderWork(idx: number): void {
   });
 }
 
+function scrollToTrackStep(trackId: string, idx: number, count: number): void {
+  if (window.innerWidth < 960) return;
+  const track = document.getElementById(trackId);
+  if (!track) return;
+  const clamped = ((idx % count) + count) % count;
+  const trackTop = window.scrollY + track.getBoundingClientRect().top;
+  const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+  const targetY = trackTop + ((clamped + 0.5) / count) * scrollable;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
+}
+
+function goToWork(idx: number): void {
+  renderWork(idx);
+  scrollToTrackStep('work-scroll-track', workIdx, WORK_EXPERIENCE_ITEMS.length);
+}
+
 WORK_EXPERIENCE_ITEMS.forEach((item, i) => {
   const li = document.createElement('li');
   li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span></button>`;
-  li.querySelector('button')!.addEventListener('click', () => renderWork(i));
+  li.querySelector('button')!.addEventListener('click', () => goToWork(i));
   wIndex.appendChild(li);
 });
-document.getElementById('w-prev')!.addEventListener('click', () => renderWork(workIdx - 1));
-document.getElementById('w-next')!.addEventListener('click', () => renderWork(workIdx + 1));
+document.getElementById('w-prev')!.addEventListener('click', () => goToWork(workIdx - 1));
+document.getElementById('w-next')!.addEventListener('click', () => goToWork(workIdx + 1));
 
 // Horizontal touch-swipe on #work card text area for mobile (< 960px), keeping 3D orbit canvas free
 const workStage = document.querySelector<HTMLElement>('#work .w-stage');
@@ -232,14 +249,19 @@ function renderPartTime(idx: number): void {
   });
 }
 
+function goToPartTime(idx: number): void {
+  renderPartTime(idx);
+  scrollToTrackStep('proj-scroll-track', projIdx, PART_TIME_PROJECTS.length);
+}
+
 PART_TIME_PROJECTS.forEach((item, i) => {
   const li = document.createElement('li');
   li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span></button>`;
-  li.querySelector('button')!.addEventListener('click', () => renderPartTime(i));
+  li.querySelector('button')!.addEventListener('click', () => goToPartTime(i));
   pIndex.appendChild(li);
 });
-document.getElementById('p-prev')!.addEventListener('click', () => renderPartTime(projIdx - 1));
-document.getElementById('p-next')!.addEventListener('click', () => renderPartTime(projIdx + 1));
+document.getElementById('p-prev')!.addEventListener('click', () => goToPartTime(projIdx - 1));
+document.getElementById('p-next')!.addEventListener('click', () => goToPartTime(projIdx + 1));
 renderPartTime(0);
 
 // --- Mobile Vertical Card Stack for Part-Time Projects (< 960px) ---
@@ -516,6 +538,11 @@ function renderLayer(idx: number): void {
     b.tabIndex = active ? 0 : -1;
   });
 }
+function goToLayer(idx: number): void {
+  renderLayer(idx);
+  scrollToTrackStep('stack-scroll-track', stackIdx, TECH_LAYERS.length);
+}
+
 TECH_LAYERS.forEach((l, i) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -524,24 +551,24 @@ TECH_LAYERS.forEach((l, i) => {
   b.setAttribute('role', 'tab');
   b.setAttribute('aria-controls', 'stack-detail');
   b.innerHTML = `<span>${escapeHtml(l.name)}</span><span>${escapeHtml(l.badge)}</span>`;
-  b.addEventListener('click', () => renderLayer(i));
+  b.addEventListener('click', () => goToLayer(i));
   b.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
       const next = (i + 1) % TECH_LAYERS.length;
-      renderLayer(next);
+      goToLayer(next);
       document.getElementById(`stack-tab-${next}`)?.focus();
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const prev = (i - 1 + TECH_LAYERS.length) % TECH_LAYERS.length;
-      renderLayer(prev);
+      goToLayer(prev);
       document.getElementById(`stack-tab-${prev}`)?.focus();
     }
   });
   stackLayers.appendChild(b);
 });
-document.getElementById('stack-prev')?.addEventListener('click', () => renderLayer(stackIdx - 1));
-document.getElementById('stack-next')?.addEventListener('click', () => renderLayer(stackIdx + 1));
+document.getElementById('stack-prev')?.addEventListener('click', () => goToLayer(stackIdx - 1));
+document.getElementById('stack-next')?.addEventListener('click', () => goToLayer(stackIdx + 1));
 renderLayer(0);
 bindScrollTrack('stack-scroll-track', TECH_LAYERS.length, renderLayer);
 

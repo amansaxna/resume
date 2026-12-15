@@ -170,9 +170,15 @@ section.cs-sec { padding-top: clamp(56px, 7vw, 96px); padding-bottom: 24px; scro
 .scroll-showcase-section { padding-top: clamp(44px, 6vw, 72px); scroll-margin-top: 72px; }
 .scroll-track { position: relative; }
 @media (min-width: 960px) {
-  .scroll-track { min-height: 235vh; }
-  #stack-scroll-track { min-height: 200vh; }
+  .scroll-track { min-height: 260vh; }
+  #stack-scroll-track { min-height: 280vh; }
   .sticky-frame { position: sticky; top: 68px; padding-bottom: 24px; }
+}
+@media (min-width: 960px) and (max-height: 820px) {
+  .sticky-frame { top: 62px; padding-bottom: 12px; }
+  .sticky-frame::before { margin-bottom: 16px; }
+  .w-stage { margin-top: 14px; padding: 20px 26px; gap: 24px; }
+  .w-rail-bar { margin-top: 10px; }
 }
 
 .w-stage {
