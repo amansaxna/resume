@@ -579,8 +579,8 @@ a.contact-card:hover { border-color: var(--teal); }
   #work .w-index button { white-space: nowrap; flex-shrink: 0; }
   #work .w-arrows { flex-shrink: 0; }
 
-  #proj-scroll-track .w-stage,
-  #proj-scroll-track .w-rail-bar { display: none; }
+  #proj-scroll-track .sticky-frame > .w-stage,
+  #proj-scroll-track .sticky-frame > .w-rail-bar { display: none; }
   .proj-mobile-stack {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
