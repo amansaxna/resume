@@ -3,7 +3,13 @@ import gsap from 'gsap';
 import { CHAPTERS } from '../data/portfolioData';
 import { AssetManager } from './AssetManager';
 import { CosmicEnvironments } from './CosmicEnvironments';
-import { HealthcareImagingTrack, type ModalityId } from './HealthcareImagingTrack';
+import {
+  HealthcareImagingTrack,
+  MODALITY_HOTSPOTS,
+  type ClinicalHotspotSpec,
+  type ModalityId,
+  type ProjectedClinicalHotspot,
+} from './HealthcareImagingTrack';
 import { RendererManager } from './RendererManager';
 
 export class V7SceneManager {
@@ -27,10 +33,16 @@ export class V7SceneManager {
   private labCanvas: HTMLCanvasElement;
 
   private bgRunning = false;
+  private motionPaused = false;
   private labModalOpen = false;
   private workSlotEl: HTMLElement | null = null;
   private modalSlotEl: HTMLElement | null = null;
   private currentModality: ModalityId = 'ultrasound';
+
+  private raycaster = new THREE.Raycaster();
+  private dragMriTable = false;
+  private labSliderSyncCb?: (val: number) => void;
+  private labHotspotsCb?: (projected: ProjectedClinicalHotspot[]) => void;
 
   private pointerDown = false;
   private lastX = 0;
@@ -223,6 +235,47 @@ export class V7SceneManager {
     return this.currentModality;
   }
 
+  public setLabPrimaryValue(ratio: number): void {
+    this.labTrack.setPrimaryControlValue(ratio, true);
+  }
+
+  public getLabPrimaryValue(): number {
+    return this.labTrack.getPrimaryControlValue();
+  }
+
+  public triggerLabSecondary(): boolean {
+    return this.labTrack.triggerSecondaryAction();
+  }
+
+  public isLabSecondaryActive(): boolean {
+    return this.labTrack.isSecondaryActive();
+  }
+
+  public getLabHotspots(): ClinicalHotspotSpec[] {
+    return MODALITY_HOTSPOTS[this.currentModality] ?? [];
+  }
+
+  public activateLabHotspot(id: string): ClinicalHotspotSpec {
+    return this.labTrack.activateHotspot(id);
+  }
+
+  public setLabCallbacks(
+    onSliderSync?: (val: number) => void,
+    onHotspots?: (projected: ProjectedClinicalHotspot[]) => void
+  ): void {
+    this.labSliderSyncCb = onSliderSync;
+    this.labHotspotsCb = onHotspots;
+  }
+
+  public toggleMotionPaused(): boolean {
+    this.motionPaused = !this.motionPaused;
+    return this.motionPaused;
+  }
+
+  public getBackendLabel(): string {
+    return this.bgRenderer.getBackendLabel();
+  }
+
   public async openCreditsViewer(canvas: HTMLCanvasElement, modelPath: string): Promise<void> {
     if (!this.creditsRenderer) {
       this.creditsCanvas = canvas;
@@ -331,17 +384,50 @@ export class V7SceneManager {
       this.pointerDown = true;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
+      this.dragMriTable = false;
+      if (this.labModalOpen && this.currentModality === 'mr') {
+        const rect = this.labCanvas.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+          -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1
+        );
+        this.raycaster.setFromCamera(ndc, this.labCamera);
+        const hits = this.raycaster.intersectObjects(this.labTrack.getMriTablePickTargets(), true);
+        if (hits.length > 0) {
+          this.dragMriTable = true;
+          this.labCanvas.style.cursor = 'ew-resize';
+        }
+      }
     });
     window.addEventListener('pointerup', () => {
       this.pointerDown = false;
+      this.dragMriTable = false;
     });
     window.addEventListener('pointermove', (e) => {
-      if (!this.pointerDown) return;
+      if (!this.pointerDown) {
+        if (this.labModalOpen && this.currentModality === 'mr' && e.target === this.labCanvas) {
+          const rect = this.labCanvas.getBoundingClientRect();
+          const ndc = new THREE.Vector2(
+            ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+            -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1
+          );
+          this.raycaster.setFromCamera(ndc, this.labCamera);
+          const hits = this.raycaster.intersectObjects(this.labTrack.getMriTablePickTargets(), true);
+          this.labCanvas.style.cursor = hits.length > 0 ? 'ew-resize' : 'grab';
+        }
+        return;
+      }
       const dx = e.clientX - this.lastX;
       const dy = e.clientY - this.lastY;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
-      this.labTrack.addOrbitDelta(dx * 0.008, dy * 0.006);
+      if (this.dragMriTable) {
+        const next = THREE.MathUtils.clamp(this.labTrack.getPrimaryControlValue() + dx * 0.004, 0, 1);
+        this.labTrack.setPrimaryControlValue(next, true);
+        this.labSliderSyncCb?.(next);
+      } else {
+        this.labTrack.addOrbitDelta(dx * 0.008, dy * 0.006);
+      }
     });
     this.labCanvas.addEventListener(
       'wheel',
@@ -387,7 +473,7 @@ export class V7SceneManager {
         void this.bgCosmic.ensureChapterAssets(chIdx);
       }
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced = this.motionPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const camPos = this.forwardCameraSpline.getPoint(t);
       const lookTarget = this.forwardLookAtSpline.getPoint(t);
       this.bgCamera.position.set(
@@ -400,8 +486,15 @@ export class V7SceneManager {
       if (!reduced) this.bgCosmic.update(elapsed);
       this.bgRenderer.render(this.bgScene, this.bgCamera);
 
-      this.labTrack.update(reduced ? 0 : elapsed, dt);
+      this.labTrack.update(reduced ? 0 : elapsed, dt, this.labSliderSyncCb);
       this.labRenderer.render(this.labScene, this.labCamera);
+      if (this.labModalOpen && this.labHotspotsCb && this.labCanvas.parentElement) {
+        const w = this.labCanvas.parentElement.clientWidth;
+        const h = this.labCanvas.parentElement.clientHeight;
+        if (w > 0 && h > 0) {
+          this.labHotspotsCb(this.labTrack.getActiveHotspotsProjected(this.labCamera, w, h));
+        }
+      }
 
       if (this.creditsActive && this.creditsRenderer) {
         if (this.creditsAutoRotate && !this.creditsDrag && !reduced) this.creditsYaw += dt * 0.55;

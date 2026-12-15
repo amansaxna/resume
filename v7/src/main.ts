@@ -27,15 +27,91 @@ function renderTags(tags: string[]): string {
     .join('');
 }
 
-// Dynamic GE tenure
+const PROGRESS_SEL =
+  '.w-kpis span, .w-visual-stat, .w-frame-badge, .cs-num b, .award-badge, .stack-btn span:last-child, .stack-acc-badge, #eyebrow-yrs, [data-progress-num], [data-ge-yrs-label], [data-swe-yrs-label]';
+const progressObs =
+  'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            progressObs?.unobserve(el);
+            runProgressText(el);
+          });
+        },
+        { threshold: 0.25 }
+      )
+    : null;
+
+function parseMetricText(raw: string): { prefix: string; target: number; decimals: number; suffix: string } | null {
+  const trimmed = raw.trim();
+  if (/\b(19|20)\d{2}\b|^\d+(st|nd|rd|th)\b|SLES\s*15/i.test(trimmed)) return null;
+  const m = trimmed.match(/^([^\d-]*)(-?\d+(?:\.\d+)?)(.*)$/);
+  if (!m) return null;
+  const numStr = m[2];
+  const target = Number(numStr);
+  if (!Number.isFinite(target)) return null;
+  const dot = numStr.indexOf('.');
+  return {
+    prefix: m[1],
+    target,
+    decimals: dot >= 0 ? numStr.length - dot - 1 : 0,
+    suffix: m[3],
+  };
+}
+
+function runProgressText(el: HTMLElement): void {
+  const raw = el.dataset.progressTarget ?? el.textContent ?? '';
+  el.dataset.progressTarget = raw;
+  const parsed = parseMetricText(raw);
+  if (!parsed) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = raw;
+    return;
+  }
+  const duration = 750;
+  const start = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = parsed.target * eased;
+    el.textContent = `${parsed.prefix}${parsed.decimals > 0 ? val.toFixed(parsed.decimals) : Math.round(val)}${parsed.suffix}`;
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = raw;
+  };
+  requestAnimationFrame(step);
+}
+
+function initProgressNumbers(root: ParentNode = document, immediate = false): void {
+  root.querySelectorAll<HTMLElement>(PROGRESS_SEL).forEach((el) => {
+    const raw = (el.textContent ?? '').trim();
+    if (!parseMetricText(raw)) return;
+    el.dataset.progressTarget = raw;
+    if (immediate || !progressObs) {
+      runProgressText(el);
+    } else {
+      progressObs.observe(el);
+    }
+  });
+}
+
+// Dynamic GE tenure (total since 02/2023 + SWE since 08/2023)
 const geStart = new Date(2023, 1, 1);
+const sweStart = new Date(2023, 7, 1);
 const yrs = Math.floor(Math.max(0, (Date.now() - geStart.getTime()) / (1000 * 60 * 60 * 24 * 365.2425)));
+const sweYrs = Math.floor(Math.max(0, (Date.now() - sweStart.getTime()) / (1000 * 60 * 60 * 24 * 365.2425)));
 const eyebrowYrs = document.getElementById('eyebrow-yrs');
 if (eyebrowYrs) eyebrowYrs.textContent = `${yrs}+`;
 const tenureEl = document.getElementById('v7-tenure');
-if (tenureEl) tenureEl.textContent = `02/2023 \u2013 Present (${yrs}+ yrs)`;
+if (tenureEl && !tenureEl.querySelector('[data-ge-yrs-label]')) {
+  tenureEl.textContent = `02/2023 \u2013 Present (${yrs}+ yrs)`;
+}
 document.querySelectorAll('[data-ge-yrs-label]').forEach((el) => {
   el.textContent = `${yrs}+`;
+});
+document.querySelectorAll('[data-swe-yrs-label]').forEach((el) => {
+  el.textContent = `${sweYrs}+`;
 });
 document.querySelectorAll<HTMLElement>('[data-exp-tags]').forEach((el) => {
   const list = (el.dataset.expTags ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -82,6 +158,8 @@ function renderWork(idx: number): void {
   wPlatform.textContent = `Platform: ${item.platform}`;
   wLine.textContent = item.line;
   wKpis.innerHTML = item.kpis.map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${escapeHtml(v)}</div>`).join('');
+  if (isInitialRender) initProgressNumbers(wKpis);
+  else initProgressNumbers(wKpis, true);
   wTags.innerHTML = renderTags(item.tags);
 
   if (item.modality) {
@@ -195,6 +273,7 @@ const pLive = document.getElementById('p-live-link') as HTMLAnchorElement;
 function renderPartTime(idx: number): void {
   const clamped = ((idx % PART_TIME_PROJECTS.length) + PART_TIME_PROJECTS.length) % PART_TIME_PROJECTS.length;
   if (clamped === projIdx) return;
+  const isInitialRender = projIdx === -1;
   projIdx = clamped;
   const item = PART_TIME_PROJECTS[projIdx];
 
@@ -241,6 +320,7 @@ function renderPartTime(idx: number): void {
       </div>
     `;
   }
+  initProgressNumbers(pFrame, !isInitialRender);
 
   Array.from(pIndex.querySelectorAll('button')).forEach((b, i) => {
     const active = i === projIdx;
@@ -354,12 +434,83 @@ function setBackgroundInert(inert: boolean): void {
 // --- 3D Clinical Lab Modal (Opened ONLY from Work Experience / Know More) ---
 const labModal = document.getElementById('lab-modal')!;
 const labPills = Array.from(document.querySelectorAll<HTMLButtonElement>('#lab-modal-pills .lab-tab'));
+const labPrimaryLabel = document.getElementById('lab-primary-label');
+const labPrimarySlider = document.getElementById('lab-primary-slider') as HTMLInputElement | null;
+const labSecondaryBtn = document.getElementById('lab-secondary-btn');
+const labHotspotLayer = document.getElementById('lab-hotspot-layer');
+const labHotspotCallout = document.getElementById('lab-hotspot-callout');
+const labHcCode = document.getElementById('lab-hc-code');
+const labHcTitle = document.getElementById('lab-hc-title');
+const labHcDetail = document.getElementById('lab-hc-detail');
+
+const LAB_MOD_META: Record<ModalityId, { slider: string; secondary: string }> = {
+  ultrasound: { slider: 'Telemetry Gain', secondary: 'Probe Uplink' },
+  'pet-ct': { slider: 'Sinogram Morph', secondary: 'Coincidence LORs' },
+  ct: { slider: 'Gantry RPM', secondary: 'Perimeter Sign' },
+  mr: { slider: 'Table Travel', secondary: 'B0 Flux Field' },
+};
+let activeHotspotId = '';
+
+function rebuildLabHotspots(mod: ModalityId): void {
+  if (!labHotspotLayer) return;
+  const spots = sceneMgr.getLabHotspots();
+  labHotspotLayer.innerHTML = '';
+  spots.forEach((s) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lab-pin';
+    btn.dataset.hotspotId = s.id;
+    btn.hidden = true;
+    btn.innerHTML = `<span>${escapeHtml(s.num)}</span><span>${escapeHtml(s.title)}</span>`;
+    btn.addEventListener('click', () => {
+      activeHotspotId = s.id;
+      const spec = sceneMgr.activateLabHotspot(s.id);
+      if (labHotspotCallout && labHcCode && labHcTitle && labHcDetail) {
+        labHcCode.textContent = `${spec.num} // ${mod.toUpperCase()}`;
+        labHcTitle.textContent = spec.title;
+        labHcDetail.textContent = spec.detail;
+        labHotspotCallout.hidden = false;
+      }
+      labHotspotLayer.querySelectorAll<HTMLButtonElement>('.lab-pin').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.hotspotId === activeHotspotId);
+      });
+    });
+    labHotspotLayer.appendChild(btn);
+  });
+  if (spots[0] && labHotspotCallout && labHcCode && labHcTitle && labHcDetail) {
+    activeHotspotId = spots[0].id;
+    labHcCode.textContent = `${spots[0].num} // ${mod.toUpperCase()}`;
+    labHcTitle.textContent = spots[0].title;
+    labHcDetail.textContent = spots[0].detail;
+    labHotspotCallout.hidden = false;
+  } else if (labHotspotCallout) {
+    labHotspotCallout.hidden = true;
+  }
+}
 
 function syncLabMriControls(mod: ModalityId): void {
   const isMr = mod === 'mr';
   document.querySelectorAll<HTMLElement>('[data-mri-only]').forEach((el) => {
     el.hidden = !isMr;
   });
+  const meta = LAB_MOD_META[mod];
+  if (labPrimaryLabel) labPrimaryLabel.textContent = meta.slider;
+  if (labPrimarySlider) labPrimarySlider.value = String(sceneMgr.getLabPrimaryValue());
+  if (labSecondaryBtn) {
+    labSecondaryBtn.textContent = meta.secondary;
+    labSecondaryBtn.classList.toggle('is-active', sceneMgr.isLabSecondaryActive());
+  }
+}
+
+function setLabModalityUI(mod: ModalityId): void {
+  labPills.forEach((b) => {
+    const active = b.dataset.mod === mod;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  sceneMgr.setWorkModality(mod);
+  syncLabMriControls(mod);
+  rebuildLabHotspots(mod);
 }
 
 function openLab(mod?: ModalityId): void {
@@ -368,13 +519,26 @@ function openLab(mod?: ModalityId): void {
   labModal.hidden = false;
   document.body.style.overflow = 'hidden';
   setBackgroundInert(true);
-  syncLabMriControls(target);
-  labPills.forEach((b) => {
-    const active = b.dataset.mod === target;
-    b.classList.toggle('is-active', active);
-    b.setAttribute('aria-pressed', String(active));
-  });
   sceneMgr.openLabModal(target);
+  setLabModalityUI(target);
+  sceneMgr.setLabCallbacks(
+    (val) => {
+      if (labPrimarySlider) labPrimarySlider.value = String(val);
+    },
+    (projected) => {
+      if (!labHotspotLayer) return;
+      projected.forEach((pt) => {
+        const pin = labHotspotLayer.querySelector<HTMLButtonElement>(`[data-hotspot-id="${pt.id}"]`);
+        if (!pin) return;
+        pin.hidden = !pt.visible;
+        if (pt.visible) {
+          pin.style.left = `${pt.x}px`;
+          pin.style.top = `${pt.y}px`;
+          pin.classList.toggle('is-active', pt.id === activeHotspotId);
+        }
+      });
+    }
+  );
   document.getElementById('lab-close-btn')?.focus();
 }
 
@@ -382,6 +546,7 @@ function closeLab(): void {
   labModal.hidden = true;
   document.body.style.overflow = '';
   setBackgroundInert(false);
+  sceneMgr.setLabCallbacks(undefined, undefined);
   sceneMgr.closeLabModal();
   lastFocusedBeforeModal?.focus();
   lastFocusedBeforeModal = null;
@@ -389,20 +554,21 @@ function closeLab(): void {
 
 document.getElementById('w-lab-btn')!.addEventListener('click', () => openLab());
 document.getElementById('lab-close-btn')!.addEventListener('click', closeLab);
+labPrimarySlider?.addEventListener('input', () => {
+  sceneMgr.setLabPrimaryValue(Number(labPrimarySlider.value));
+});
+labSecondaryBtn?.addEventListener('click', () => {
+  const on = sceneMgr.triggerLabSecondary();
+  labSecondaryBtn.classList.toggle('is-active', on);
+  labSecondaryBtn.setAttribute('aria-pressed', String(on));
+});
 document.getElementById('lab-scan-btn')!.addEventListener('click', () => sceneMgr.triggerScanWave());
 document.getElementById('lab-cutaway-btn')!.addEventListener('click', () => sceneMgr.toggleCutaway());
 document.getElementById('lab-vol-btn')!.addEventListener('click', () => sceneMgr.toggleVolumetricScan());
 document.getElementById('lab-reset-btn')!.addEventListener('click', () => sceneMgr.resetLabView());
 labPills.forEach((b) =>
   b.addEventListener('click', () => {
-    const mod = b.dataset.mod as ModalityId;
-    syncLabMriControls(mod);
-    labPills.forEach((p) => {
-      const active = p === b;
-      p.classList.toggle('is-active', active);
-      p.setAttribute('aria-pressed', String(active));
-    });
-    sceneMgr.setWorkModality(mod);
+    setLabModalityUI(b.dataset.mod as ModalityId);
   })
 );
 
@@ -448,9 +614,9 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
     ${actions ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">${actions}</div>` : ''}
     ${p.img ? `<div class="w-frame" style="margin-bottom:20px;"><img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.title)} screenshot" /></div>` : ''}
     ${p.whyCreated ? `<section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Why I Created This</h3><div class="sec-copy"><p>${escapeHtml(p.whyCreated)}</p></div></div></section>` : ''}
-    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">The Brief</h3><div class="sec-copy"><p>${escapeHtml(p.brief)}</p></div></div></section>
+    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Context &amp; Problem</h3><div class="sec-copy"><p>${escapeHtml(p.brief)}</p></div></div></section>
     <section class="cs-sec" style="padding-top:14px;">
-      <div class="sec-head"><h3 class="sec-lbl">Approach</h3><div class="sec-copy"><p>${escapeHtml(p.approach)}</p></div></div>
+      <div class="sec-head"><h3 class="sec-lbl">My Contribution &amp; Approach</h3><div class="sec-copy"><p>${escapeHtml(p.approach)}</p></div></div>
       <div class="cs-trade" style="margin-top:16px;padding-top:14px;"><h4 class="cs-trade-h">Trade-offs</h4><p>${escapeHtml(p.tradeoff)}</p></div>
     </section>
     <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Details &amp; Stack</h3><div class="sec-copy"><p>${escapeHtml(p.details)}</p><div class="w-tags" style="margin-top:12px;">${renderTags(p.tags)}</div></div></div></section>
@@ -468,6 +634,7 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
   document.body.style.overflow = 'hidden';
   setBackgroundInert(true);
   document.getElementById('m-close-btn')?.focus();
+  initProgressNumbers(mBody, true);
 
   if (allowLab && p.modality) {
     const mLabStage = document.getElementById('m-lab-stage');
@@ -503,14 +670,33 @@ document.addEventListener('keydown', (e) => {
     if (!labModal.hidden) closeLab();
     else if (!csModal.hidden) closeMonograph();
     else if (mobileDrawer && !mobileDrawer.hidden) setMobileDrawer(false);
+  } else if (!labModal.hidden && ['1', '2', '3', '4'].includes(e.key)) {
+    const mods: ModalityId[] = ['ultrasound', 'pet-ct', 'ct', 'mr'];
+    setLabModalityUI(mods[Number(e.key) - 1]);
   }
 });
 
-// --- Technical Breadth & Stack (Scroll-Driven 5-Layer Explorer with full ARIA tablist) ---
+// --- Technical Breadth & Stack (Scroll-Driven 5-Layer Explorer + Interactive Case Links) ---
 let stackIdx = -1;
 const stackLayers = document.getElementById('stack-layers')!;
 const stackDetail = document.getElementById('stack-detail')!;
 const stackCount = document.getElementById('stack-count')!;
+const APPLIED_TO_ITEM: Record<string, { list: 'work' | 'proj'; idx: number }> = {
+  'Ultrasound Windows Services': { list: 'work', idx: 0 },
+  '30+ Ultrasound Repositories': { list: 'work', idx: 0 },
+  'PET-CT SLES 15 Consoles': { list: 'work', idx: 1 },
+  'PET-CT Spring Boot & Angular 17': { list: 'work', idx: 1 },
+  'Offline .whl & RPM Releases': { list: 'work', idx: 1 },
+  'Clinical Data Lakehouse': { list: 'work', idx: 2 },
+  'Pulse Point Docker': { list: 'work', idx: 2 },
+  'Pulse Point MySQL': { list: 'work', idx: 2 },
+  'LUMOS SvelteKit & FastAPI': { list: 'work', idx: 3 },
+  'LUMOS Auto-Provisioning': { list: 'work', idx: 3 },
+  'SpendZen & AgentPet': { list: 'proj', idx: 0 },
+  'AgentPet Kokoro-82M TTS': { list: 'proj', idx: 1 },
+  'Local-First Android LLM Hub': { list: 'proj', idx: 0 },
+};
+
 function renderLayer(idx: number): void {
   const clamped = ((idx % TECH_LAYERS.length) + TECH_LAYERS.length) % TECH_LAYERS.length;
   if (clamped === stackIdx) return;
@@ -522,15 +708,55 @@ function renderLayer(idx: number): void {
     <div>
       <h3>${escapeHtml(l.name)}</h3>
       <p>${escapeHtml(l.desc)}</p>
-      <div class="w-tags">${renderTags(l.tags)}</div>
+      <div class="w-tags">${l.tags
+        .map((t) => `<button type="button" class="tech-tag stack-chip-btn" data-stack-chip="${escapeHtml(t)}">${getOfficialTechSvg(t, 12)}${escapeHtml(t)}</button>`)
+        .join('')}</div>
     </div>
     <div class="stack-applied">
       <span class="w-kicker">Applied In Production</span>
       <ul class="exp-bullets" style="margin-top:8px;">
-        ${l.appliedIn.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+        ${l.appliedIn
+          .map((item) => {
+            const ref = APPLIED_TO_ITEM[item];
+            const linkBtn = ref
+              ? `<button type="button" class="stack-applied-jump" data-jump-case="${ref.list}:${ref.idx}">Inspect &rarr;</button>`
+              : '';
+            return `<li data-applied-text="${escapeHtml(item.toLowerCase())}"><div class="stack-applied-row"><span>${escapeHtml(item)}</span>${linkBtn}</div></li>`;
+          })
+          .join('')}
       </ul>
     </div>
   `;
+  stackDetail.querySelectorAll<HTMLButtonElement>('[data-stack-chip]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const token = (chip.dataset.stackChip ?? '').toLowerCase();
+      const wasActive = chip.classList.contains('is-active');
+      stackDetail.querySelectorAll<HTMLButtonElement>('[data-stack-chip]').forEach((c) => c.classList.remove('is-active'));
+      stackDetail.querySelectorAll<HTMLElement>('[data-applied-text]').forEach((li) => li.classList.remove('is-highlighted'));
+      if (!wasActive && token) {
+        chip.classList.add('is-active');
+        stackDetail.querySelectorAll<HTMLElement>('[data-applied-text]').forEach((li) => {
+          const txt = li.dataset.appliedText ?? '';
+          if (txt.includes(token) || l.desc.toLowerCase().includes(token)) {
+            li.classList.add('is-highlighted');
+          }
+        });
+      }
+    });
+  });
+  stackDetail.querySelectorAll<HTMLButtonElement>('[data-jump-case]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [kind, rawIdx] = (btn.dataset.jumpCase ?? '').split(':');
+      const targetIdx = Number(rawIdx);
+      if (kind === 'work' && WORK_EXPERIENCE_ITEMS[targetIdx]) {
+        renderWork(targetIdx);
+        openMonograph(WORK_EXPERIENCE_ITEMS, targetIdx, renderWork, true);
+      } else if (kind === 'proj' && PART_TIME_PROJECTS[targetIdx]) {
+        renderPartTime(targetIdx);
+        openMonograph(PART_TIME_PROJECTS, targetIdx, renderPartTime, false);
+      }
+    });
+  });
   Array.from(stackLayers.querySelectorAll('button')).forEach((b, i) => {
     const active = i === stackIdx;
     b.classList.toggle('is-active', active);
@@ -641,23 +867,48 @@ function openResumeDialog(): void {
   if (!resumeDialog) return;
   document.body.style.overflow = 'hidden';
   resumeDialog.showModal();
+  resumeDialog.querySelectorAll<HTMLElement>('.ats, [data-ge-yrs-label], [data-swe-yrs-label]').forEach((el) => {
+    if (parseMetricText(el.textContent ?? '')) {
+      runProgressText(el);
+    }
+  });
+}
+
+const liveStatus = document.getElementById('v7-live-status');
+function announceStatus(msg: string): void {
+  if (!liveStatus) return;
+  liveStatus.textContent = '';
+  requestAnimationFrame(() => {
+    liveStatus.textContent = msg;
+  });
 }
 
 document.getElementById('open-resume-summary-btn')?.addEventListener('click', openResumeDialog);
 document.getElementById('hero-cv-btn')?.addEventListener('click', openResumeDialog);
 document.getElementById('head-quick-summary')?.addEventListener('click', openResumeDialog);
+document.getElementById('resume-print-btn')?.addEventListener('click', () => window.print());
 document.getElementById('hero-copy-email')?.addEventListener('click', async (e) => {
   const btn = e.currentTarget as HTMLButtonElement;
   try {
     await navigator.clipboard.writeText('aman.saxena2898@gmail.com');
     btn.textContent = 'Copied Email ✓';
+    announceStatus('Copied email aman.saxena2898@gmail.com to clipboard.');
     setTimeout(() => { btn.textContent = 'Copy Email'; }, 2000);
   } catch {
     // Ignored
   }
 });
+document.getElementById('footer-motion-btn')?.addEventListener('click', (e) => {
+  const btn = e.currentTarget as HTMLButtonElement;
+  const paused = sceneMgr.toggleMotionPaused();
+  btn.setAttribute('aria-pressed', String(paused));
+  btn.textContent = paused ? 'Resume 3D Motion' : 'Pause 3D Motion';
+  announceStatus(paused ? '3D background motion paused.' : '3D background motion resumed.');
+});
 document.getElementById('footer-credits-btn')?.addEventListener('click', () => {
   if (!creditsDialog) return;
+  const backendBadge = document.getElementById('credits-backend-badge');
+  if (backendBadge) backendBadge.textContent = sceneMgr.getBackendLabel();
   document.body.style.overflow = 'hidden';
   creditsDialog.showModal();
   const activeRow = document.querySelector<HTMLTableRowElement>('#credits-tbody tr.is-selected');
@@ -718,7 +969,28 @@ document.getElementById('drawer-quick-summary')?.addEventListener('click', () =>
   openResumeDialog();
 });
 document.getElementById('v7-drawer-links')?.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('a[href^="#"]')) setMobileDrawer(false);
+  const target = e.target as HTMLElement;
+  const workBtn = target.closest<HTMLButtonElement>('[data-jump-work]');
+  if (workBtn) {
+    const idx = Number(workBtn.dataset.jumpWork);
+    setMobileDrawer(false);
+    renderWork(idx);
+    document.getElementById('work')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    return;
+  }
+  const projBtn = target.closest<HTMLButtonElement>('[data-jump-proj]');
+  if (projBtn) {
+    const idx = Number(projBtn.dataset.jumpProj);
+    setMobileDrawer(false);
+    const mobileCards = document.querySelectorAll<HTMLElement>('#proj-mobile-stack .w-stage');
+    if (window.innerWidth < 960 && mobileCards[idx]) {
+      mobileCards[idx].scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      goToPartTime(idx);
+    }
+    return;
+  }
+  if (target.closest('a[href^="#"]')) setMobileDrawer(false);
 });
 
 // --- Brand, Home Link Visibility (only when scrolled past Hero) & Header Active Section ---
@@ -834,6 +1106,23 @@ if (window.matchMedia('(hover: hover)').matches) {
       const rect = target.getBoundingClientRect();
       target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
       target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    },
+    { passive: true }
+  );
+}
+
+// Observe all initial static & rendered metric numbers on first viewport entry
+initProgressNumbers(document);
+
+// --- Circular Black-Hole Discoloration on .hero-signature Hover ---
+const heroSig = document.querySelector<HTMLElement>('.hero-signature');
+if (heroSig && window.matchMedia('(hover: hover)').matches) {
+  heroSig.addEventListener(
+    'pointermove',
+    (e) => {
+      const r = heroSig.getBoundingClientRect();
+      heroSig.style.setProperty('--bh-x', `${e.clientX - r.left}px`);
+      heroSig.style.setProperty('--bh-y', `${e.clientY - r.top}px`);
     },
     { passive: true }
   );

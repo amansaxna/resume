@@ -64,9 +64,22 @@
     </div>
     <nav class="v7-drawer-links" id="v7-drawer-links">
       <a href="#top-hero" id="drawer-home-link" hidden>Home</a>
-      <a href="#work">Work</a>
-      <a href="#projects">Projects</a>
+      <a href="#work">Work Experience</a>
+      <div class="v7-drawer-sub">
+        <button type="button" data-jump-work="0">01 Ultrasound</button>
+        <button type="button" data-jump-work="1">02 PET-CT</button>
+        <button type="button" data-jump-work="2">03 CT Security</button>
+        <button type="button" data-jump-work="3">04 LUMOS</button>
+      </div>
+      <a href="#projects">Part-Time Projects</a>
+      <div class="v7-drawer-sub">
+        <button type="button" data-jump-proj="0">01 SpendZen</button>
+        <button type="button" data-jump-proj="1">02 AgentPet</button>
+        <button type="button" data-jump-proj="2">03 LogViewer</button>
+        <button type="button" data-jump-proj="3">04 Health ML</button>
+      </div>
       <a href="#stack">Stack</a>
+      <a href="#philosophy">Philosophy</a>
       <a href="#about">Timeline</a>
       <a href="#contact">Contact</a>
       <button type="button" id="drawer-quick-summary">Quick CV Brief</button>
@@ -78,40 +91,7 @@
     <!-- Hero -->
     <section class="wrap hero" id="top-hero" aria-labelledby="hero-title">
       <a class="cs-back" href="../">&larr; All portfolio versions</a>
-      <div class="hero-wordmark" aria-label="Aman Saxena">
-        <span class="wordmark-solid">AMAN SAXENA</span>
-        <span class="wordmark-wire" aria-hidden="true">AMAN SAXENA</span>
-        <svg class="wordmark-constellation" viewBox="0 0 680 96" preserveAspectRatio="none" aria-hidden="true">
-          <g stroke="rgba(85, 214, 210, 0.42)" stroke-width="0.75">
-            <line x1="158" y1="26" x2="196" y2="14" />
-            <line x1="196" y1="14" x2="238" y2="42" />
-            <line x1="238" y1="42" x2="188" y2="66" />
-            <line x1="188" y1="66" x2="158" y2="26" />
-            <line x1="238" y1="42" x2="286" y2="22" />
-            <line x1="286" y1="22" x2="328" y2="54" />
-            <line x1="328" y1="54" x2="274" y2="78" />
-            <line x1="274" y1="78" x2="238" y2="42" />
-            <line x1="328" y1="54" x2="378" y2="30" />
-            <line x1="378" y1="30" x2="412" y2="62" />
-          </g>
-          <g class="constellation-nodes">
-            <circle cx="158" cy="26" r="2.1" fill="#55d6d2" />
-            <circle cx="196" cy="14" r="1.5" fill="#f4f7fb" />
-            <circle cx="238" cy="42" r="2.6" fill="#f4f7fb" />
-            <circle cx="188" cy="66" r="1.7" fill="#55d6d2" />
-            <circle cx="286" cy="22" r="2.2" fill="#55d6d2" />
-            <circle cx="328" cy="54" r="2.4" fill="#f4f7fb" />
-            <circle cx="274" cy="78" r="1.6" fill="#f4f7fb" />
-            <circle cx="378" cy="30" r="1.8" fill="#55d6d2" />
-            <circle cx="412" cy="62" r="1.4" fill="#f4f7fb" />
-            <circle cx="140" cy="52" r="1.1" fill="#f4f7fb" opacity="0.7" />
-            <circle cx="218" cy="82" r="1.2" fill="#55d6d2" opacity="0.75" />
-            <circle cx="256" cy="12" r="1.3" fill="#f4f7fb" opacity="0.8" />
-            <circle cx="308" cy="18" r="1.1" fill="#55d6d2" opacity="0.7" />
-            <circle cx="352" cy="76" r="1.4" fill="#55d6d2" opacity="0.8" />
-          </g>
-        </svg>
-      </div>
+      <p class="hero-signature">Aman Saxena</p>
       <p class="hero-eyebrow" id="hero-eyebrow">
         <span class="eyebrow-badge">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -138,8 +118,8 @@
 
       <div class="cs-meta">
         <div class="cs-mi"><p class="l">Role</p><p class="v">Software Engineer, GE Healthcare</p></div>
-        <div class="cs-mi"><p class="l">Education</p><p class="v">M.Engg. CS, BITS Pilani (8.7 CGPA)</p></div>
-        <div class="cs-mi"><p class="l">Tenure</p><p class="v" id="v7-tenure">02/2023 &ndash; Present (3+ yrs)</p></div>
+        <div class="cs-mi"><p class="l">Education</p><p class="v">M.Engg. CS, BITS Pilani (<span data-progress-num>8.7</span> CGPA)</p></div>
+        <div class="cs-mi"><p class="l">Tenure</p><p class="v" id="v7-tenure">02/2023 &ndash; Present (<span data-ge-yrs-label>3+</span> yrs)</p></div>
       </div>
 
       <div class="hero-bottom-row">
@@ -439,7 +419,7 @@
         <article class="exp-row">
           <div class="exp-head">
             <h3 class="exp-role">Master of Engineering (M.Engg.), Computer Science</h3>
-            <p class="exp-date">2021 &ndash; 2023 &middot; CGPA: 8.7</p>
+            <p class="exp-date">2021 &ndash; 2023 &middot; CGPA: <span data-progress-num>8.7</span></p>
             <p class="exp-org">BITS Pilani, Hyderabad</p>
           </div>
           <ul class="exp-bullets">
@@ -519,9 +499,11 @@
           <a href="https://github.com/amansaxna" target="_blank" rel="noopener noreferrer">GitHub (@amansaxna) &nearr;</a>
           <button type="button" id="open-resume-summary-btn">Quick CV Brief</button>
           <button type="button" id="footer-credits-btn">3D Asset Licenses</button>
+          <button type="button" id="footer-motion-btn" aria-pressed="false">Pause 3D Motion</button>
         </div>
         <p class="quiet-loop-caption">Infinite orbit active &middot; Scroll wheel at ends wraps to top &darr;</p>
       </div>
+      <span id="v7-live-status" class="sr-only" role="status" aria-live="polite"></span>
     </footer>
   </main>
 
@@ -552,13 +534,27 @@
       <button type="button" class="btn btn-ghost btn-sm" id="lab-close-btn">Close &times;</button>
     </div>
 
-    <div class="lab-modal-stage" id="lab-modal-stage"></div>
+    <div class="lab-stage-wrap">
+      <div class="lab-modal-stage" id="lab-modal-stage"></div>
+      <div class="lab-hotspot-layer" id="lab-hotspot-layer" aria-label="Clinical 3D subsystems"></div>
+    </div>
 
     <div class="lab-modal-controls">
+      <label class="lab-slider-wrap" for="lab-primary-slider">
+        <span id="lab-primary-label">Telemetry Gain</span>
+        <input type="range" id="lab-primary-slider" min="0" max="1" step="0.01" value="0.35" />
+      </label>
+      <button type="button" class="lab-tab" id="lab-secondary-btn">Subsystem Pulse</button>
       <button type="button" class="lab-tab" id="lab-scan-btn">Trigger Scan Wave</button>
       <button type="button" class="lab-tab" id="lab-cutaway-btn" data-mri-only>MRI Cutaway</button>
       <button type="button" class="lab-tab" id="lab-vol-btn" data-mri-only>MRI Volumetric Slice</button>
       <button type="button" class="lab-tab" id="lab-reset-btn">Reset View</button>
+    </div>
+
+    <div class="lab-hotspot-callout" id="lab-hotspot-callout" hidden>
+      <span class="w-kicker" id="lab-hc-code">01 // SUBSYSTEM</span>
+      <strong id="lab-hc-title"></strong>
+      <p id="lab-hc-detail"></p>
     </div>
   </div>
 
@@ -569,7 +565,7 @@
         <div>
           <span class="w-kicker">CURRICULUM VITAE // EXECUTIVE BRIEF</span>
           <h2 id="resume-dialog-title" style="margin-top:4px;">Aman Saxena &mdash; Engineering Resume</h2>
-          <p style="font-size:0.86rem;color:var(--ink-70);margin-top:4px;">Software Engineer (3+ Yrs @ GE Healthcare, EEDP) &middot; M.Engg. CS, BITS Pilani (8.7 CGPA)</p>
+          <p style="font-size:0.86rem;color:var(--ink-70);margin-top:4px;">Software Engineer (<span data-ge-yrs-label>3+</span> Yrs @ GE Healthcare, EEDP &middot; SWE: <span data-swe-yrs-label>3+</span>) &middot; M.Engg. CS, BITS Pilani (<span class="ats">8.7 CGPA</span>)</p>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="resume-dialog">Close &times;</button>
       </div>
@@ -578,24 +574,32 @@
           <span class="w-kicker">CORE EXPERIENCE</span>
           <p style="margin:8px 0;"><strong>GE Healthcare (08/2023 &ndash; Present, Intern 02/2023 &ndash; 07/2023)</strong></p>
           <ul class="exp-bullets">
-            <li><strong>Ultrasound Edge-to-Cloud:</strong> Windows/COM/.NET/C++ services, PKI lifecycle, async uploads, 30+ repo GitLab CI/CD &amp; AI standardization.</li>
-            <li><strong>LUMOS IDP (Co-Lead):</strong> 2 releases, 3 programs, weeks &rarr; minutes provisioning, DORA &amp; SPACE analytics.</li>
-            <li><strong>PET-CT Migration:</strong> C++ &rarr; Java/Spring Boot microservices, Angular 17 DICOMweb editor, offline SLES Python 3 calibration with Physics.</li>
-            <li><strong>CT &amp; Data:</strong> On-scanner CT security alerts, Azure/Databricks/Rhapsody/CloverLeaf pipelines, Pulse Point (3+ hackathons).</li>
+            <li><strong>Ultrasound Edge-to-Cloud:</strong> Windows/COM/.NET/C++ services, PKI lifecycle, async uploads, <span class="ats">30+ repo</span> GitLab CI/CD &amp; AI standardization.</li>
+            <li><strong>LUMOS IDP (Co-Lead):</strong> <span class="ats">2 releases, 3 programs</span>, <span class="ats">weeks &rarr; minutes</span> provisioning, DORA &amp; SPACE analytics.</li>
+            <li><strong>PET-CT Migration:</strong> C++ &rarr; Java/Spring Boot microservices, Angular 17 <span class="ats">DICOMweb</span> editor, offline SLES Python 3 calibration with Physics.</li>
+            <li><strong>CT &amp; Data:</strong> On-scanner CT security alerts, Azure/Databricks/Rhapsody/CloverLeaf pipelines, Pulse Point (<span class="ats">3+ hackathons</span>).</li>
           </ul>
         </div>
         <div class="resume-block">
           <span class="w-kicker">EDUCATION &amp; RECOGNITION</span>
           <ul class="exp-bullets" style="margin-top:10px;">
-            <li><strong>M.Engg. Computer Science:</strong> BITS Pilani, Hyderabad (2021 &ndash; 2023, CGPA 8.7; TA in Cryptography &amp; NLP).</li>
+            <li><strong>M.Engg. Computer Science:</strong> BITS Pilani, Hyderabad (2021 &ndash; 2023, <span class="ats">CGPA 8.7</span>; TA in Cryptography &amp; NLP).</li>
             <li><strong>B.Tech. CS &amp; Technology:</strong> SRM Institute of Science and Technology (2016 &ndash; 2020).</li>
             <li><strong>Awards:</strong> Ultra Hack 2023 Special Mention (LUMOS), Ultra Hack 2nd Runner-Up (Power BI Analytics), GE Tech Mela 2025.</li>
           </ul>
+          <span class="w-kicker" style="display:block;margin-top:14px;">TECHNICAL TAXONOMY</span>
+          <dl class="resume-skills-dl">
+            <div><dt>Systems &amp; OS</dt><dd>SLES 15, Windows COM, Docker, Nginx</dd></div>
+            <div><dt>Backend &amp; APIs</dt><dd>Java Spring Boot, C#/.NET, C++, Python FastAPI/Flask</dd></div>
+            <div><dt>Frontend &amp; Mobile</dt><dd>Angular 17, SvelteKit, React, TypeScript, Kotlin, Swift</dd></div>
+            <div><dt>AI &amp; DevOps</dt><dd>RAG, MCP, DORA/SPACE, GitLab CI/CD, Jenkins, Databricks</dd></div>
+          </dl>
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);">
         <a href="./Aman_Saxena_Resume.pdf" target="_blank" rel="noopener" class="btn btn-solid">Open Printable PDF &nearr;</a>
         <a href="./Aman_Saxena_Resume.pdf" download="Aman_Saxena_Resume.pdf" class="btn btn-ghost">Download PDF File</a>
+        <button type="button" class="btn btn-ghost" id="resume-print-btn">Print / Save PDF</button>
       </div>
     </div>
   </dialog>
@@ -605,7 +609,7 @@
     <div>
       <div class="cs-modal-bar">
         <div>
-          <span class="w-kicker">LOCAL GLB ASSET PIPELINE</span>
+          <span class="w-kicker">LOCAL GLB ASSET PIPELINE &middot; <span id="credits-backend-badge">WEBGL2</span></span>
           <h2 id="credits-dialog-title" style="margin-top:4px;">3D Asset Manifest &amp; Interactive Viewer</h2>
           <p style="font-size:0.84rem;color:var(--ink-70);margin-top:4px;">Tap any <code>.glb</code> asset below to inspect it in 3D—drag to orbit, pinch or scroll to zoom.</p>
         </div>

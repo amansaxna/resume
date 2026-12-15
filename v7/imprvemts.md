@@ -8,7 +8,7 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 ## 1. Writing Style, Framing & Narrative Voice
 
-### [ ] 1.1 Explicit *Context vs. My Contribution* Separation in Case Studies
+### [x] 1.1 Explicit *Context vs. My Contribution* Separation in Case Studies
 - **Source:** `prototypes/TRY2.html` (v2)
 - **What v2 did:** Separated `GENERAL TECHNOLOGY CONTEXT` from `MY ACTUAL PROJECT CONTRIBUTIONS` and `VERIFIED OUTCOMES` inside modality and case-study views.
 - **How to adapt for `v7`:** In `#cs-modal` (`Know more →` powered by `v7/src/data/v7Content.ts`), sharpen `Brief` and `Approach` so reviewers immediately distinguish *team/domain context* from *direct personal ownership*—especially valuable for Staff/Lead and Forward-Deployed Engineer evaluation.
@@ -20,7 +20,7 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 - **How to adapt for `v7`:** Add an unboxed 3-column `.cs-num` hairline strip (matching `.eedp-block` in `v7/index.html`) above `#about` to articulate AI/agentic and systems engineering principles, reinforcing **AI Engineer / Forward-Deployed Engineer** positioning.
 - **Target files:** `v7/index.html`, `v7/src/styles/main.css`, `v7/design.md`
 
-### [ ] 1.3 Inline Typographic Keyword Anchoring & Line-Wrap Polish
+### [x] 1.3 Inline Typographic Keyword Anchoring & Line-Wrap Polish
 - **Source:** `prototypes/TRY6.html` (v6)
 - **What v6 did:** Used subtle high-contrast inline `.ats` spans (`font-weight: 600`) inside dense prose to anchor key metrics and domain nouns (`30+ repositories`, `weeks → minutes`, `95%`), alongside `text-wrap: balance` on headings and `text-wrap: pretty` on body paragraphs.
 - **How to adapt for `v7`:** Add `text-wrap: balance` to `.w-title`, `.sec-lbl`, and `#hero-title`; add `text-wrap: pretty` to `.w-line` and `.cs-lead`; and apply subtle weight emphasis on core metrics inside `#about` and `#resume-dialog` to speed up 6-second scanning without pill clutter.
@@ -38,7 +38,7 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 > `v7` already imports `HealthcareImagingTrack` from `v5`, so several high-impact v4/v5 3D capabilities exist in the engine and only need UI wiring in `v7`.
 
-### [ ] 2.1 Per-Modality Continuous Slider & Secondary Subsystem Toggle
+### [x] 2.1 Per-Modality Continuous Slider & Secondary Subsystem Toggle
 - **Source:** `v5/index.html`, `v5/src/experience/HealthcareImagingTrack.ts` (v5)
 - **What v5 did:** Exposed live per-modality controls via `setPrimaryControlValue` and `triggerSecondaryAction`:
   - **Ultrasound:** Acoustic & Cloud Telemetry Gain slider + Probe/Cloud Uplink toggle
@@ -48,13 +48,13 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 - **How to adapt for `v7`:** Surface the continuous range slider and secondary subsystem toggle inside `#lab-modal-controls` (and optionally `#m-lab-stage`) instead of only a fixed `Trigger Scan Wave` pulse.
 - **Target files:** `v7/index.html`, `v7/src/experience/V7SceneManager.ts`, `v7/src/main.ts`
 
-### [ ] 2.2 Projected 3D Clinical Hotspot Pins & Callout Footer
+### [x] 2.2 Projected 3D Clinical Hotspot Pins & Callout Footer
 - **Source:** `v5/src/experience/HealthcareImagingTrack.ts` (`MODALITY_HOTSPOTS`, `getActiveHotspotsProjected`), `v5/src/ui/UIManager.ts` (v5)
 - **What v5 did:** Projected 3–4 numbered concentric pins (`[01]`–`[04]`) onto 3D modality anchors, orbiting to subsystems on click and updating a callout bar (`#mri-hotspot-callout`).
 - **How to adapt for `v7`:** Render interactive hotspot pins and a hairline callout footer inside `#lab-modal` (and `#m-lab-stage` inside `Know more →` modal) so they never overlap main-page copy.
 - **Target files:** `v7/index.html`, `v7/src/experience/V7SceneManager.ts`, `v7/src/styles/main.css`
 
-### [ ] 2.3 Direct 3D Raycasted MRI Table Drag
+### [x] 2.3 Direct 3D Raycasted MRI Table Drag
 - **Source:** `v5/src/experience/ExperienceManager.ts` (`getMriTablePickTargets`, `dragMode = 'slide-mri-table'`) (v5)
 - **What v5 did:** Raycasted `MRI_PatientTable`, switched the cursor to `ew-resize` on hover, and allowed direct horizontal 3D dragging synced with the table travel slider.
 - **How to adapt for `v7`:** Port raycasting and pointer drag handling into `V7SceneManager.bindLabPointer()`.
@@ -70,19 +70,19 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 ## 3. Information Architecture, 6-Second Scannability & Print/ATS Parity
 
-### [ ] 3.1 Complete Dynamic Tenure Parity (GE Total + SWE Duration)
+### [x] 3.1 Complete Dynamic Tenure Parity (GE Total + SWE Duration)
 - **Source:** `prototypes/TRY6.html` (v6)
 - **What v6 did:** Calculated both total GE tenure (`Feb 2023` anchor) and SWE-only duration (`Aug 2023` anchor) dynamically across header, rail, timeline, and mobile drawer.
 - **How to adapt for `v7`:** Replace the static `(3+ Yrs @ GE Healthcare, EEDP)` string inside `#resume-dialog` in `v7/index.html` and wire dynamic SWE/GE tenure labels through `v7/src/main.ts`.
 - **Target files:** `v7/index.html`, `v7/src/main.ts`
 
-### [ ] 3.2 Upgraded `Quick CV Brief` (`#resume-dialog`) & `@media print` Stylesheet
+### [x] 3.2 Upgraded `Quick CV Brief` (`#resume-dialog`) & `@media print` Stylesheet
 - **Source:** `prototypes/TRY6.html` (v6)
 - **What v6 did:** Included a `00 Summary` abstract (`68ch` measure), a 2-column `<dl>` skills taxonomy, `Print / Save PDF` (`window.print()`), and a dedicated `@media print` stylesheet (`9.5pt` black-on-white, `break-after: avoid`, comma-separated chips).
 - **How to adapt for `v7`:** Add `@media print` rules to `v7/src/styles/main.css` (hiding `#v7-bg-canvas`, `#v7-shooting-stars`, 3D canvases, and nav/drawers) and upgrade `#resume-dialog` with a `<dl>` skills matrix and `Print / Save PDF` button.
 - **Target files:** `v7/index.html`, `v7/src/styles/main.css`, `v7/src/main.ts`
 
-### [ ] 3.3 Sub-Item Jump Anchors in Mobile Drawer & Horizontal Progress Rail
+### [x] 3.3 Sub-Item Jump Anchors in Mobile Drawer & Horizontal Progress Rail
 - **Source:** `prototypes/TRY6.html` (v6), `v5/src/ui/UIManager.ts` (v5)
 - **What v5/v6 did:** v6's mobile drawer cloned indented workstream sub-items (`1.1.1`–`1.1.4`, `4.1`–`4.4`) with metric/tenure badges (`3+y`, `8.7`, `95%`), while v5 displayed a slim right-edge chapter progress rail.
 - **How to adapt for `v7`:** Add quick-jump sub-links (`Ultrasound`, `PET-CT`, `CT`, `LUMOS` under `Work`; `SpendZen`, `AgentPet`, `LogViewer`, `Health Exchange` under `Projects`) inside `#v7-mobile-drawer`, and optionally a quiet progress indicator on `#work` and `#projects`.
@@ -92,7 +92,7 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 ## 4. Interactive Stack & Micro-UX
 
-### [ ] 4.1 Skill-to-Production Lineage in `#stack`
+### [x] 4.1 Skill-to-Production Lineage in `#stack`
 - **Source:** `v5/src/ui/UIManager.ts` (`renderTechInspector`) (v5)
 - **What v5 did:** Clicking a tech node displayed `Layer → Concepts → Production Proof → Related System` with direct `[data-open-project]` links into the case-study modal.
 - **How to adapt for `v7`:** Make `.tech-tag` chips inside `#stack-detail` clickable to highlight matching `"Applied In Production"` items or jump directly to the relevant `#cs-modal` case study.
@@ -108,19 +108,19 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 ## 5. Accessibility, Power-User Controls & Technical Transparency
 
-### [ ] 5.1 Manual 3D Background Pause/Resume Toggle (WCAG 2.2.2)
+### [x] 5.1 Manual 3D Background Pause/Resume Toggle (WCAG 2.2.2)
 - **Source:** `v5/index.html` (`#motion-toggle-btn`) (v5)
 - **What v5 did:** Provided an explicit UI button to pause/resume ambient 3D starfield and planet motion even when OS-level `prefers-reduced-motion` is not enabled.
 - **How to adapt for `v7`:** Add a quiet `Pause Motion` toggle in the footer or `#credits-dialog` that pauses `V7SceneManager`'s cosmic background loop cleanly.
 - **Target files:** `v7/index.html`, `v7/src/main.ts`, `v7/src/experience/V7SceneManager.ts`
 
-### [ ] 5.2 Live `aria-live` Status & Graphics Pipeline Badge
+### [x] 5.2 Live `aria-live` Status & Graphics Pipeline Badge
 - **Source:** `prototypes/TRY2.html` (`#copy-email-status`) (v2), `v5/src/experience/RendererManager.ts` (`getBackendLabel`) (v5)
 - **What v2/v5 did:** v2 announced clipboard copy state via a dedicated `role="status" aria-live="polite"` region; v5 exposed the active renderer backend (`WEBGPU + TSL` / `WEBGL2 + TSL` / `WEBGL2`).
 - **How to adapt for `v7`:** Ensure all copy buttons announce state to a polite live region, and surface `bgRenderer.getBackendLabel()` as a subtle monospace metadata tag inside `#credits-dialog`.
 - **Target files:** `v7/index.html`, `v7/src/main.ts`, `v7/src/experience/V7SceneManager.ts`
 
-### [ ] 5.3 Extended Keyboard Shortcuts in `#lab-modal` & Showcases
+### [x] 5.3 Extended Keyboard Shortcuts in `#lab-modal` & Showcases
 - **Source:** `prototypes/TRY2.html` (v2) + `v7/src/experience/V7SceneManager.ts`
 - **What to add:** Extend v7's existing `Arrow*` / `+/-` canvas controls with `1–4` keys to switch modalities inside `#lab-modal` and `ArrowLeft` / `ArrowRight` support when `#work` or `#projects` showcase controls are focused.
 - **Target files:** `v7/src/main.ts`
