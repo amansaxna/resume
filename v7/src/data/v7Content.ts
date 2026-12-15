@@ -180,7 +180,7 @@ export const PART_TIME_PROJECTS: ShowcaseItem[] = [
     whyCreated: 'Long-running AI coding agents leave you constantly checking terminal tabs. I customized AgentPet so agents give ambient visual and spoken status updates while I stay focused.',
     line: 'Ambient multi-agent desktop companion for macOS and Windows that reacts to AI coding agents and speaks with local Kokoro-82M neural TTS.',
     stat: 'macOS + Win',
-    statSub: 'Dual-engine desktop architecture: SwiftUI 6 on macOS and Rust + Tauri 2 on Windows.',
+    statSub: 'Dual-engine desktop architecture: Swift 6 / SwiftUI on macOS and Rust + Tauri 2 on Windows.',
     tags: ['Swift', 'Rust', 'Tauri', 'TypeScript'],
     brief: 'Running multiple autonomous coding agents in parallel creates context-switching fatigue when you have to poll terminals to know which agent finished or got blocked.',
     approach: 'Extended the dual-platform engine (Swift 6 / SwiftUI on macOS, Rust / Tauri 2 on Windows) with a Multi-Agent IPC Protocol, local Kokoro-82M (INT8) neural TTS, and optional cloud voices (Gemini, ChatGPT, ElevenLabs).',

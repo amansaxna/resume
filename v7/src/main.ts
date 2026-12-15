@@ -34,6 +34,10 @@ document.querySelectorAll<HTMLElement>('[data-exp-tags]').forEach((el) => {
   const list = (el.dataset.expTags ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   el.innerHTML = renderTags(list);
 });
+document.querySelectorAll<HTMLElement>('[data-meta-tags]').forEach((el) => {
+  const list = (el.dataset.metaTags ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  el.innerHTML = list.map((m) => `<span class="meta-pill">${escapeHtml(m)}</span>`).join('');
+});
 
 // Boot exact v5/v4 3D background + v5 HealthcareImagingTrack 3D Lab
 const bgCanvas = document.getElementById('v7-bg-canvas') as HTMLCanvasElement;
@@ -53,6 +57,7 @@ const wPlatform = document.getElementById('w-platform')!;
 const wLine = document.getElementById('w-line')!;
 const wKicker = document.getElementById('w-kicker')!;
 const wCount = document.getElementById('w-count')!;
+const wKpis = document.getElementById('w-kpis')!;
 const wTags = document.getElementById('w-tags')!;
 const wBadge = document.getElementById('w-3d-badge')!;
 
@@ -68,13 +73,18 @@ function renderWork(idx: number): void {
   wMeta.textContent = item.meta;
   wPlatform.textContent = `Platform: ${item.platform}`;
   wLine.textContent = item.line;
+  wKpis.innerHTML = item.kpis.map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${escapeHtml(v)}</div>`).join('');
   wTags.innerHTML = renderTags(item.tags);
 
   if (item.modality) {
     wBadge.textContent = `3D MODALITY // ${item.modality.toUpperCase()}`;
     sceneMgr.setWorkModality(item.modality);
   }
-  Array.from(wIndex.querySelectorAll('button')).forEach((b, i) => b.classList.toggle('is-active', i === workIdx));
+  Array.from(wIndex.querySelectorAll('button')).forEach((b, i) => {
+    const active = i === workIdx;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-current', active ? 'step' : 'false');
+  });
 }
 
 WORK_EXPERIENCE_ITEMS.forEach((item, i) => {
@@ -151,7 +161,10 @@ function renderPartTime(idx: number): void {
   }
 
   if (item.img) {
-    pFrame.innerHTML = `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)} screenshot" loading="lazy" />`;
+    pFrame.innerHTML = `
+      <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)} screenshot" loading="lazy" />
+      <span class="w-frame-badge">${escapeHtml(item.stat)}</span>
+    `;
   } else {
     pFrame.innerHTML = `
       <div class="w-visual-card">
@@ -160,12 +173,16 @@ function renderPartTime(idx: number): void {
           <div class="w-visual-stat">${escapeHtml(item.stat)}</div>
           <p class="w-visual-sub">${escapeHtml(item.statSub)}</p>
         </div>
-        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-45);">Open monograph for architecture &amp; trade-offs</span>
+        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-45);">Open Know more for architecture &amp; trade-offs</span>
       </div>
     `;
   }
 
-  Array.from(pIndex.querySelectorAll('button')).forEach((b, i) => b.classList.toggle('is-active', i === projIdx));
+  Array.from(pIndex.querySelectorAll('button')).forEach((b, i) => {
+    const active = i === projIdx;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-current', active ? 'step' : 'false');
+  });
 }
 
 PART_TIME_PROJECTS.forEach((item, i) => {
@@ -207,22 +224,50 @@ function bindScrollTrack(trackId: string, count: number, onStep: (idx: number) =
 bindScrollTrack('work-scroll-track', WORK_EXPERIENCE_ITEMS.length, renderWork);
 bindScrollTrack('proj-scroll-track', PART_TIME_PROJECTS.length, renderPartTime);
 
-// --- 3D Clinical Lab Modal (Opened ONLY from Work Experience / Monograph) ---
+// --- Focus Trap & Modal Inert Helpers ---
+const mainEl = document.getElementById('main-content');
+const headerEl = document.querySelector<HTMLElement>('header.head');
+let lastFocusedBeforeModal: HTMLElement | null = null;
+
+function setBackgroundInert(inert: boolean): void {
+  if (mainEl) (mainEl as HTMLElement & { inert: boolean }).inert = inert;
+  if (headerEl) (headerEl as HTMLElement & { inert: boolean }).inert = inert;
+}
+
+// --- 3D Clinical Lab Modal (Opened ONLY from Work Experience / Know More) ---
 const labModal = document.getElementById('lab-modal')!;
 const labPills = Array.from(document.querySelectorAll<HTMLButtonElement>('#lab-modal-pills .lab-tab'));
 
+function syncLabMriControls(mod: ModalityId): void {
+  const isMr = mod === 'mr';
+  document.querySelectorAll<HTMLElement>('[data-mri-only]').forEach((el) => {
+    el.hidden = !isMr;
+  });
+}
+
 function openLab(mod?: ModalityId): void {
+  lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
   const target = mod ?? WORK_EXPERIENCE_ITEMS[workIdx].modality ?? 'ultrasound';
   labModal.hidden = false;
   document.body.style.overflow = 'hidden';
-  labPills.forEach((b) => b.classList.toggle('is-active', b.dataset.mod === target));
+  setBackgroundInert(true);
+  syncLabMriControls(target);
+  labPills.forEach((b) => {
+    const active = b.dataset.mod === target;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
   sceneMgr.openLabModal(target);
+  document.getElementById('lab-close-btn')?.focus();
 }
 
 function closeLab(): void {
   labModal.hidden = true;
   document.body.style.overflow = '';
+  setBackgroundInert(false);
   sceneMgr.closeLabModal();
+  lastFocusedBeforeModal?.focus();
+  lastFocusedBeforeModal = null;
 }
 
 document.getElementById('w-lab-btn')!.addEventListener('click', () => openLab());
@@ -234,7 +279,12 @@ document.getElementById('lab-reset-btn')!.addEventListener('click', () => sceneM
 labPills.forEach((b) =>
   b.addEventListener('click', () => {
     const mod = b.dataset.mod as ModalityId;
-    labPills.forEach((p) => p.classList.toggle('is-active', p === b));
+    syncLabMriControls(mod);
+    labPills.forEach((p) => {
+      const active = p === b;
+      p.classList.toggle('is-active', active);
+      p.setAttribute('aria-pressed', String(active));
+    });
     sceneMgr.setWorkModality(mod);
   })
 );
@@ -266,8 +316,7 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
           <div id="m-lab-stage" class="w-3d-slot"></div>
           <div style="position:absolute;bottom:10px;left:12px;right:12px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
             <button type="button" class="lab-tab" id="m-lab-scan">Trigger Scan Wave</button>
-            <button type="button" class="lab-tab" id="m-lab-cut">MRI Cutaway</button>
-            <button type="button" class="lab-tab" id="m-lab-vol">MRI Slice</button>
+            ${p.modality === 'mr' ? '<button type="button" class="lab-tab" id="m-lab-cut">MRI Cutaway</button><button type="button" class="lab-tab" id="m-lab-vol">MRI Slice</button>' : ''}
             <button type="button" class="lab-tab" id="m-lab-reset">Reset View</button>
           </div>
         </div>
@@ -276,19 +325,19 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
     : '';
 
   mBody.innerHTML = `
-    <h1 class="cs-title" id="m-title" style="font-size:clamp(1.75rem,3vw,2.65rem);margin-bottom:8px;">${escapeHtml(p.title)}</h1>
+    <h2 class="cs-title" id="m-title" style="font-size:clamp(1.75rem,3vw,2.65rem);margin-bottom:8px;">${escapeHtml(p.title)}</h2>
     <p class="w-platform" style="margin-bottom:10px;">Platform: ${escapeHtml(p.platform)}</p>
     <p class="cs-lead" style="font-size:1.05rem;margin-bottom:16px;max-width:66ch;">${escapeHtml(p.line)}</p>
     ${actions ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">${actions}</div>` : ''}
     ${p.img ? `<div class="w-frame" style="margin-bottom:20px;"><img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.title)} screenshot" /></div>` : ''}
-    ${p.whyCreated ? `<section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><p class="sec-lbl">Why I Created This</p><div class="sec-copy"><p>${escapeHtml(p.whyCreated)}</p></div></div></section>` : ''}
-    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><p class="sec-lbl">The Brief</p><div class="sec-copy"><p>${escapeHtml(p.brief)}</p></div></div></section>
+    ${p.whyCreated ? `<section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Why I Created This</h3><div class="sec-copy"><p>${escapeHtml(p.whyCreated)}</p></div></div></section>` : ''}
+    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">The Brief</h3><div class="sec-copy"><p>${escapeHtml(p.brief)}</p></div></div></section>
     <section class="cs-sec" style="padding-top:14px;">
-      <div class="sec-head"><p class="sec-lbl">Approach</p><div class="sec-copy"><p>${escapeHtml(p.approach)}</p></div></div>
-      <div class="cs-trade" style="margin-top:16px;padding-top:14px;"><h3 class="cs-trade-h">Trade-offs</h3><p>${escapeHtml(p.tradeoff)}</p></div>
+      <div class="sec-head"><h3 class="sec-lbl">Approach</h3><div class="sec-copy"><p>${escapeHtml(p.approach)}</p></div></div>
+      <div class="cs-trade" style="margin-top:16px;padding-top:14px;"><h4 class="cs-trade-h">Trade-offs</h4><p>${escapeHtml(p.tradeoff)}</p></div>
     </section>
-    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><p class="sec-lbl">Details &amp; Stack</p><div class="sec-copy"><p>${escapeHtml(p.details)}</p><div class="w-tags" style="margin-top:12px;">${renderTags(p.tags)}</div></div></div></section>
-    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><p class="sec-lbl">Results</p><div class="sec-copy"><div class="cs-num">${p.kpis.map(([k, v]) => `<div><b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span></div>`).join('')}</div></div></div></section>
+    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Details &amp; Stack</h3><div class="sec-copy"><p>${escapeHtml(p.details)}</p><div class="w-tags" style="margin-top:12px;">${renderTags(p.tags)}</div></div></div></section>
+    <section class="cs-sec" style="padding-top:14px;"><div class="sec-head"><h3 class="sec-lbl">Results</h3><div class="sec-copy"><div class="cs-num">${p.kpis.map(([k, v]) => `<div><b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span></div>`).join('')}</div></div></div></section>
     ${embeddedLab}
     <nav class="cs-foot-nav" style="margin-top:28px;padding-top:18px;">
       <button type="button" class="btn btn-ghost" id="m-back-all">&larr; Back</button>
@@ -296,9 +345,12 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
     </nav>
   `;
 
+  if (!lastFocusedBeforeModal) lastFocusedBeforeModal = document.activeElement as HTMLElement | null;
   csModal.hidden = false;
   csModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  setBackgroundInert(true);
+  document.getElementById('m-close-btn')?.focus();
 
   if (allowLab && p.modality) {
     const mLabStage = document.getElementById('m-lab-stage');
@@ -319,7 +371,10 @@ function openMonograph(items: ShowcaseItem[], idx: number, onSelect: (i: number)
 function closeMonograph(): void {
   csModal.hidden = true;
   document.body.style.overflow = '';
+  setBackgroundInert(false);
   sceneMgr.closeLabModal();
+  lastFocusedBeforeModal?.focus();
+  lastFocusedBeforeModal = null;
 }
 
 document.getElementById('w-open-btn')!.addEventListener('click', () => openMonograph(WORK_EXPERIENCE_ITEMS, workIdx, renderWork, true));
@@ -330,10 +385,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!labModal.hidden) closeLab();
     else if (!csModal.hidden) closeMonograph();
+    else if (mobileDrawer && !mobileDrawer.hidden) setMobileDrawer(false);
   }
 });
 
-// --- Technical Breadth & Stack (Scroll-Driven 5-Layer Explorer) ---
+// --- Technical Breadth & Stack (Scroll-Driven 5-Layer Explorer with full ARIA tablist) ---
 let stackIdx = -1;
 const stackLayers = document.getElementById('stack-layers')!;
 const stackDetail = document.getElementById('stack-detail')!;
@@ -344,6 +400,7 @@ function renderLayer(idx: number): void {
   stackIdx = clamped;
   const l = TECH_LAYERS[stackIdx];
   stackCount.textContent = `${String(stackIdx + 1).padStart(2, '0')} / ${String(TECH_LAYERS.length).padStart(2, '0')}`;
+  stackDetail.setAttribute('aria-labelledby', `stack-tab-${stackIdx}`);
   stackDetail.innerHTML = `
     <div>
       <h3>${escapeHtml(l.name)}</h3>
@@ -357,14 +414,35 @@ function renderLayer(idx: number): void {
       </ul>
     </div>
   `;
-  Array.from(stackLayers.querySelectorAll('button')).forEach((b, i) => b.classList.toggle('is-active', i === stackIdx));
+  Array.from(stackLayers.querySelectorAll('button')).forEach((b, i) => {
+    const active = i === stackIdx;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+    b.tabIndex = active ? 0 : -1;
+  });
 }
 TECH_LAYERS.forEach((l, i) => {
   const b = document.createElement('button');
   b.type = 'button';
+  b.id = `stack-tab-${i}`;
   b.className = 'stack-btn';
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-controls', 'stack-detail');
   b.innerHTML = `<span>${escapeHtml(l.name)}</span><span>${escapeHtml(l.badge)}</span>`;
   b.addEventListener('click', () => renderLayer(i));
+  b.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = (i + 1) % TECH_LAYERS.length;
+      renderLayer(next);
+      document.getElementById(`stack-tab-${next}`)?.focus();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = (i - 1 + TECH_LAYERS.length) % TECH_LAYERS.length;
+      renderLayer(prev);
+      document.getElementById(`stack-tab-${prev}`)?.focus();
+    }
+  });
   stackLayers.appendChild(b);
 });
 document.getElementById('stack-prev')?.addEventListener('click', () => renderLayer(stackIdx - 1));
@@ -372,9 +450,10 @@ document.getElementById('stack-next')?.addEventListener('click', () => renderLay
 renderLayer(0);
 bindScrollTrack('stack-scroll-track', TECH_LAYERS.length, renderLayer);
 
-// --- Scroll Cue Button ---
+// --- Scroll Cue Button (respects prefers-reduced-motion) ---
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.getElementById('scroll-cue-btn')?.addEventListener('click', () => {
-  document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('work')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 });
 
 // --- Contact Actions, Quick CV Summary & 3D Asset Licenses Dialogs ---
@@ -413,12 +492,39 @@ function selectCreditModel(glbPath: string): void {
   if (creditsCanvas) void sceneMgr.openCreditsViewer(creditsCanvas, glbPath);
 }
 
-document.getElementById('open-resume-summary-btn')?.addEventListener('click', () => resumeDialog?.showModal());
-document.getElementById('head-quick-summary')?.addEventListener('click', () => resumeDialog?.showModal());
+function openResumeDialog(): void {
+  if (!resumeDialog) return;
+  document.body.style.overflow = 'hidden';
+  resumeDialog.showModal();
+}
+
+document.getElementById('open-resume-summary-btn')?.addEventListener('click', openResumeDialog);
+document.getElementById('hero-cv-btn')?.addEventListener('click', openResumeDialog);
+document.getElementById('head-quick-summary')?.addEventListener('click', openResumeDialog);
+document.getElementById('hero-copy-email')?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget as HTMLButtonElement;
+  try {
+    await navigator.clipboard.writeText('aman.saxena2898@gmail.com');
+    btn.textContent = 'Copied Email ✓';
+    setTimeout(() => { btn.textContent = 'Copy Email'; }, 2000);
+  } catch {
+    // Ignored
+  }
+});
 document.getElementById('footer-credits-btn')?.addEventListener('click', () => {
-  creditsDialog?.showModal();
+  if (!creditsDialog) return;
+  document.body.style.overflow = 'hidden';
+  creditsDialog.showModal();
   const activeRow = document.querySelector<HTMLTableRowElement>('#credits-tbody tr.is-selected');
   selectCreditModel(activeRow?.dataset.glb ?? './models/asteroid_rq36.glb');
+});
+
+resumeDialog?.addEventListener('close', () => {
+  document.body.style.overflow = '';
+});
+creditsDialog?.addEventListener('close', () => {
+  document.body.style.overflow = '';
+  sceneMgr.closeCreditsViewer();
 });
 
 document.querySelectorAll<HTMLTableRowElement>('#credits-tbody tr').forEach((tr) => {
@@ -430,10 +536,10 @@ document.querySelectorAll<HTMLTableRowElement>('#credits-tbody tr').forEach((tr)
 creditsSpinBtn?.addEventListener('click', () => {
   const on = sceneMgr.toggleCreditsAutoRotate();
   creditsSpinBtn.classList.toggle('is-active', on);
+  creditsSpinBtn.setAttribute('aria-pressed', String(on));
   creditsSpinBtn.textContent = `Auto-Rotate: ${on ? 'On' : 'Off'}`;
 });
 document.getElementById('credits-reset-btn')?.addEventListener('click', () => sceneMgr.resetCreditsView());
-creditsDialog?.addEventListener('close', () => sceneMgr.closeCreditsViewer());
 
 document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -453,6 +559,10 @@ function setMobileDrawer(open: boolean): void {
   mobileToggle.setAttribute('aria-expanded', String(open));
   mobileDrawer.hidden = !open;
   drawerBackdrop.hidden = !open;
+  document.body.style.overflow = open ? 'hidden' : '';
+  setBackgroundInert(open);
+  if (open) drawerClose?.focus();
+  else mobileToggle.focus();
 }
 
 mobileToggle?.addEventListener('click', () => setMobileDrawer(mobileDrawer?.hidden ?? true));
@@ -460,7 +570,7 @@ drawerClose?.addEventListener('click', () => setMobileDrawer(false));
 drawerBackdrop?.addEventListener('click', () => setMobileDrawer(false));
 document.getElementById('drawer-quick-summary')?.addEventListener('click', () => {
   setMobileDrawer(false);
-  resumeDialog?.showModal();
+  openResumeDialog();
 });
 document.getElementById('v7-drawer-links')?.addEventListener('click', (e) => {
   if ((e.target as HTMLElement).closest('a[href^="#"]')) setMobileDrawer(false);

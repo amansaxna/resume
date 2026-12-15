@@ -304,6 +304,16 @@ export class V7SceneManager {
   }
 
   private bindLabPointer(): void {
+    this.labCanvas.tabIndex = 0;
+    this.labCanvas.setAttribute('role', 'img');
+    this.labCanvas.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.labTrack.addOrbitDelta(-0.18, 0); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); this.labTrack.addOrbitDelta(0.18, 0); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.labTrack.addOrbitDelta(0, -0.12); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); this.labTrack.addOrbitDelta(0, 0.12); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); this.labTrack.addZoomDelta(0.12); }
+      else if (e.key === '-') { e.preventDefault(); this.labTrack.addZoomDelta(-0.12); }
+    });
     this.labCanvas.addEventListener('pointerdown', (e) => {
       this.pointerDown = true;
       this.lastX = e.clientX;
@@ -364,23 +374,24 @@ export class V7SceneManager {
         void this.bgCosmic.ensureChapterAssets(chIdx);
       }
 
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const camPos = this.forwardCameraSpline.getPoint(t);
       const lookTarget = this.forwardLookAtSpline.getPoint(t);
       this.bgCamera.position.set(
-        camPos.x + this.smoothedPointer.x * 0.36,
-        camPos.y + this.smoothedPointer.y * 0.26,
+        camPos.x + (reduced ? 0 : this.smoothedPointer.x * 0.36),
+        camPos.y + (reduced ? 0 : this.smoothedPointer.y * 0.26),
         camPos.z
       );
       this.bgCamera.lookAt(lookTarget);
 
-      this.bgCosmic.update(elapsed);
+      if (!reduced) this.bgCosmic.update(elapsed);
       this.bgRenderer.render(this.bgScene, this.bgCamera);
 
-      this.labTrack.update(elapsed, dt);
+      this.labTrack.update(reduced ? 0 : elapsed, dt);
       this.labRenderer.render(this.labScene, this.labCamera);
 
       if (this.creditsActive && this.creditsRenderer) {
-        if (this.creditsAutoRotate && !this.creditsDrag) this.creditsYaw += dt * 0.55;
+        if (this.creditsAutoRotate && !this.creditsDrag && !reduced) this.creditsYaw += dt * 0.55;
         this.creditsPivot.rotation.y = this.creditsYaw;
         this.creditsPivot.rotation.x = this.creditsPitch;
         this.creditsCamera.position.set(0, 0.25, this.creditsZoom);
