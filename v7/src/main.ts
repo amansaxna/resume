@@ -28,7 +28,7 @@ function renderTags(tags: string[]): string {
 }
 
 const PROGRESS_SEL =
-  '.w-kpis span, .w-visual-stat, .w-frame-badge, .cs-num b, .award-badge, .stack-btn span:last-child, .stack-acc-badge, #eyebrow-yrs, [data-progress-num], [data-ge-yrs-label], [data-swe-yrs-label]';
+  '.w-kpis span, .w-visual-stat, .w-frame-badge, .cs-num b, .award-badge, .stack-btn span:last-of-type, .stack-acc-badge, #eyebrow-yrs, [data-progress-num], [data-ge-yrs-label], [data-swe-yrs-label]';
 const progressObs =
   'IntersectionObserver' in window
     ? new IntersectionObserver(
@@ -175,28 +175,83 @@ function renderWork(idx: number): void {
       wIndex.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   });
+  if (window.innerWidth < 960) {
+    syncTopicProgress(wIndex, workIdx, 1);
+  }
 }
 
-function scrollToTrackStep(trackId: string, idx: number, count: number): void {
+const trackJumpLocks = new Map<string, { targetIdx: number; targetY: number; intra: number; until: number }>();
+
+function clearTrackJumpLocks(): void {
+  if (trackJumpLocks.size > 0) trackJumpLocks.clear();
+}
+window.addEventListener('wheel', clearTrackJumpLocks, { passive: true });
+window.addEventListener('touchstart', clearTrackJumpLocks, { passive: true });
+window.addEventListener(
+  'keydown',
+  (e) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+      clearTrackJumpLocks();
+    }
+  },
+  { passive: true }
+);
+
+function getTrackMetrics(track: HTMLElement): { stickyTop: number; pinSpan: number; rect: DOMRect } {
+  const rect = track.getBoundingClientRect();
+  const stickyFrame = track.querySelector<HTMLElement>('.sticky-frame');
+  const stickyTop = stickyFrame ? parseFloat(window.getComputedStyle(stickyFrame).top) || 68 : 68;
+  const frameHeight = stickyFrame ? stickyFrame.offsetHeight : window.innerHeight - stickyTop;
+  const pinSpan = Math.max(1, rect.height - frameHeight);
+  return { stickyTop, pinSpan, rect };
+}
+
+function syncTopicProgress(container: HTMLElement, activeIdx: number, intraProgress: number): void {
+  const clampedIntra = Math.min(1, Math.max(0, intraProgress));
+  container.querySelectorAll<HTMLButtonElement>('button').forEach((btn, i) => {
+    const isComplete = i < activeIdx;
+    const isActive = i === activeIdx;
+    const fill = isComplete ? 1 : isActive ? clampedIntra : 0;
+    btn.classList.toggle('is-complete', isComplete);
+    btn.style.setProperty('--topic-progress', fill.toFixed(4));
+  });
+}
+
+function scrollToTrackStep(trackId: string, idx: number, count: number, progressContainer?: HTMLElement): void {
   if (window.innerWidth < 960) return;
   const track = document.getElementById(trackId);
   if (!track) return;
   const clamped = ((idx % count) + count) % count;
-  const trackTop = window.scrollY + track.getBoundingClientRect().top;
-  const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-  const targetY = trackTop + ((clamped + 0.5) / count) * scrollable;
+  const { stickyTop, pinSpan, rect } = getTrackMetrics(track);
+  const trackTop = window.scrollY + rect.top;
+  const intraOffset = clamped === 0 ? 0 : 0.015;
+  const targetNorm = (clamped + intraOffset) / count;
+  const targetY = Math.max(0, trackTop - stickyTop + targetNorm * pinSpan);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (progressContainer) {
+    syncTopicProgress(progressContainer, clamped, intraOffset);
+  }
+  if (!reduced) {
+    trackJumpLocks.set(trackId, {
+      targetIdx: clamped,
+      targetY,
+      intra: intraOffset,
+      until: performance.now() + 750,
+    });
+  } else {
+    trackJumpLocks.delete(trackId);
+  }
   window.scrollTo({ top: targetY, behavior: reduced ? 'auto' : 'smooth' });
 }
 
 function goToWork(idx: number): void {
   renderWork(idx);
-  scrollToTrackStep('work-scroll-track', workIdx, WORK_EXPERIENCE_ITEMS.length);
+  scrollToTrackStep('work-scroll-track', workIdx, WORK_EXPERIENCE_ITEMS.length, wIndex);
 }
 
 WORK_EXPERIENCE_ITEMS.forEach((item, i) => {
   const li = document.createElement('li');
-  li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span></button>`;
+  li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span><i class="topic-progress-track" aria-hidden="true"><i class="topic-progress-fill"></i></i></button>`;
   li.querySelector('button')!.addEventListener('click', () => goToWork(i));
   wIndex.appendChild(li);
 });
@@ -331,12 +386,12 @@ function renderPartTime(idx: number): void {
 
 function goToPartTime(idx: number): void {
   renderPartTime(idx);
-  scrollToTrackStep('proj-scroll-track', projIdx, PART_TIME_PROJECTS.length);
+  scrollToTrackStep('proj-scroll-track', projIdx, PART_TIME_PROJECTS.length, pIndex);
 }
 
 PART_TIME_PROJECTS.forEach((item, i) => {
   const li = document.createElement('li');
-  li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span></button>`;
+  li.innerHTML = `<button type="button"><small>${String(i + 1).padStart(2, '0')}</small><span>${escapeHtml(item.title)}</span><i class="topic-progress-track" aria-hidden="true"><i class="topic-progress-fill"></i></i></button>`;
   li.querySelector('button')!.addEventListener('click', () => goToPartTime(i));
   pIndex.appendChild(li);
 });
@@ -392,34 +447,87 @@ if (projMobileStack) {
   });
 }
 
-// --- Scroll-Driven Left-to-Right Progression on Desktop (>= 960px) ---
-function bindScrollTrack(trackId: string, count: number, onStep: (idx: number) => void): void {
+// --- Scroll-Driven Left-to-Right Progression + Intra-Topic Progress Bars on Desktop (>= 960px) ---
+function bindScrollTrack(
+  trackId: string,
+  count: number,
+  onStep: (idx: number) => void,
+  progressContainer?: HTMLElement
+): void {
   const track = document.getElementById(trackId);
   if (!track) return;
   let ticking = false;
+  let lastStep = -1;
+  let lastIntra = -1;
+
   const update = () => {
     ticking = false;
-    if (window.innerWidth < 960) return;
-    const rect = track.getBoundingClientRect();
-    const scrollable = Math.max(1, rect.height - window.innerHeight);
-    const progress = Math.min(0.9999, Math.max(0, -rect.top / scrollable));
-    if (rect.top <= 120 && rect.bottom >= window.innerHeight * 0.4) {
-      onStep(Math.floor(progress * count));
+    if (window.innerWidth < 960) {
+      if (trackId === 'work-scroll-track' && progressContainer && workIdx >= 0) {
+        syncTopicProgress(progressContainer, workIdx, 1);
+      }
+      return;
+    }
+
+    const lock = trackJumpLocks.get(trackId);
+    if (lock) {
+      if (performance.now() < lock.until && Math.abs(window.scrollY - lock.targetY) > 4) {
+        if (progressContainer) {
+          syncTopicProgress(progressContainer, lock.targetIdx, lock.intra);
+        }
+        return;
+      }
+      trackJumpLocks.delete(trackId);
+    }
+
+    const { stickyTop, pinSpan, rect } = getTrackMetrics(track);
+    const rawProgress = (stickyTop - rect.top) / pinSpan;
+
+    let stepIdx: number;
+    let intraProgress: number;
+    if (rawProgress <= 0) {
+      stepIdx = 0;
+      intraProgress = 0;
+    } else if (rawProgress >= 1) {
+      stepIdx = count - 1;
+      intraProgress = 1;
+    } else {
+      const scaled = rawProgress * count;
+      stepIdx = Math.min(count - 1, Math.floor(scaled));
+      intraProgress = scaled - stepIdx;
+    }
+
+    const modalOpen =
+      Boolean(document.getElementById('cs-modal') && !document.getElementById('cs-modal')!.hidden) ||
+      Boolean(document.getElementById('lab-modal') && !document.getElementById('lab-modal')!.hidden);
+    if (modalOpen) return;
+
+    if (stepIdx !== lastStep) {
+      onStep(stepIdx);
+    }
+
+    if (progressContainer && (stepIdx !== lastStep || Math.abs(intraProgress - lastIntra) > 0.0005)) {
+      lastStep = stepIdx;
+      lastIntra = intraProgress;
+      syncTopicProgress(progressContainer, stepIdx, intraProgress);
+    } else {
+      lastStep = stepIdx;
     }
   };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true }
-  );
+
+  const requestUpdate = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  update();
 }
-bindScrollTrack('work-scroll-track', WORK_EXPERIENCE_ITEMS.length, renderWork);
-bindScrollTrack('proj-scroll-track', PART_TIME_PROJECTS.length, renderPartTime);
+bindScrollTrack('work-scroll-track', WORK_EXPERIENCE_ITEMS.length, renderWork, wIndex);
+bindScrollTrack('proj-scroll-track', PART_TIME_PROJECTS.length, renderPartTime, pIndex);
 
 // --- Focus Trap & Modal Inert Helpers ---
 const mainEl = document.getElementById('main-content');
@@ -766,7 +874,7 @@ function renderLayer(idx: number): void {
 }
 function goToLayer(idx: number): void {
   renderLayer(idx);
-  scrollToTrackStep('stack-scroll-track', stackIdx, TECH_LAYERS.length);
+  scrollToTrackStep('stack-scroll-track', stackIdx, TECH_LAYERS.length, stackLayers);
 }
 
 TECH_LAYERS.forEach((l, i) => {
@@ -776,7 +884,7 @@ TECH_LAYERS.forEach((l, i) => {
   b.className = 'stack-btn';
   b.setAttribute('role', 'tab');
   b.setAttribute('aria-controls', 'stack-detail');
-  b.innerHTML = `<span>${escapeHtml(l.name)}</span><span>${escapeHtml(l.badge)}</span>`;
+  b.innerHTML = `<span>${escapeHtml(l.name)}</span><span>${escapeHtml(l.badge)}</span><i class="topic-progress-track" aria-hidden="true"><i class="topic-progress-fill"></i></i>`;
   b.addEventListener('click', () => goToLayer(i));
   b.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -796,7 +904,7 @@ TECH_LAYERS.forEach((l, i) => {
 document.getElementById('stack-prev')?.addEventListener('click', () => goToLayer(stackIdx - 1));
 document.getElementById('stack-next')?.addEventListener('click', () => goToLayer(stackIdx + 1));
 renderLayer(0);
-bindScrollTrack('stack-scroll-track', TECH_LAYERS.length, renderLayer);
+bindScrollTrack('stack-scroll-track', TECH_LAYERS.length, renderLayer, stackLayers);
 
 // --- Mobile Accordion for Technical Breadth & Stack (< 960px) ---
 const stackMobileAcc = document.getElementById('stack-mobile-accordion');

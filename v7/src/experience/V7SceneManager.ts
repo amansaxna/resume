@@ -86,7 +86,9 @@ export class V7SceneManager {
 
     // 1. Exact v5/v4 deep-space background + lighting
     this.bgRenderer = new RendererManager(bgCanvas);
-    this.bgCamera = new THREE.PerspectiveCamera(44, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 320);
+    const initAspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const initFov = initAspect < 1 ? 44 + (1 - Math.max(0.42, initAspect)) * 28 : 44;
+    this.bgCamera = new THREE.PerspectiveCamera(initFov, initAspect, 0.1, 320);
     this.bgScene.fog = new THREE.FogExp2(0x040711, 0.015);
     this.bgScene.add(new THREE.AmbientLight(0xa5c0e0, 0.85));
 
@@ -509,7 +511,9 @@ export class V7SceneManager {
 
     window.addEventListener('resize', () => {
       this.bgRenderer.resize(window.innerWidth, window.innerHeight);
-      this.bgCamera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      this.bgCamera.aspect = aspect;
+      this.bgCamera.fov = aspect < 1 ? 44 + (1 - Math.max(0.42, aspect)) * 28 : 44;
       this.bgCamera.updateProjectionMatrix();
       this.resizeLabToHost();
     });

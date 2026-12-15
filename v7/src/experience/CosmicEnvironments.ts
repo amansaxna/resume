@@ -3,8 +3,14 @@ import { FICTIONAL_PLANETS, SPACE_COMPANIONS, type FictionalExoplanet } from '..
 import type { AssetManager } from './AssetManager';
 import {
   createTSLAtmosphereMaterial,
+  createTSLLandMarkerMaterial,
   createTSLStarfieldMaterial,
 } from './TSLMaterials';
+
+const ASCEND_ASSET_BASE = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2';
+const ASCEND_PLANET_GLB = `${ASCEND_ASSET_BASE}/planet.glb`;
+const ASCEND_PLANET_LIGHTS_GLB = `${ASCEND_ASSET_BASE}/planet-lights.glb`;
+const ASCEND_PLANET_CLOUDS_PNG = `${ASCEND_ASSET_BASE}/planet-clouds.png`;
 
 interface AsteroidInstanceState {
   basePos: THREE.Vector3;
@@ -15,11 +21,20 @@ interface AsteroidInstanceState {
   phase: number;
 }
 
+interface PlanetCloudShell {
+  mesh: THREE.Mesh;
+  spin: number;
+  baseRy: number;
+}
+
 interface PlanetActor {
+  spec: FictionalExoplanet;
   group: THREE.Group;
+  planetPivot: THREE.Group;
   globe: THREE.Mesh;
-  clouds: THREE.Mesh;
+  clouds: PlanetCloudShell[];
   moonsPivot: THREE.Group;
+  initRotation: number;
 }
 
 export class CosmicEnvironments {
@@ -423,6 +438,10 @@ export class CosmicEnvironments {
       const group = new THREE.Group();
       group.position.set(...spec.worldPosition);
 
+      const planetPivot = new THREE.Group();
+      planetPivot.rotation.z = idx === FICTIONAL_PLANETS.length - 1 ? 0.37 : 0.22;
+      group.add(planetPivot);
+
       const { colorMap, roughnessMap, cloudMap } = this.createFbmPlanetTextures(spec, 17 + idx * 37);
       const globeGeo = new THREE.SphereGeometry(spec.radius, 56, 40);
       const globeMat = new THREE.MeshStandardMaterial({
@@ -432,27 +451,25 @@ export class CosmicEnvironments {
         metalness: 0.08,
       });
       const globe = new THREE.Mesh(globeGeo, globeMat);
-      globe.rotation.z = 0.22;
-      group.add(globe);
+      planetPivot.add(globe);
 
-      const clouds = new THREE.Mesh(
+      const cloudMesh = new THREE.Mesh(
         new THREE.SphereGeometry(spec.radius * 1.018, 48, 36),
         new THREE.MeshStandardMaterial({
           map: cloudMap,
           transparent: true,
-          opacity: 0.82,
+          opacity: 0.72,
           roughness: 0.9,
           depthWrite: false,
         })
       );
-      clouds.rotation.z = 0.22;
-      group.add(clouds);
+      planetPivot.add(cloudMesh);
 
-      const atmoGeo = new THREE.SphereGeometry(spec.radius * 1.085, 44, 32);
+      const atmoGeo = new THREE.SphereGeometry(spec.radius * 1.1, 44, 32);
       const atmoHex = parseInt(spec.palette.atmosphere.replace('#', ''), 16);
       const atmoMat = createTSLAtmosphereMaterial(atmoHex, this.supportsNodes);
       const atmo = new THREE.Mesh(atmoGeo, atmoMat);
-      group.add(atmo);
+      planetPivot.add(atmo);
 
       if (spec.hasRings && spec.palette.ringColor) {
         const innerR = spec.radius * 1.34;
@@ -494,8 +511,219 @@ export class CosmicEnvironments {
       group.add(moonsPivot);
 
       this.planetsGroup.add(group);
-      this.planetActors.push({ group, globe, clouds, moonsPivot });
+      this.planetActors.push({
+        spec,
+        group,
+        planetPivot,
+        globe,
+        clouds: [{ mesh: cloudMesh, spin: 0.088, baseRy: 0 }],
+        moonsPivot,
+        initRotation: 2.07 + idx * 1.4,
+      });
     });
+
+    void this.upgradePlanetsWithAscendAssets();
+  }
+
+  private sampleLandMarkerPositions(srcMesh: THREE.Mesh, baseTex: THREE.Texture | null, count: number): Float32Array {
+    const img = baseTex?.image as (HTMLImageElement | HTMLCanvasElement | ImageBitmap) | undefined;
+    const posAttr = srcMesh.geometry.attributes.position;
+    const uvAttr = srcMesh.geometry.attributes.uv;
+    if (!img || !posAttr || !uvAttr) return new Float32Array(0);
+
+    const w = (img as HTMLImageElement).naturalWidth || (img as HTMLCanvasElement).width || 0;
+    const h = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height || 0;
+    if (!w || !h) return new Float32Array(0);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return new Float32Array(0);
+    ctx.drawImage(img as CanvasImageSource, 0, 0);
+    const pixels = ctx.getImageData(0, 0, w, h).data;
+
+    const index = srcMesh.geometry.index;
+    const triCount = index ? index.count / 3 : posAttr.count / 3;
+    if (triCount <= 0) return new Float32Array(0);
+
+    const cumArea = new Float32Array(triCount);
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const c = new THREE.Vector3();
+    const ab = new THREE.Vector3();
+    const ac = new THREE.Vector3();
+    let total = 0;
+
+    for (let i = 0; i < triCount; i += 1) {
+      const i0 = index ? index.getX(i * 3) : i * 3;
+      const i1 = index ? index.getX(i * 3 + 1) : i * 3 + 1;
+      const i2 = index ? index.getX(i * 3 + 2) : i * 3 + 2;
+      a.set(posAttr.getX(i0), posAttr.getY(i0), posAttr.getZ(i0));
+      b.set(posAttr.getX(i1), posAttr.getY(i1), posAttr.getZ(i1));
+      c.set(posAttr.getX(i2), posAttr.getY(i2), posAttr.getZ(i2));
+      ab.subVectors(b, a);
+      ac.subVectors(c, a);
+      total += ab.cross(ac).length() * 0.5;
+      cumArea[i] = total;
+    }
+    if (total <= 0) return new Float32Array(0);
+
+    const pts: number[] = [];
+    const pOut = new THREE.Vector3();
+    const uvA = new THREE.Vector2();
+    const uvB = new THREE.Vector2();
+    const uvC = new THREE.Vector2();
+
+    let attempts = 0;
+    while (pts.length / 3 < count && attempts < count * 40) {
+      attempts += 1;
+      const rArea = Math.random() * total;
+      let lo = 0;
+      let hi = triCount - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cumArea[mid] < rArea) lo = mid + 1;
+        else hi = mid;
+      }
+
+      const i0 = index ? index.getX(lo * 3) : lo * 3;
+      const i1 = index ? index.getX(lo * 3 + 1) : lo * 3 + 1;
+      const i2 = index ? index.getX(lo * 3 + 2) : lo * 3 + 2;
+
+      let u1 = Math.random();
+      let u2 = Math.random();
+      if (u1 + u2 > 1) {
+        u1 = 1 - u1;
+        u2 = 1 - u2;
+      }
+      const u0 = 1 - u1 - u2;
+
+      uvA.set(uvAttr.getX(i0), uvAttr.getY(i0));
+      uvB.set(uvAttr.getX(i1), uvAttr.getY(i1));
+      uvC.set(uvAttr.getX(i2), uvAttr.getY(i2));
+      const u = uvA.x * u0 + uvB.x * u1 + uvC.x * u2;
+      const v = uvA.y * u0 + uvB.y * u1 + uvC.y * u2;
+
+      const px = Math.min(w - 1, Math.max(0, Math.floor((((u % 1) + 1) % 1) * w)));
+      const py = Math.min(h - 1, Math.max(0, Math.floor((1 - (((v % 1) + 1) % 1)) * h)));
+      const pIdx = (py * w + px) * 4;
+      const cr = pixels[pIdx];
+      const cg = pixels[pIdx + 1];
+      const cb = pixels[pIdx + 2];
+      if (cb > cr + 6 && cb > cg + 6) continue;
+
+      a.set(posAttr.getX(i0), posAttr.getY(i0), posAttr.getZ(i0));
+      b.set(posAttr.getX(i1), posAttr.getY(i1), posAttr.getZ(i1));
+      c.set(posAttr.getX(i2), posAttr.getY(i2), posAttr.getZ(i2));
+      pOut.set(0, 0, 0).addScaledVector(a, u0).addScaledVector(b, u1).addScaledVector(c, u2).multiplyScalar(1.012);
+      pts.push(pOut.x, pOut.y, pOut.z);
+    }
+
+    return new Float32Array(pts);
+  }
+
+  private async upgradePlanetsWithAscendAssets(): Promise<void> {
+    try {
+      const texLoader = new THREE.TextureLoader();
+      texLoader.setCrossOrigin('anonymous');
+
+      const [planetGltf, lightsGltf, cloudTex] = await Promise.all([
+        this.assets.loadGLB(ASCEND_PLANET_GLB, 'ascend-planet'),
+        this.assets.loadGLB(ASCEND_PLANET_LIGHTS_GLB, 'ascend-planet-lights'),
+        texLoader.loadAsync(ASCEND_PLANET_CLOUDS_PNG),
+      ]);
+
+      let srcMesh: THREE.Mesh | null = null;
+      planetGltf.scene.traverse((obj) => {
+        if (!srcMesh && (obj as THREE.Mesh).isMesh) {
+          srcMesh = obj as THREE.Mesh;
+        }
+      });
+      if (!srcMesh) return;
+
+      const planetMeshSrc = srcMesh as THREE.Mesh;
+      planetMeshSrc.geometry.computeBoundingSphere();
+      const srcRadius = planetMeshSrc.geometry.boundingSphere?.radius || 1;
+      const srcMat = planetMeshSrc.material as THREE.MeshStandardMaterial;
+
+      let nightTex: THREE.Texture | null = null;
+      lightsGltf.scene.traverse((obj) => {
+        if (!nightTex && (obj as THREE.Mesh).isMesh) {
+          const mat = (obj as THREE.Mesh).material as THREE.MeshStandardMaterial;
+          if (mat?.map) nightTex = mat.map;
+        }
+      });
+
+      cloudTex.wrapS = THREE.RepeatWrapping;
+      cloudTex.wrapT = THREE.RepeatWrapping;
+      cloudTex.repeat.set(5, 5);
+      cloudTex.colorSpace = THREE.SRGBColorSpace;
+
+      const markerPositions = this.sampleLandMarkerPositions(planetMeshSrc, srcMat?.map ?? null, 60);
+      const markerGeo = markerPositions.length > 0 ? new THREE.BufferGeometry() : null;
+      if (markerGeo) {
+        markerGeo.setAttribute('position', new THREE.BufferAttribute(markerPositions, 3));
+      }
+      const markerMat = createTSLLandMarkerMaterial(this.supportsNodes);
+
+      const cloudSpecs = [
+        { height: 1.005, opacity: 0.56, spin: 0.06, ry: 0.0 },
+        { height: 1.03, opacity: 0.44, spin: 0.14, ry: 2.2 },
+        { height: 1.075, opacity: 0.36, spin: 0.1, ry: 4.3 },
+      ];
+
+      const actor = this.planetActors[this.planetActors.length - 1];
+      if (!actor) return;
+
+      const oldGeo = actor.globe.geometry;
+      const oldMat = actor.globe.material as THREE.Material;
+      const scaleFactor = actor.spec.radius / srcRadius;
+
+      actor.globe.geometry = planetMeshSrc.geometry;
+      actor.globe.scale.setScalar(scaleFactor);
+      actor.globe.material = new THREE.MeshStandardMaterial({
+        map: srcMat?.map ?? null,
+        bumpMap: srcMat?.map ?? null,
+        bumpScale: 0.032,
+        emissiveMap: nightTex,
+        emissive: new THREE.Color('#ffd27a'),
+        emissiveIntensity: nightTex ? 1.25 : 0,
+        roughness: 0.78,
+        metalness: 0.06,
+      });
+      oldGeo.dispose();
+      oldMat.dispose();
+
+      if (markerGeo) {
+        const markers = new THREE.Points(markerGeo, markerMat);
+        actor.globe.add(markers);
+      }
+
+      for (const oldCloud of actor.clouds) {
+        actor.planetPivot.remove(oldCloud.mesh);
+        oldCloud.mesh.geometry.dispose();
+        (oldCloud.mesh.material as THREE.Material).dispose();
+      }
+
+      actor.clouds = cloudSpecs.map((cs) => {
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(actor.spec.radius * cs.height, 64, 48),
+          new THREE.MeshStandardMaterial({
+            map: cloudTex,
+            transparent: true,
+            opacity: cs.opacity,
+            depthWrite: false,
+            roughness: 0.92,
+          })
+        );
+        mesh.rotation.y = cs.ry;
+        actor.planetPivot.add(mesh);
+        return { mesh, spin: cs.spin, baseRy: cs.ry };
+      });
+    } catch (err) {
+      console.warn('[CosmicEnvironments] Ascend planet asset upgrade failed, keeping procedural planets:', err);
+    }
   }
 
   private async ensureCompanionsForChapter(chapterId: string): Promise<void> {
@@ -596,8 +824,10 @@ export class CosmicEnvironments {
 
     if (this.planetsGroup.visible) {
       for (const p of this.planetActors) {
-        p.globe.rotation.y = elapsed * 0.065;
-        p.clouds.rotation.y = elapsed * 0.088;
+        p.globe.rotation.y = p.initRotation + elapsed * 0.035;
+        for (const c of p.clouds) {
+          c.mesh.rotation.y = c.baseRy + elapsed * c.spin;
+        }
         p.moonsPivot.rotation.y = elapsed * 0.2;
       }
     }

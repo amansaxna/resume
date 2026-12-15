@@ -135,3 +135,29 @@ export function createTSLEnergyFlowMaterial(hexA: number, hexB: number, supports
   mat.opacityNode = flow.mul(0.55).add(0.28);
   return mat;
 }
+
+export function createTSLLandMarkerMaterial(supportsNodes: boolean): THREE.Material {
+  if (!supportsNodes) {
+    return new THREE.PointsMaterial({
+      color: 0xffd27a,
+      size: 0.08,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+  }
+
+  const mat = new THREE.PointsNodeMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+
+  const phase = positionLocal.x.mul(1.7).add(positionLocal.y.mul(2.3)).add(positionLocal.z.mul(3.1));
+  const ping = sin(time.mul(2.4).add(phase)).mul(0.42).add(0.58);
+  mat.colorNode = color(0xffd27a).mul(ping.add(0.35));
+  mat.opacityNode = ping.mul(0.92);
+  mat.sizeNode = float(0.085).mul(ping.add(0.45));
+  return mat;
+}

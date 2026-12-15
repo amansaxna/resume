@@ -20,6 +20,7 @@ Thumbs.db
 *.swo
 
 # Dependencies & Build Artifacts
+node_modules
 node_modules/
 dist/
 build/
