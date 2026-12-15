@@ -549,7 +549,11 @@ a.contact-card:hover { border-color: var(--teal); }
   .contact-actions .btn { width: 100%; justify-content: center; }
   .head-pill { padding: 6px 11px; font-size: 0.72rem; }
   .lab-modal-bar { gap: 8px; margin-bottom: 12px; }
-  /* Mobile Alternate UX (< 960px): Top Work Tabs + Vertical Projects Stack + Stack Accordion */
+  .credits-table th:nth-child(2), .credits-table td:nth-child(2),
+  .credits-table th:nth-child(3), .credits-table td:nth-child(3) { display: none; }
+}
+
+/* Mobile Alternate UX (< 960px): Top Work Tabs + Vertical Projects Stack + Stack Accordion */
 .proj-mobile-stack,
 .stack-mobile-accordion { display: none; }
 
@@ -632,10 +636,6 @@ a.contact-card:hover { border-color: var(--teal); }
     gap: 12px;
   }
   .stack-acc-body p { font-size: 0.92rem; line-height: 1.58; color: var(--ink-70); }
-}
-
-.credits-table th:nth-child(2), .credits-table td:nth-child(2),
-  .credits-table th:nth-child(3), .credits-table td:nth-child(3) { display: none; }
 }
 
 /* Engineering Philosophy (#philosophy) */
