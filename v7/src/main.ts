@@ -821,3 +821,20 @@ window.addEventListener(
   },
   { passive: true }
 );
+
+// --- Textured Glass Backdrop Hover Glow (Cursor Tracking Behind Foreground Content) ---
+if (window.matchMedia('(hover: hover)').matches) {
+  const glassSel =
+    '.w-stage, .eedp-block, .awards-block, .stack-btn, .stack-detail, .exp-grid, .foot-pool, .contact-card, .philosophy-callout, .stack-acc-item';
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(glassSel);
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    },
+    { passive: true }
+  );
+}

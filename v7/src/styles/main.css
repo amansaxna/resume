@@ -5,6 +5,7 @@
   --glass-border: rgba(148, 163, 184, 0.22);
   --glass-blur: blur(20px) saturate(160%);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 20px 44px -22px rgba(0, 0, 0, 0.72);
+  --glass-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
   --bg-dialog: #070c18;
   --line: rgba(148, 163, 184, 0.16);
   --line-strong: rgba(148, 163, 184, 0.34);
@@ -756,5 +757,106 @@ a.contact-card:hover { border-color: var(--teal); }
     grid-template-columns: 2rem minmax(0, 1fr);
     gap: 12px;
     padding: 18px 0;
+  }
+}
+
+/* Textured Glass Grain + Hover Backdrop Glow (Strictly Behind Foreground Content) */
+.w-stage,
+.eedp-block,
+.awards-block,
+.stack-btn,
+.stack-detail,
+.exp-grid,
+.foot-pool,
+.contact-card,
+.philosophy-callout,
+.stack-acc-item {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.w-stage > *,
+.eedp-block > *,
+.awards-block > *,
+.stack-btn > *,
+.stack-detail > *,
+.exp-grid > *,
+.foot-pool > *,
+.contact-card > *,
+.philosophy-callout > *,
+.stack-acc-item > * {
+  position: relative;
+  z-index: 2;
+}
+.w-stage::before,
+.eedp-block::before,
+.awards-block::before,
+.stack-btn::before,
+.stack-detail::before,
+.exp-grid::before,
+.foot-pool::before,
+.contact-card::before,
+.philosophy-callout::before,
+.stack-acc-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--glass-grain);
+  background-size: 160px 160px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+.w-stage::after,
+.eedp-block::after,
+.awards-block::after,
+.stack-btn::after,
+.stack-detail::after,
+.exp-grid::after,
+.foot-pool::after,
+.contact-card::after,
+.philosophy-callout::after,
+.stack-acc-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(85, 214, 210, 0.14),
+    rgba(129, 140, 248, 0.05) 45%,
+    transparent 72%
+  );
+}
+@media (hover: hover) {
+  .w-stage:hover::after,
+  .eedp-block:hover::after,
+  .awards-block:hover::after,
+  .stack-btn:hover::after,
+  .stack-detail:hover::after,
+  .exp-grid:hover::after,
+  .foot-pool:hover::after,
+  .contact-card:hover::after,
+  .philosophy-callout:hover::after,
+  .stack-acc-item:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-stage::after,
+  .eedp-block::after,
+  .awards-block::after,
+  .stack-btn::after,
+  .stack-detail::after,
+  .exp-grid::after,
+  .foot-pool::after,
+  .contact-card::after,
+  .philosophy-callout::after,
+  .stack-acc-item::after {
+    transition: none;
   }
 }

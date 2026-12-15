@@ -8,7 +8,7 @@ Canonical specification for **v7** (`v7/`). Every current element and all future
 
 ### 1.1 Color & Surface Tokens (`v7/src/styles/main.css`)
 - **Canvas (`--bg-void`):** `#040711` (deep obsidian, matched with `THREE.FogExp2(0x040711, 0.015)`).
-- **Frosted Card Surface (`--bg-surface` / `--glass-bg`):** `linear-gradient(155deg, rgba(16, 26, 48, 0.62) 0%, rgba(7, 12, 24, 0.48) 100%)` + `backdrop-filter: blur(20px) saturate(160%)` (`--glass-blur`) + `inset 0 1px 0 rgba(255, 255, 255, 0.09)` specular top-edge highlight + full `1px solid var(--glass-border)` border + `border-radius: var(--r-lg)` (`20px`) or `--r-md` (`12px`).
+- **Frosted Card Surface (`--bg-surface` / `--glass-bg`):** `linear-gradient(155deg, rgba(16, 26, 48, 0.62) 0%, rgba(7, 12, 24, 0.48) 100%)` + `backdrop-filter: blur(20px) saturate(160%)` (`--glass-blur`) + subtle SVG fractal-noise micro-grain (`::before` at `z-index: 0`) + cursor-tracking backdrop radial glow (`::after` at `z-index: 1`, strictly behind `> *` foreground content at `z-index: 2`) + `inset 0 1px 0 rgba(255, 255, 255, 0.09)` specular top-edge highlight + full `1px solid var(--glass-border)` border + `border-radius: var(--r-lg)` (`20px`) or `--r-md` (`12px`).
   - **Rule:** Never use open-sided rounded blocks (never pair `border-radius` with `border-top`-only). Every card surface has a full `1px solid var(--line)` border; every unboxed editorial section uses `border-top: 1px solid var(--line)` with `border-radius: 0` and no background fill.
 - **Dialog Surface (`--bg-dialog`):** `#070c18` for `<dialog>` and mobile drawer; `#040711` solid backing for full-screen modals (`#cs-modal`, `#lab-modal`).
 - **Borders:** `--line: rgba(148, 163, 184, 0.16)` and `--line-strong: rgba(148, 163, 184, 0.34)`.
