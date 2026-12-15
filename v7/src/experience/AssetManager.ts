@@ -1,8 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 export class AssetManager {
   private loader = new GLTFLoader();
+  private dracoLoader = new DRACOLoader();
   private cache = new Map<string, Promise<GLTF>>();
   private loadedCount = 0;
   private totalTracked = 0;
@@ -10,6 +12,8 @@ export class AssetManager {
 
   constructor(onProgress?: (ratio: number, label: string) => void) {
     this.onProgressCb = onProgress;
+    this.dracoLoader.setDecoderPath('./draco/');
+    this.loader.setDRACOLoader(this.dracoLoader);
   }
 
   public loadGLB(url: string, label = url): Promise<GLTF> {

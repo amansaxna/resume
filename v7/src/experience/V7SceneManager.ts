@@ -46,6 +46,7 @@ export class V7SceneManager {
   private creditsPivot = new THREE.Group();
   private creditsAssets = new AssetManager();
   private creditsActive = false;
+  private creditsLoadSeq = 0;
   private creditsAutoRotate = true;
   private creditsYaw = 0.5;
   private creditsPitch = 0.18;
@@ -271,10 +272,13 @@ export class V7SceneManager {
       this.creditsCamera.updateProjectionMatrix();
     }
 
+    const loadSeq = ++this.creditsLoadSeq;
     while (this.creditsPivot.children.length) this.creditsPivot.remove(this.creditsPivot.children[0]);
     try {
       const gltf = await this.creditsAssets.loadGLB(modelPath, modelPath);
+      if (loadSeq !== this.creditsLoadSeq || !this.creditsActive) return;
       const model = gltf.scene.clone(true);
+      model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
