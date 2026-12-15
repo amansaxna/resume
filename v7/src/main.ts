@@ -8,6 +8,13 @@ import {
   type ShowcaseItem,
 } from './data/v7Content';
 import { V7SceneManager } from './experience/V7SceneManager';
+
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+if (!window.location.hash) {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
 import type { ModalityId } from './experience/HealthcareImagingTrack';
 
 function escapeHtml(str: string): string {
@@ -64,6 +71,7 @@ const wBadge = document.getElementById('w-3d-badge')!;
 function renderWork(idx: number): void {
   const clamped = ((idx % WORK_EXPERIENCE_ITEMS.length) + WORK_EXPERIENCE_ITEMS.length) % WORK_EXPERIENCE_ITEMS.length;
   if (clamped === workIdx) return;
+  const isInitialRender = workIdx === -1;
   workIdx = clamped;
   const item = WORK_EXPERIENCE_ITEMS[workIdx];
 
@@ -84,8 +92,9 @@ function renderWork(idx: number): void {
     const active = i === workIdx;
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-current', active ? 'step' : 'false');
-    if (active && window.innerWidth < 960) {
-      b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (active && !isInitialRender && window.innerWidth < 960) {
+      const targetLeft = Math.max(0, b.offsetLeft - (wIndex.clientWidth - b.clientWidth) / 2);
+      wIndex.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   });
 }
