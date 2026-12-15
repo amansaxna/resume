@@ -84,6 +84,9 @@ function renderWork(idx: number): void {
     const active = i === workIdx;
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-current', active ? 'step' : 'false');
+    if (active && window.innerWidth < 960) {
+      b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   });
 }
 
@@ -95,6 +98,41 @@ WORK_EXPERIENCE_ITEMS.forEach((item, i) => {
 });
 document.getElementById('w-prev')!.addEventListener('click', () => renderWork(workIdx - 1));
 document.getElementById('w-next')!.addEventListener('click', () => renderWork(workIdx + 1));
+
+// Horizontal touch-swipe on #work card text area for mobile (< 960px), keeping 3D orbit canvas free
+const workStage = document.querySelector<HTMLElement>('#work .w-stage');
+if (workStage) {
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeTracking = false;
+  workStage.addEventListener(
+    'touchstart',
+    (e) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('.w-frame-3d, #work-3d-slot, button, a')) {
+        swipeTracking = false;
+        return;
+      }
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeTracking = true;
+    },
+    { passive: true }
+  );
+  workStage.addEventListener(
+    'touchend',
+    (e) => {
+      if (!swipeTracking || window.innerWidth >= 960) return;
+      swipeTracking = false;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        renderWork(workIdx + (dx < 0 ? 1 : -1));
+      }
+    },
+    { passive: true }
+  );
+}
 renderWork(0);
 
 // --- Awards Editorial Ledger inside Work Experience ---
@@ -194,6 +232,54 @@ PART_TIME_PROJECTS.forEach((item, i) => {
 document.getElementById('p-prev')!.addEventListener('click', () => renderPartTime(projIdx - 1));
 document.getElementById('p-next')!.addEventListener('click', () => renderPartTime(projIdx + 1));
 renderPartTime(0);
+
+// --- Mobile Vertical Card Stack for Part-Time Projects (< 960px) ---
+const projMobileStack = document.getElementById('proj-mobile-stack');
+if (projMobileStack) {
+  projMobileStack.innerHTML = PART_TIME_PROJECTS.map((item, idx) => {
+    const countLabel = `${String(idx + 1).padStart(2, '0')} / ${String(PART_TIME_PROJECTS.length).padStart(2, '0')}`;
+    const frameHtml = item.img
+      ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)} screenshot" loading="lazy" /><span class="w-frame-badge">${escapeHtml(item.stat)}</span>`
+      : `<div class="w-visual-card">
+           <span class="w-visual-kicker">${escapeHtml(item.kicker)}</span>
+           <div>
+             <div class="w-visual-stat">${escapeHtml(item.stat)}</div>
+             <p class="w-visual-sub">${escapeHtml(item.statSub)}</p>
+           </div>
+         </div>`;
+    return `
+      <article class="w-stage">
+        <div>
+          <div class="w-top">
+            <span class="w-kicker">${escapeHtml(item.kicker)}</span>
+            <span class="w-count">${countLabel}</span>
+          </div>
+          <h3 class="w-title">${escapeHtml(item.title)}</h3>
+          <p class="w-meta">${escapeHtml(item.meta)}</p>
+          <p class="w-platform">Platform: ${escapeHtml(item.platform)}</p>
+          ${item.whyCreated ? `<div class="why-box"><strong>Why I created this</strong>${escapeHtml(item.whyCreated)}</div>` : ''}
+          <p class="w-line">${escapeHtml(item.line)}</p>
+          <div class="w-tags">${renderTags(item.tags)}</div>
+          <div class="w-actions">
+            <button type="button" class="btn btn-solid" data-open-proj="${idx}">Know more &rarr;</button>
+            ${item.extUrl ? `<a class="btn btn-ghost" href="${escapeHtml(item.extUrl)}" target="_blank" rel="noopener noreferrer">${getOfficialTechSvg('GitHub', 13)} ${escapeHtml(item.extLabel ?? 'GitHub ↗')}</a>` : ''}
+            ${item.liveUrl ? `<a class="btn btn-ghost" href="${escapeHtml(item.liveUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.liveLabel ?? 'Live ↗')}</a>` : ''}
+          </div>
+        </div>
+        <div class="w-frame">${frameHtml}</div>
+      </article>
+    `;
+  }).join('');
+
+  projMobileStack.querySelectorAll<HTMLButtonElement>('[data-open-proj]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.openProj);
+      if (!Number.isNaN(i) && PART_TIME_PROJECTS[i]) {
+        openMonograph(PART_TIME_PROJECTS, i, renderPartTime, false);
+      }
+    });
+  });
+}
 
 // --- Scroll-Driven Left-to-Right Progression on Desktop (>= 960px) ---
 function bindScrollTrack(trackId: string, count: number, onStep: (idx: number) => void): void {
@@ -449,6 +535,29 @@ document.getElementById('stack-prev')?.addEventListener('click', () => renderLay
 document.getElementById('stack-next')?.addEventListener('click', () => renderLayer(stackIdx + 1));
 renderLayer(0);
 bindScrollTrack('stack-scroll-track', TECH_LAYERS.length, renderLayer);
+
+// --- Mobile Accordion for Technical Breadth & Stack (< 960px) ---
+const stackMobileAcc = document.getElementById('stack-mobile-accordion');
+if (stackMobileAcc) {
+  stackMobileAcc.innerHTML = TECH_LAYERS.map((l, i) => `
+    <details class="stack-acc-item"${i === 0 ? ' open' : ''}>
+      <summary class="stack-acc-summary">
+        <span>${escapeHtml(l.name)}</span>
+        <span class="stack-acc-badge">${escapeHtml(l.badge)}</span>
+      </summary>
+      <div class="stack-acc-body">
+        <p>${escapeHtml(l.desc)}</p>
+        <div class="w-tags">${renderTags(l.tags)}</div>
+        <div>
+          <span class="w-kicker">Applied In Production</span>
+          <ul class="exp-bullets" style="margin-top:6px;">
+            ${l.appliedIn.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </details>
+  `).join('');
+}
 
 // --- Scroll Cue Button (respects prefers-reduced-motion) ---
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

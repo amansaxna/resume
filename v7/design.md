@@ -79,9 +79,10 @@ Direct Contact & Resume (#contact)
 3. **3D Engine & Lab Rules (`V7SceneManager.ts`):**
    - Background (`#v7-bg-canvas`): `v5`/`v4` `CosmicEnvironments` (`CatmullRomCurve3` through Galaxy, Asteroid Belt, and Exoplanets) + `#v7-shooting-stars`; `heroGroup` remains hidden on Hero.
    - 3D Lab (`HealthcareImagingTrack`): Mounted in `#work-3d-slot`, `#lab-modal-stage`, or `#m-lab-stage` (at the bottom of Work Experience `Know more` views). MRI-specific controls (`MRI Cutaway`, `MRI Volumetric Slice`) are hidden when `modality !== 'mr'`.
-   - `3D Asset Licenses` (`#credits-dialog`): Lazy-initializes `#credits-3d-canvas` for inspecting all 8 `.glb` assets with orbit, zoom, Auto-Rotate toggle, and Reset View.
+   - `3D Asset Licenses` (`#credits-dialog`): Lazy-initializes `#credits-3d-canvas` for inspecting all 8 `.glb` assets with orbit (`touch-action: none` on touchscreens), pinch/wheel zoom, Auto-Rotate toggle, Reset View, and aspect-aware camera framing (`aspect < 1.3 ? 4.9 : 4.2`).
 4. **Header, Modals & Accessibility:**
    - Header (`header.head`) keeps `#head-brand` (`Aman Saxena`) and `Home` hidden on Hero and reveals them on scroll past `#top-hero`; active section link is bold teal (`font-weight: 700`).
    - All modals/drawers (`#cs-modal`, `#lab-modal`, `#resume-dialog`, `#credits-dialog`, `#v7-mobile-drawer`) MUST lock `document.body.style.overflow = 'hidden'`, trap/manage focus, support `Escape` dismissal, and restore focus to the triggering element on close.
    - All continuous animations, smooth scrolling, and 3D loops MUST respect `prefers-reduced-motion: reduce`.
+   - **Mobile Showcase Parity (`< 960px`):** Avoid misleading "left to right" scroll instructions; use device-agnostic copy across all breakpoints. Below `960px`, `#work` renders its `#w-index` segmented pills above `.w-stage` with horizontal touch-swipe on `.w-stage` text; `#projects` renders all items as a vertical `.proj-mobile-stack`; `#stack` renders all 5 layers as an expandable `.stack-mobile-accordion`.
    - Mobile (`<= 900px` / `<= 640px`): Zero horizontal overflow (`scrollWidth <= innerWidth`), secondary columns hidden in `.credits-table`, and touch-friendly controls.

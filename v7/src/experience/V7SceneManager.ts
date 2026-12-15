@@ -264,13 +264,22 @@ export class V7SceneManager {
     }
 
     this.creditsActive = true;
-    if (this.creditsCanvas?.parentElement) {
+    const resizeCredits = () => {
+      if (!this.creditsCanvas?.parentElement || !this.creditsRenderer) return;
       const w = Math.max(1, this.creditsCanvas.parentElement.clientWidth);
       const h = Math.max(1, this.creditsCanvas.parentElement.clientHeight);
       this.creditsRenderer.resize(w, h);
       this.creditsCamera.aspect = w / h;
       this.creditsCamera.updateProjectionMatrix();
+    };
+    resizeCredits();
+    if (!this.creditsCanvas?.dataset.resizeBound && this.creditsCanvas) {
+      this.creditsCanvas.dataset.resizeBound = '1';
+      window.addEventListener('resize', () => {
+        if (this.creditsActive) resizeCredits();
+      });
     }
+    this.creditsZoom = this.creditsCamera.aspect < 1.3 ? 4.9 : 4.2;
 
     const loadSeq = ++this.creditsLoadSeq;
     while (this.creditsPivot.children.length) this.creditsPivot.remove(this.creditsPivot.children[0]);
@@ -304,7 +313,7 @@ export class V7SceneManager {
   public resetCreditsView(): void {
     this.creditsYaw = 0.5;
     this.creditsPitch = 0.18;
-    this.creditsZoom = 4.2;
+    this.creditsZoom = this.creditsCamera.aspect < 1.3 ? 4.9 : 4.2;
   }
 
   private bindLabPointer(): void {
