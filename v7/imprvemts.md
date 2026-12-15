@@ -14,7 +14,7 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 - **How to adapt for `v7`:** In `#cs-modal` (`Know more →` powered by `v7/src/data/v7Content.ts`), sharpen `Brief` and `Approach` so reviewers immediately distinguish *team/domain context* from *direct personal ownership*—especially valuable for Staff/Lead and Forward-Deployed Engineer evaluation.
 - **Target files:** `v7/src/data/v7Content.ts`, `v7/src/main.ts`
 
-### [ ] 1.2 Engineering Principles & AI Philosophy Strip
+### [x] 1.2 Engineering Principles & AI Philosophy Strip
 - **Source:** `prototypes/TRY1.html` (v1), `prototypes/TRY4.html` (v4), `v5/src/data/portfolioData.ts` (v5)
 - **What v1/v4/v5 did:** Included a dedicated engineering philosophy section—such as v5's `06 // ENGINEERING PRINCIPLES` (*Spec-Driven Workflows Over Prompt Hope*, *Self-Service Golden Paths*, *Privacy-First & Offline-Capable Runtimes*) and v4's 4-pillar working style (*Builder-First & Structured*, *Privacy-First & Local-First*, *Analytical & Metrics-Driven*, *Cross-Functional & Anti-Fluff*).
 - **How to adapt for `v7`:** Add an unboxed 3-column `.cs-num` hairline strip (matching `.eedp-block` in `v7/index.html`) above `#about` to articulate AI/agentic and systems engineering principles, reinforcing **AI Engineer / Forward-Deployed Engineer** positioning.
@@ -129,14 +129,14 @@ Catalog of cross-version inspirations extracted from **v1–v6** (`prototypes/TR
 
 ## 6. Typography, Font Taxonomy & Intergalactic Display Wordmark
 
-### [ ] 6.1 Reference Study: Wireframe-to-Solid Constellation Typography
+### [x] 6.1 Reference Study: Wireframe-to-Solid Constellation Typography
 - **Visual Reference:** Condensed uppercase display typography (*"FIRST, A SOLID FOUNDATION."*) where the left half renders as a **hollow wireframe stroke** that transitions across a **constellation node-and-edge particle dissolve** into a **solid luminous fill** on the right.
 - **Why it fits `v7`'s intergalactic story:**
   - `v7` takes the visitor on a cosmic `CatmullRomCurve3` journey through Galaxy, Asteroid Belt, and Exoplanets (`CosmicEnvironments.ts`) paired with precision medical-systems engineering.
   - Right now in `v7`, `AMAN SAXENA` only appears as a small `0.78rem` monospace eyebrow (`#hero-eyebrow`) and a small header brand (`#head-brand`), which undersells identity on first glance.
   - A **telemetry-wireframe → starfield-constellation → solid-matter** transition visually mirrors how Aman's systems work: *abstract architecture & telemetry coalescing into production software*.
 
-### [ ] 6.2 Proposed `v7` Font Taxonomy (5-Role System)
+### [x] 6.2 Proposed `v7` Font Taxonomy (5-Role System)
 Define strict typographic roles so every text element has one clear purpose and zero visual noise:
 
 | Role | Family / Stack | Weight & Tracking | Color / Material | Usage in `v7` |
@@ -147,7 +147,7 @@ Define strict typographic roles so every text element has one clear purpose and 
 | **4. Telemetry & Metadata** | `JetBrains Mono` | `400–500`, uppercase `0.12em`–`0.16em`, `tabular-nums` | `--teal` or `--ink-45` | `.sec-lbl`, `.w-kicker`, `.w-count`, `.exp-date`, `.tech-tag`, coordinates |
 | **5. Long-Form Prose** | `Space Grotesk` (or `Instrument Sans`) | `400–500`, `line-height: 1.62`, `max-width: 64ch`, `text-wrap: pretty` | `--ink-70` (`#b8c4d6`) | `.cs-lead`, `.w-line`, `#cs-modal` narrative, `.exp-bullets` |
 
-### [ ] 6.3 Designing the `AMAN SAXENA` Intergalactic Wordmark
+### [x] 6.3 Designing the `AMAN SAXENA` Intergalactic Wordmark
 - **Placement:** Positioned cleanly at the top of `#top-hero` above the credential eyebrow (replacing the redundant `AMAN SAXENA ·` prefix inside `#hero-eyebrow`, leaving `3+ YRS @ GE HEALTHCARE · M.ENGG. CS, BITS PILANI · BENGALURU` as the crisp metadata strip).
 - **Construction (Zero Image Bloat, 60 FPS & Accessible):**
   1. **Base Solid Layer:** `<span class="wordmark-solid">AMAN SAXENA</span>` clipped with a smooth diagonal `mask-image: linear-gradient(108deg, transparent 22%, #000 54%)` so the right side (`SAXENA` / trailing edge of `AMAN`) glows in solid `#f4f7fb` with a subtle `0 0 28px rgba(85, 214, 210, 0.18)` atmospheric bloom.

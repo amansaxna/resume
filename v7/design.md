@@ -14,10 +14,12 @@ Canonical specification for **v7** (`v7/`). Every current element and all future
 - **Borders:** `--line: rgba(148, 163, 184, 0.16)` and `--line-strong: rgba(148, 163, 184, 0.34)`.
 - **Ink & Accents:** `--ink: #f4f7fb`, `--ink-70: #b8c4d6`, `--ink-45: #7c8aa1`, `--teal: #55d6d2`, `--indigo: #818cf8`, `--mint: #6ee7b7`, `--amber: #fbbf24`.
 
-### 1.2 Typography
-- **Display / Body:** `Space Grotesk` (`html { font-size: 90%; }`)
-- **Serif Italic Accent:** `Instrument Serif` (`.serif`)
-- **Monospace Metadata / Controls:** `JetBrains Mono`
+### 1.2 Typography (5-Role Font Taxonomy)
+- **Role 1 — Cosmic Identity Wordmark (`.hero-wordmark`):** `Space Grotesk` `700` uppercase (`clamp(2rem, 6.2vw, 4.6rem)`, `letter-spacing: 0.08em`), rendered with a dual-layer wireframe-to-solid diagonal mask (`.wordmark-wire` → `.wordmark-solid`) and a lightweight inline SVG `.wordmark-constellation` overlay (`prefers-reduced-motion` safe).
+- **Role 2 — Editorial Display Headlines:** `Space Grotesk` `700`, `text-wrap: balance` (`#hero-title`, `.w-title`, `.sec-lbl`, `.philosophy-title`).
+- **Role 3 — Humanist Italic Accent:** `Instrument Serif` italic `--teal` (`.serif`).
+- **Role 4 — Telemetry & Metadata:** `JetBrains Mono` (`html { font-size: 90%; }`, `tabular-nums`, uppercase tracking).
+- **Role 5 — Long-Form Prose:** `Space Grotesk` `400–500`, `text-wrap: pretty` (`.cs-lead`, `.w-line`, `.exp-bullets li`).
 - **Heading Hierarchy:**
   - Page `<h1>`: Hero headline (`#hero-title`) only.
   - Section labels (`.sec-lbl`): `<h2>` across all top-level sections (`#work`, EEDP, Awards, `#projects`, `#stack`, `#philosophy`, `#about`).
